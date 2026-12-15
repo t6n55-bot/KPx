@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPx</title>
+<style>
+  :root { --fg: #f2f2f2; --dim: #8a8a8a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; }
+  /* the launcher's themes (menu.c): one at random per visit, and the card gets the same */
+  html[data-theme="pink"] { --hi: #ff91a4; }
+  html[data-theme="blue"] { --hi: #008cff; }
+  html[data-theme="yellow"] { --hi: #ffd60a; }
+  /* mixed: one colour per part, as the menu has one per tab */
+  html[data-theme="mixed"] ul.feat li:nth-child(4n+1), html[data-theme="mixed"] ol.steps > li:nth-child(4n+1) { --hi: #008cff; }
+  html[data-theme="mixed"] ul.feat li:nth-child(4n+2), html[data-theme="mixed"] ol.steps > li:nth-child(4n+2) { --hi: #ff91a4; }
+  html[data-theme="mixed"] ul.feat li:nth-child(4n+3), html[data-theme="mixed"] ol.steps > li:nth-child(4n+3) { --hi: #3cf5c8; }
+  html[data-theme="mixed"] ul.feat li:nth-child(4n+4), html[data-theme="mixed"] ol.steps > li:nth-child(4n+4) { --hi: #ffd60a; }
+  h1 em { font-style: italic; color: var(--hi); }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--fg); font: 500 clamp(20px, 2.4vw, 30px)/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0 auto; max-width: 1400px; padding: 6vw 5vw 10vw; }
+  h1 { font-size: clamp(4.5rem, 17vw, 15rem); line-height: .85; letter-spacing: -.05em; margin: 0 0 .25em; font-weight: 800; }
+  a { color: inherit; }
+  .big { font-size: clamp(2.2rem, 6.5vw, 6rem); line-height: 1; letter-spacing: -.03em; font-weight: 750; }
+  .small { color: var(--dim); font-size: .8em; }
+  details.hint { font-size: 1rem; line-height: 1.45; max-width: 46em; margin: 0 0 1.5em; color: var(--dim); }
+  details.hint summary { cursor: pointer; font-weight: 600; color: inherit; }
+  details.hint code { font-size: .92em; word-break: break-all; }
+  #drop { display: block; border: 3px dashed var(--line); border-radius: 1.2rem; padding: 6vw 4vw; cursor: pointer; transition: border-color .15s, background .15s; }
+  #drop.over, #drop:hover { border-color: var(--hi); background: #111; }
+  #drop input { display: none; }
+  ul.feat { list-style: none; padding: 0; margin: 1.4em 0 0; }
+  ul.feat li { margin: 0 0 .5em; color: var(--dim); position: relative; padding-left: 1.15em; }
+  ul.feat li b { font-weight: inherit; }
+  ul.feat li::before { content: "○"; position: absolute; left: 0; }
+  ul.feat li.on { color: var(--fg); }
+  ul.feat li.on::before { content: "●"; color: var(--hi); }
+  ul.feat li.wait::before { content: "◐"; color: var(--hi); }
+  ul.feat span { display: block; font-size: clamp(16px, 1.7vw, 22px); font-weight: 500; letter-spacing: 0; line-height: 1.35; margin-top: .25em; color: var(--dim); }
+  ul.feat li.on span { color: #bdbdbd; }
+  button, a.button { display: inline-block; margin: 6vw 0 0; padding: .25em .6em .3em; border: 0; border-radius: .25em; background: var(--fg); color: var(--bg);
+           font-family: inherit; font-weight: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: none; }
+  button:disabled { background: var(--line); color: var(--dim); cursor: default; }
+  a.button { background: var(--hi); }
+  #status { min-height: 1.3em; margin-top: .8em; color: var(--dim); white-space: pre-wrap; }
+  ol.steps { list-style: none; padding: 0; margin: 10vw 0 0; counter-reset: s; }
+  ol.steps li { counter-increment: s; margin: 0 0 1.1em; }
+  ol.steps li::before { content: counter(s); color: var(--hi); margin-right: .3em; }
+  details.more { margin-top: .5em; }
+  details.more summary { cursor: pointer; color: var(--hi); font-weight: 600; }
+  ol.steps ol.sub, ol.steps ul.sub { margin: .5em 0 .6em; padding-left: 1.4em; }
+  ol.steps ul.sub li { counter-increment: none; }
+  ol.steps ul.sub li::before { content: none; }
+  ol.steps ol.sub li { counter-increment: none; margin: 0 0 .25em; }
+  ol.steps ol.sub li::before { content: none; }
+  ol.steps span.small { display: block; font-size: .3em; letter-spacing: 0; font-weight: 500; line-height: 1.35; margin-top: .4em; max-width: 46em; }
+  #disclaimer { margin-top: 10vw; padding-top: 2em; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; color: #c8c8c8; max-width: 52em; }
+  #disclaimer h2 { font-size: 2.2em; color: var(--fg); margin: 0 0 .6em; letter-spacing: -.02em; }
+  #disclaimer li { margin-bottom: .55em; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<h1>KP<em>x</em><br><span class="small" style="display:block;font-size:clamp(.66rem,1.95vw,1.8rem);line-height:1.3;letter-spacing:0;font-weight:500;margin:.3em 0 .4em">(for KP firmware version 1.31 only!)</span><span class="small" style="font-size:.25em;letter-spacing:0">v0.33</span></h1>
+
+<label id="drop" class="big">
+  Drop files here
+  <input id="pick" type="file" multiple>
+  <div class="small" style="font-size:.3em; letter-spacing:0; font-weight:500; margin-top:1em">All optional. Each file adds looks.</div>
+</label>
+
+<ul class="feat big" style="font-size:clamp(1.6rem,4.2vw,3.6rem)">
+  <li class="on"><b>Launcher</b><span>always included, with the camera's own looks</span></li>
+  <li id="f-kp"><b>Film + Modern</b><span id="s-kp">add the
+    <a href="https://www.ricoh-imaging.co.jp/english/support/digital/kp.html" target="_blank" rel="noopener">KP firmware 1.31 zip</a> from Ricoh</span></li>
+  <li id="f-kf"><b>Special looks</b><span id="s-kf">add the
+    <a href="https://www.ricoh-imaging.co.jp/english/support/digital/kf.html" target="_blank" rel="noopener">KF firmware 1.33 zip</a> · needs the KP firmware too</span></li>
+  <li id="f-adobe"><b>3D LUTs</b><span id="s-adobe">add Photoshop's <i>Presets/3DLUTs</i> folder · needs the KP firmware too</span></li>
+</ul>
+
+<details class="hint">
+  <summary>Where are Photoshop's LUTs?</summary>
+  <p>They come with Photoshop (CS6 and every version since), in its program folder, not in your documents.</p>
+  <ul>
+    <li><b>Mac:</b> Finder, <i>Go → Go to Folder…</i> (Shift-Cmd-G), paste
+      <code>/Applications/Adobe Photoshop 2027/Presets/3DLUTs</code> (put in your version's year), Return.</li>
+    <li><b>Windows:</b> Explorer, paste
+      <code>C:\Program Files\Adobe\Adobe Photoshop 2027\Presets\3DLUTs</code> (your version's year) in the address bar.</li>
+  </ul>
+</details>
+
+<button id="build" class="big" disabled>Build</button>
+<a id="save" class="button big" hidden download="kp-card.zip">Download</a>
+<div id="status">loading…</div>
+
+<ol class="steps big">
+  <li>Unlock once
+    <span class="small">Once per camera. This switches on the camera's own script mode, so that it can start KPx from
+      the card. It is a debug feature Pentax built into the camera, not a change to its firmware: the camera only keeps
+      a setting, and you can switch it off again at any time. Check first that the camera has firmware 1.31 (set-up
+      menu, the wrench tab).
+      <details class="more">
+        <summary>Show the steps</summary>
+        <ol class="sub">
+          <li>Format a card in the camera (MENU, wrench tab, Format), then put it in your computer.</li>
+          <li>Copy the two files inside <b>1-unlock-once</b> (<i>00078380.581</i> and <i>DEVELOP.MOD</i>) to the top
+            level of the card, not into a folder.</li>
+          <li>With the camera switched off, take the battery out.</li>
+          <li>Put the card in and leave the card door <b>open</b>.</li>
+          <li>Turn the power switch to ON. Nothing happens yet: there is no battery.</li>
+          <li>Put the battery in. The camera starts, reads the card and <b>switches itself off</b>.</li>
+          <li>Turn the switch to OFF and close the card door. Done.</li>
+        </ol>
+        Next time you switch on, a red <b>DebugMode</b> label on the screen shows it worked. If the camera did not
+        switch itself off, check that both files are at the top level of the card and that the door was open, then
+        try again. To switch it off again: MENU, the <b>TEST MODE</b> tab, <b>DEBUG MODE DISABLE</b>, then switch off
+        and on (or see the card README).
+      </details></span></li>
+  <li>Setup
+    <span class="small">Puts KPx on the card: the launcher, the looks you built and the start script. Nothing is
+      written into the camera; take the card out and it is stock again.
+      <details class="more">
+        <summary>Show the steps</summary>
+        <ol class="sub">
+          <li>Put the unlock card back in your computer (or use any card formatted in the camera).</li>
+          <li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would
+            run the unlock again at every start.</li>
+          <li>Unzip <b>kp-card.zip</b> and copy everything inside <b>2-setup</b> (the folders <i>KPHB</i> and
+            <i>script</i>) to the top level of the card. Your photos in <i>DCIM</i> can stay.</li>
+          <li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
+          <li>In the camera's own menu, keep <b>Shadow Correction</b> on (D-Range Settings): the looks only reach
+            the JPEG with it.</li>
+        </ol>
+        The camera starts normally and shows the red <b>DebugMode</b> label: KPx now runs in the background and
+        applies the looks.
+      </details></span></li>
+  <li>Play
+    <span class="small">Hold <b>GREEN + AF</b> to open the KPx menu: looks, info, mods and settings. Half-press the
+      shutter to close it.
+      <details class="more">
+        <summary>Show more</summary>
+        <ol class="sub">
+          <li>Pick a Custom Image preset. Each preset now carries its own look; the <b>info</b> tab in KPx lists
+            which look sits on which preset.</li>
+          <li>In KPx: LEFT/RIGHT picks a tab, DOWN goes into the list, OK switches, LEFT/RIGHT changes a value.
+            Settings are saved at once.</li>
+          <li>Looks act on JPEGs; RAW files stay untouched.</li>
+        </ol>
+        <b>Back to stock.</b> KPx starts from the card at every power-on (the looks and any mods you switched on),
+        not only when you press GREEN + AF. Nothing of it is stored in the camera, so:
+        <ul class="sub">
+          <li><b>For now:</b> switch off and take the card out, or put in another card. The camera starts stock.</li>
+          <li><b>To keep using this card without KPx:</b> delete the <i>KPHB</i> and <i>script</i> folders from it.</li>
+          <li><b>For good:</b> also switch the unlock off (MENU, the <b>TEST MODE</b> tab, <b>DEBUG MODE
+            DISABLE</b>), then the red label is gone too.</li>
+        </ul>
+      </details></span></li>
+</ol>
+
+<section id="disclaimer">
+  <h2>Read this first</h2>
+  <ul>
+    <li><b>Experimental, partly tested on one KP. It mostly works.</b> It has hung the camera: once it took pulling the
+      battery to restart it. Use at your own risk; there is no warranty.</li>
+    <li><b>Firmware 1.31 only.</b> The loader does not check the version; on any other version it would call wrong
+      addresses. Check the version in the camera's set-up menu first.</li>
+    <li><b>What a power cycle undoes:</b> everything the card loads (launcher, film looks, 3D LUT code) lives in the
+      camera's RAM. Switch off, take the card out, and the camera runs its stock code again. The firmware is not flashed or
+      modified.</li>
+    <li><b>What it does not undo:</b> the one-time unlock turns on the camera's script mode and debug mode, and the camera
+      saves these two settings in its internal memory until you switch them off (a red "DebugMode" label shows meanwhile).
+      To switch them off: MENU, front dial to the TEST MODE tab, DEBUG MODE DISABLE, <i>Disable Debug Mode</i>, OK, then
+      switch off and on; or boot once with the contents of <b>undo-unlock</b> on an empty card. With debug mode on, do
+      not open the TEST MODE tab's test or adjustment screens. Camera settings you change stay changed, files written to
+      the card stay, and a look is baked into the JPEGs you take with it.</li>
+    <li>While the card's agent runs, plugging in USB lets the connected computer read and write the camera's memory. Do
+      not connect it to a computer you do not trust.</li>
+    <li>Charge the battery, and use a card with nothing on it that you need.</li>
+    <li><b>Your files stay on your computer.</b> The build runs in this browser tab. It downloads the Python runtime
+      (Pyodide, from jsDelivr) and the film data of the MIT-licensed
+      <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">sigma-dp2m-cfw</a> project (from GitHub); your firmware and
+      LUT files are not uploaded anywhere.</li>
+    <li>No manufacturer's firmware or data is part of this site: the looks are made from the files you supply. Whether
+      your licence allows converting Photoshop's LUTs for your own camera is for you to check. This is not legal advice.</li>
+    <li>Independent research for interoperability and education. Not affiliated with or endorsed by any camera or
+      software maker. Built on <a href="https://github.com/sinu0/pentax-kp-fw">pentax-kp-fw</a>
+      (GPL-2.0). Source, details and the command-line version: <a href="https://github.com/t6n55-bot/KPx">KPx on GitHub</a>.</li>
+  </ul>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const THEMES = ["mint", "pink", "blue", "mixed"];   // no yellow alone on the page; the card's menu gets the page's theme
+const theme = THEMES[Math.floor(Math.random() * THEMES.length)];
+document.documentElement.dataset.theme = theme;
+const worker = new Worker("web/worker.js?v=" + Date.now());   // never an old worker from the browser cache
+let ready = false, have = { kp: false }, busy = 0;
+
+let dotsTimer = 0;
+function status(s) { clearInterval(dotsTimer); dotsTimer = 0; $("status").textContent = s; }
+// while building: one plain word and moving dots; the build's own lines (film and LUT names) go to the console only
+function working(word) {
+  if ($("status").dataset.word === word && dotsTimer) return;
+  status(word); $("status").dataset.word = word;
+  let n = 0;
+  dotsTimer = setInterval(() => { n = (n + 1) % 4; $("status").textContent = word + ".".repeat(n); }, 400);
+}
+function refresh() { $("build").disabled = !(ready && !busy); }
+const SUB = {};
+function feature(id, on, wait, note) {
+  const li = $("f-" + id), sp = $("s-" + id);
+  SUB[id] ??= sp.innerHTML;
+  li.classList.toggle("on", on); li.classList.toggle("wait", wait);
+  sp.innerHTML = note || SUB[id];
+}
+
+worker.onmessage = ({ data }) => {
+  if (data.ready) { ready = true; status(""); }
+  if (data.log) {
+    console.log(data.log);
+    const line = data.log.trim().split("\n").pop();
+    working(/^fetch/i.test(line) ? "fetching" : /^fit/i.test(line) ? "fitting" : "building");
+  }
+  if (data.error) { busy = 0; status("error: " + data.error.split("\n").filter(Boolean).slice(-1)[0]); console.error(data.error); }
+  if (data.state) {
+    busy--; have = data.state;
+    const allAdobe = have.adobe === have.adobe_all;
+    feature("kp", have.kp, false, have.kp ? "from your KP firmware 1.31" : "");
+    feature("kf", have.kf && have.kp, have.kf && !have.kp, have.kf ? (have.kp ? "from your KF firmware 1.33" : "KF firmware found · waiting for the KP firmware") : "");
+    feature("adobe", allAdobe && have.kp, have.adobe > 0 && !(allAdobe && have.kp),
+      !have.adobe ? "" : !allAdobe ? `${have.adobe} of ${have.adobe_all} LUTs found · drop the whole 3DLUTs folder`
+      : have.kp ? "from your Photoshop LUTs" : "Photoshop LUTs found · waiting for the KP firmware");
+    status(have.wrong && !have.kp ? `${have.wrong}: not the unmodified KP 1.31 or KF 1.33 file` : "");
+  }
+  if (data.zip) {
+    busy = 0;
+    const a = $("save");
+    a.href = URL.createObjectURL(new Blob([data.zip], { type: "application/zip" }));
+    a.hidden = false; $("build").hidden = true;
+    status("kp-card.zip is ready");
+  }
+  refresh();
+};
+
+const WANT = /\.(bin|zip|cube)$/i;
+async function send(files) {
+  files = files.filter((f) => WANT.test(f.name) && f.size < 300e6);
+  if (!files.length) return;
+  busy++; refresh(); status("reading " + files.length + (files.length > 1 ? " files" : " file") + "…");
+  const msg = await Promise.all(files.map(async (f) => ({ name: f.name, buf: await f.arrayBuffer() })));
+  worker.postMessage({ files: msg }, msg.map((m) => m.buf));
+  $("save").hidden = true; $("build").hidden = false;
+}
+
+async function walk(entry, out) {
+  if (entry.isFile) { out.push(await new Promise((ok, no) => entry.file(ok, no))); return; }
+  const reader = entry.createReader();
+  for (;;) {
+    const batch = await new Promise((ok, no) => reader.readEntries(ok, no));
+    if (!batch.length) break;
+    for (const e of batch) await walk(e, out);
+  }
+}
+
+const drop = $("drop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("over")));
+drop.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  const out = [], entries = [];
+  for (const it of [...e.dataTransfer.items]) {           // read the list before the first await: it empties after
+    const en = it.webkitGetAsEntry && it.webkitGetAsEntry();
+    if (en) entries.push(en); else if (it.getAsFile()) out.push(it.getAsFile());
+  }
+  for (const en of entries) await walk(en, out);
+  send(out);
+});
+$("pick").addEventListener("change", (e) => { send([...e.target.files]); e.target.value = ""; });
+$("build").addEventListener("click", () => { busy = 1; refresh(); working("building"); worker.postMessage({ build: true, theme }); });
+</script>
+</body>
+</html>

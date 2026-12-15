@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# Copyrighted firmware / third-party material
+*.bin
+*.frm
+Debug-Mode*.pdf
+Pentax KP debug mode/
+
+# Emulator captures derived from the firmware (kept local)
+data/
+
+# No generated reports in this repo: findings live in the .md files
+*.pdf
+*.epub
+*.html
+report/
+!/index.html
