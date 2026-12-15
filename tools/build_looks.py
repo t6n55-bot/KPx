@@ -7,7 +7,7 @@ Usage: python3 build_looks.py --kp fwdc232b.bin --sigma sigma-dp2m-cfw/ --out CA
 --sigma      a clone of https://github.com/shaunsingh/sigma-dp2m-cfw (MIT): the film pack and fp/BF colour data
 --kf         optional: Pentax KF update file 1.33, from Ricoh (the "special looks" set)
 --luts       optional: your Photoshop folder or its Presets/3DLUTs folder (the "3D LUTs" set and the film
-             set's Natural/Vibrant/Cross LUTs); --photoshop is the old name and still works
+             set's Natural/Vibrant/Cross LUTs)
 --out        the card's root; KPHB/ is written there
 
 Needs only Python 3. With Rust (`cargo`) the three fp/BF presets of "modern" are built too."""
@@ -17,7 +17,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import kpfilms
-import kpfw
 import kplut
 import kpsets
 
@@ -73,9 +72,9 @@ def fp_dump(sigma, tmp):
     return out
 
 
-def adobe_luts(photoshop, out):
-    luts = next((d for d in (photoshop / "Presets/3DLUTs", photoshop) if list(d.glob("*.cube"))), None)
-    assert luts, f"{photoshop}: no Presets/3DLUTs with .cube files"
+def adobe_luts(folder, out):
+    luts = next((d for d in (folder / "Presets/3DLUTs", folder) if list(d.glob("*.cube"))), None)
+    assert luts, f"{folder}: no Presets/3DLUTs with .cube files"
     out.mkdir()
     for cube_name, name in ADOBE.items():
         cube = kplut.CubeLut((luts / cube_name).read_text())
@@ -89,7 +88,7 @@ def main(argv=None):
     ap.add_argument("--kp", type=Path, required=True)
     ap.add_argument("--sigma", type=Path, required=True)
     ap.add_argument("--kf", type=Path)
-    ap.add_argument("--luts", "--photoshop", dest="luts", type=Path)
+    ap.add_argument("--luts", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
 
@@ -105,7 +104,7 @@ def main(argv=None):
     with tempfile.TemporaryDirectory(prefix="kp-looks-") as td:
         tmp = Path(td)
         main_bin, build = tmp / "main.bin", tmp / "card"
-        main_bin.write_bytes(kpfw.decompress(kp)[0])
+        main_bin.write_bytes(kpsets.decompress(kp)[0])
         adobe = tmp / "adobe"
         if a.luts:
             adobe_luts(a.luts, adobe)

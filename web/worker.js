@@ -1,7 +1,7 @@
 // Runs the Python build (tools/*.py, web/build.py) in Pyodide, off the page's main thread.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 const SIGMA = "https://raw.githubusercontent.com/shaunsingh/sigma-dp2m-cfw/9ae4b6e9a63ab990a3c87876c4f0f8dd96ae9773/data/filmpack.bin";
-const TOOLS = ["armlite", "build_looks", "kpcurves", "kpfilms", "kpfw", "kplut", "kpsets"];
+const TOOLS = ["armlite", "build_looks", "kpcurves", "kpfilms", "kplut", "kpsets"];
 
 importScripts(PYODIDE + "pyodide.js");
 

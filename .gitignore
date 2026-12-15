@@ -9,12 +9,15 @@ __pycache__/
 Debug-Mode*.pdf
 Pentax KP debug mode/
 
-# Emulator captures derived from the firmware (kept local)
+# Data derived from the firmware (kept local)
 data/
 
-# No generated reports in this repo: findings live in the .md files
+# No generated reports in this repo
 *.pdf
 *.epub
 *.html
 report/
 !/index.html
+
+# Maintainer-only script (builds MANUAL.pdf in web/kp-card.zip)
+web/manual.py

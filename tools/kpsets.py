@@ -8,7 +8,6 @@ from pathlib import Path
 
 import kpcurves
 import kpfilms as kf
-import kpfw
 
 HERE = Path(__file__).resolve().parent
 FP = HERE.parent / "data/fp_profiles.bin"
@@ -41,10 +40,52 @@ KF_LOOKS = {1: ("Gold", 0x40a27d4e), 3: ("Katen (summer sky)", 0x40a27d18), 8: (
             6: ("Kyushu (autumns)", 0x40a27d2a), 5: ("Fuyuno (winter)", 0x40a27d3c), 10: ("Satobi", 0x40a27cf4)}
 
 
+# unpacking a KP / KF update file: decompress(file bytes)[0] is the main image
+RAW_LEN, STORED, MAX_BLOCK = 0x6000, 0xE000, 0x8000
+
+
+def decompress_block(src, p, n, out):
+    end = p + n - 2
+    mask = 0; cmap = 0
+    while p < end:
+        if mask == 0:
+            cmap = (src[p] << 8) | src[p+1]; p += 2; mask = 0x8000
+            continue
+        if cmap & mask:
+            s0, s1 = src[p], src[p+1]; p += 2
+            ln = (s0 & 7) + 3
+            if ln == 10:
+                while True:
+                    b = src[p]; p += 1; ln += b
+                    if b != 0xFF: break
+            off = ((s0 & 0xF8) << 5) | s1
+            if off == 0: raise ValueError('zero offset at src %#x' % p)
+            st = len(out) - off
+            if st < 0: raise ValueError('offset before start of output at src %#x' % p)
+            if off >= ln: out += out[st:st+ln]
+            else:
+                for i in range(ln): out.append(out[st+i])
+        else:
+            out.append(src[p]); p += 1
+        mask >>= 1
+    if src[p] | src[p+1]: raise ValueError('missing block end at %#x' % p)
+
+def decompress(d, start=0x200):
+    out = bytearray(); p = start; blocks = 0; raw = 0
+    while True:
+        n = (d[p] << 8) | d[p+1]; p += 2
+        if n == 0: break
+        if n == STORED:
+            out += d[p:p+RAW_LEN]; p += RAW_LEN; blocks += 1; raw += 1; continue
+        if n > MAX_BLOCK: raise ValueError('bad block len %#x at %#x' % (n, p-2))
+        decompress_block(d, p, n, out); p += n; blocks += 1
+    return bytes(out), p          # p = offset just past the 0x0000 stream terminator
+
+
 def kf_matrices(path):
     data = path.read_bytes()
     assert hashlib.sha256(data).hexdigest() == KF_SHA256, f"{path}: not the Pentax KF 1.33 update file"
-    main = kpfw.decompress(data)[0]
+    main = decompress(data)[0]
     out = {pid: (name, struct.unpack_from("<9h", main, a - kf.RAM)) for pid, (name, a) in KF_LOOKS.items()}
     assert all(sum(q[3 * r:3 * r + 3]) == 8192 for _, q in out.values() for r in range(3)), "KF matrices not found"
     return out
