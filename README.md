@@ -12,6 +12,11 @@ uploaded.
 Or take the card files (`web/kp-card.zip`) and [build the looks](#build-the-looks-from-your-own-files) with one
 command. The download contains code only.
 
+<p>
+  <img src="images/launcher-mods.jpg" width="49%" alt="The KPx launcher on a Pentax KP, mods tab">
+  <img src="images/launcher-settings.jpg" width="49%" alt="The KPx launcher on a Pentax KP, settings tab">
+</p>
+
 ## Read before you use it
 
 - **Experimental, partly tested on one KP. It mostly works.** It has hung the camera: once it took pulling the
