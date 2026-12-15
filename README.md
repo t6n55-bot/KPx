@@ -210,9 +210,9 @@ the film and menu additions.
 
 ## Not included
 
-- Firmware images (`*.bin`, `*.frm`): download them from Ricoh yourself.
+- Firmware images (`*.bin`, `*.frm`): download them yourself.
 
-## Built on shoulders of these projects
+## Built on these projects
 
 - [sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw) the inspiration
 - [hcarvalhoalves/pentax-rom](https://github.com/hcarvalhoalves/pentax-rom)
