@@ -1,12 +1,13 @@
 """Build every KP look set on your own computer from your own files; nothing made from them is in this repository.
 
 Usage: python3 build_looks.py --kp fwdc232b.bin --sigma sigma-dp2m-cfw/ --out CARD/
-                              [--kf fwdc245b.bin] [--photoshop "/Applications/Adobe Photoshop 2027"]
+                              [--kf fwdc245b.bin] [--luts "/Applications/Adobe Photoshop 2027"]
 
 --kp         Pentax KP update file 1.31, from Ricoh (stock tables, matrices, tone curves)
 --sigma      a clone of https://github.com/shaunsingh/sigma-dp2m-cfw (MIT): the film pack and fp/BF colour data
---kf         optional: Pentax KF update file 1.33, from Ricoh (the "pentax kf" set)
---photoshop  optional: your Photoshop folder (the "adobe" set and the film set's Natural/Vibrant/Cross LUTs)
+--kf         optional: Pentax KF update file 1.33, from Ricoh (the "special looks" set)
+--luts       optional: your Photoshop folder or its Presets/3DLUTs folder (the "3D LUTs" set and the film
+             set's Natural/Vibrant/Cross LUTs); --photoshop is the old name and still works
 --out        the card's root; KPHB/ is written there
 
 Needs only Python 3. With Rust (`cargo`) the three fp/BF presets of "modern" are built too."""
@@ -88,7 +89,7 @@ def main(argv=None):
     ap.add_argument("--kp", type=Path, required=True)
     ap.add_argument("--sigma", type=Path, required=True)
     ap.add_argument("--kf", type=Path)
-    ap.add_argument("--photoshop", type=Path)
+    ap.add_argument("--luts", "--photoshop", dest="luts", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
 
@@ -106,13 +107,13 @@ def main(argv=None):
         main_bin, build = tmp / "main.bin", tmp / "card"
         main_bin.write_bytes(kpfw.decompress(kp)[0])
         adobe = tmp / "adobe"
-        if a.photoshop:
-            adobe_luts(a.photoshop, adobe)
+        if a.luts:
+            adobe_luts(a.luts, adobe)
         fp = fp_dump(a.sigma, tmp)
 
         kpfilms.main([build, "--luts", "--pack", pack, "--main", main_bin])
         k = build / "KPHB"
-        if a.photoshop:
+        if a.luts:
             for pid, name, _ in FILM_ADOBE:
                 shutil.copyfile(adobe / f"{name}.BIN", k / "FILMS" / f"P{pid:02d}.LUT")
             txt = (k / "FILMS.TXT").read_bytes()

@@ -84,5 +84,5 @@ def _looks(work, card, filmpack_path):
         luts.mkdir()
         for name, data in found["cubes"].items():
             (luts / name).write_bytes(data)
-        argv += ["--photoshop", luts]
+        argv += ["--luts", luts]
     build_looks.main([str(a) for a in argv])
