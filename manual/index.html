@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPx manual</title>
-<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.33.">
+<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.5.">
 <style>
 :root { --fg: #f2f2f2; --dim: #9a9a9a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; --panel: #141414; }
 html[data-theme="pink"] { --hi: #ff91a4; }
@@ -89,24 +89,24 @@ ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem;
 <div class="wrap">
 <nav class="side">
   <a class="logo" href="../">KP<em>x</em></a>
-  <div class="ver">manual · v0.33 · firmware 1.31 only</div>
+  <div class="ver">manual · v0.5 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
   <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">The Info Tab</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Settings &amp; USB</a></li><li><a href="#ch10">Film Guide</a></li><li><a href="#ch11">Troubleshooting</a></li><li><a href="#ch12">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch13">Appendix</a></li></ol>
 </nav>
 <main>
 <header class="top">
   <h1>KP<em>x</em> manual</h1>
-  <p>Mods and film simulations for the Pentax KP. Version 0.33, December 2026.</p>
+  <p>Mods and film simulations for the Pentax KP. Version 0.5, December 2026.</p>
   <div class="dl"><a href="KPx-Manual.pdf" download>PDF (A5)</a><a href="KPx-Manual.epub" download>EPUB</a>
     <a class="ghost" href="../">Build your card</a></div>
 </header>
 <section id="about" class="chap"><h1>About this manual</h1>
-<p><b>Unofficial community document.</b> This manual describes KPx v0.33, an open-source launcher, mod loader and
+<p><b>Unofficial community document.</b> This manual describes KPx v0.5, an open-source launcher, mod loader and
 set of film simulations for the Pentax KP (<a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>).
 It is not produced, reviewed or endorsed by any camera or software maker. It supplements, and does not replace, the
 camera's original operating manual. Using KPx is at your own risk: read <a href="#ch02">Read before you use
 it</a> first.</p>
-<p>Edition: December 2026, for KPx v0.33. Pentax KP with firmware <b>1.31 only</b>.</p>
+<p>Edition: December 2026, for KPx v0.5. Pentax KP with firmware <b>1.31 only</b>.</p>
 <div class="note">
 <p class="nt">KPx MAY HAVE CHANGED SINCE THIS MANUAL WAS WRITTEN</p>
 <ul>
@@ -116,7 +116,7 @@ manual describes.</li>
 and <a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>.</li>
 </ul>
 </div>
-<p>Menu paths read <i>tab › row</i>, for example <i>looks › Strength</i>. Camera buttons are shown in boxes, for
+<p>Menu paths read <i>tab › entry</i>, for example <i>looks › Strength</i>. Camera buttons are shown in boxes, for
 example <span class="b">MENU</span>. The arrows of the four-way controller are written as <span class="b arrow" title="UP">▲</span>
 <span class="b arrow" title="DOWN">▼</span> <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span>.</p>
 </section><section id="ch01" class="chap"><h1><span class="tab">INTRO</span>Introduction</h1>
@@ -141,7 +141,7 @@ Kodachrome, Vision3, Tri-X; Fuji Velvia, Provia, Pro 400H and more. Optional 3D 
 <i>pentax kf</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %.</td>
 <td><a href="#ch06">Looks</a></td></tr>
 <tr><td>Launcher</td><td>The KPx menu, opened with <span class="b">GREEN</span> + <span class="b">AF</span>: four tabs,
-an explanation line for every row, six colour themes. Settings are saved at once.</td>
+an explanation line for every entry, six colour themes. Settings are saved at once.</td>
 <td><a href="#ch05">The KPx Launcher</a></td></tr>
 <tr><td>Apps</td><td>15 apps from pentax-kp-fw: live view histogram, tone curve and subject tracker, focus
 stacking, fine focus, Star AF, star size, AstroTracer calibration, astro processing, MJPEG video up to 3K, grad ND,
@@ -172,7 +172,7 @@ the KF firmware 1.33 zip (special looks) and Photoshop's <i>Presets/3DLUTs</i> f
 <span class="b">AF</span> the AF/AE-L button.</td></tr>
 <tr><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span> <span class="b arrow" title="LEFT">◀</span>
 <span class="b arrow" title="RIGHT">▶</span></td><td>Directions on the four-way controller.</td></tr>
-<tr><td><i>looks › Strength</i></td><td>A row in the KPx launcher: tab, then row.</td></tr>
+<tr><td><i>looks › Strength</i></td><td>An entry in the KPx launcher: tab, then entry.</td></tr>
 <tr><td><i>restart</i></td><td>A setting that takes effect at the next power-on.</td></tr>
 </table>
 </section><section id="ch02" class="chap"><h1><span class="tab">INTRO</span>Read Before You Use It</h1>
@@ -411,11 +411,11 @@ button. Switching off works too.</td></tr>
 
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.33 fw 1.31</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.5 fw 1.31</span></p>
 <p class="s-tabs"><span>01 looks</span><span>02 info</span><span class="s-on">03 mods</span><span>04 settings</span></p>
-<p class="s-row s-h">live view</p>
-<p class="s-row">01 ☐ histogram <span class="s-r">on/off</span></p>
-<p class="s-row">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
+<p class="s-entry s-h">live view</p>
+<p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
+<p class="s-entry">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
 <p class="s-con">apps and camera mods by topic. apps start at once; …</p>
 </div>
 <p class="cap">Diagram of the launcher screen, not to scale.</p>
@@ -424,10 +424,10 @@ button. Switching off works too.</td></tr>
 the header means a setting changed that takes effect at the next power-on.</td></tr>
 <tr><td>Tab bar</td><td>looks, info, mods, settings. A fifth tab, <b>crash</b>, appears only after an
 error.</td></tr>
-<tr><td>List</td><td>The rows of the tab, up to six at a time; the list scrolls. A row has a number, a check box (for
+<tr><td>Entries</td><td>The entries of the tab, up to six at a time; the entries scroll. An entry has a number, a check box (for
 things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
 <i>restart</i> for camera mods.</td></tr>
-<tr><td>Console</td><td>The bottom third explains the selected row, and shows what just happened (for example
+<tr><td>Console</td><td>The bottom third explains the selected entry, and shows what just happened (for example
 <i>strength changed: re-select Custom Image</i>).</td></tr>
 </table>
 <p>Upright text is something you can change. <i>Slanted</i> text (the info tab) is only to read.</p>
@@ -437,13 +437,13 @@ things that switch on and off), its name, its value, and a tag: <i>on/off</i> or
 <table><thead><tr><th>Where</th><th>Button</th><th>Does</th></tr></thead>
 <tr><td rowspan="2">Tab bar</td><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the
 tab</td></tr>
-<tr><td><span class="b arrow" title="DOWN">▼</span> or <span class="b">OK</span></td><td>Go into the list</td></tr>
+<tr><td><span class="b arrow" title="DOWN">▼</span> or <span class="b">OK</span></td><td>Go to the entries</td></tr>
 <tr><td>Anywhere</td><td><span class="b">INFO</span></td><td>Next tab</td></tr>
-<tr><td rowspan="3">List</td><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td><td>Select a row;
-<span class="b arrow" title="UP">▲</span> on the first row goes back to the tab bar</td></tr>
-<tr><td><span class="b">OK</span></td><td>Run or toggle the row (start or stop an app, switch a mod on or off, step a
+<tr><td rowspan="3">Entries</td><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td><td>Select an entry;
+<span class="b arrow" title="UP">▲</span> on the first entry goes back to the tab bar</td></tr>
+<tr><td><span class="b">OK</span></td><td>Run or toggle the entry (start or stop an app, switch a mod on or off, step a
 value)</td></tr>
-<tr><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the row's value</td></tr>
+<tr><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the entry's value</td></tr>
 </table>
 <p><b>Every change is saved on the card at once.</b> There is no separate save step. Look changes work at once;
 camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
@@ -485,7 +485,7 @@ selected <b>look set</b>.</li>
 </ul>
 
 <h2 id="ch06-tab">The looks tab</h2>
-<table><thead><tr><th>Row</th><th>Values</th><th>What it does</th></tr></thead>
+<table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
 <tr><td>Look set</td><td>pentax, film, modern, pentax kf, luts</td><td>Which looks the presets get. Only the sets on
 the card are offered.</td></tr>
 <tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
@@ -516,8 +516,8 @@ power-on.</p>
 film.</td><td>KP firmware zip</td></tr>
 <tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
 and more.</td><td>KP firmware zip</td></tr>
-<tr><td>Special looks</td><td>pentax kf</td><td>The six special looks of the Pentax KF: Gold, Katen, Harubeni, Kyushu,
-Fuyuno, Satobi.</td><td>KP + KF firmware zips</td></tr>
+<tr><td>Special looks</td><td>pentax kf</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
+Fuyuno (winter).</td><td>KP + KF firmware zips</td></tr>
 <tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
 </table>
@@ -550,18 +550,18 @@ and still gives the base film looks.</li>
 is running, and which buttons the camera sees.</p>
 
 <h2 id="ch07-presets">The presets</h2>
-<p>One row for each of the twelve Custom Image presets, in the order of the camera's menu. Select a row and the console
+<p>One entry for each of the twelve Custom Image presets, in the order of the camera's menu. Select an entry and the console
 says which look the preset carries in the selected look set, with a short description, for example:</p>
 <p class="quote">Portrait: Portra 400. Portrait colour negative: true, warm skin tones, low contrast, soft highlights.</p>
 <p>A <b>*</b> after a name marks a 3D LUT look: it needs <i>looks › 3D LUTs</i> on, otherwise the preset shows the
-camera's own look. With the <i>pentax</i> set, the rows describe the camera's own looks.</p>
+camera's own look. With the <i>pentax</i> set, the entries describe the camera's own looks.</p>
 
 <h2 id="ch07-board">KPx, board, uptime</h2>
 <p>Shows the KPx version, the camera's board version, the time since power-on, and the selected look set and
 strength. If a set has no film list on the card, it says so.</p>
 
 <h2 id="ch07-keys">Key tester</h2>
-<p>Select the row and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
+<p>Select the entry and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
 RAW, MOVIE, GREEN, AF, the shutter, PLAY, LIGHT, GPS and the card door). Useful to check a button that feels unsure.
 <span class="b">MENU</span>, <span class="b">ERASE</span> and a half-press still close the launcher.</p>
 </section><section id="ch08" class="chap"><h1><span class="tab">MODS</span>Mods &amp; Apps</h1>
@@ -632,9 +632,9 @@ spot metering.</td></tr>
 </table>
 
 <h2 id="ch08-mods">Camera mods</h2>
-<p>A mod row has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on
+<p>A mod entry has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on
 or off, <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change the value. The tag lights up when you change
-the row, as a reminder that it takes effect at the next power-on. The value shown is the one used when the mod is
+the entry, as a reminder that it takes effect at the next power-on. The value shown is the one used when the mod is
 on.</p>
 <table><thead><tr><th>Mod</th><th>Range (default)</th><th>What it does</th></tr></thead>
 <tr><td colspan="3" class="grp">live view</td></tr>
@@ -686,11 +686,11 @@ oddly with some lenses. Try it with a lens you know, on a table, before you take
 </section><section id="ch09" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
 <p class="lead">The settings tab holds the launcher's own settings. Every change is saved at once.</p>
 
-<h2 id="ch09-rows">The settings tab</h2>
-<table><thead><tr><th>Row</th><th>Values</th><th>What it does</th></tr></thead>
+<h2 id="ch09-entries">The settings tab</h2>
+<table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
 <tr><td>Theme</td><td>electric mint, baby pink, plasma blue, signal yellow, midnight, mixed</td><td>The colours of the
 launcher (<a href="#ch05-themes">Menu themes</a>). Works at once.</td></tr>
-<tr><td>Mods at boot</td><td>on / off (off)</td><td>Apply the camera mods (rows tagged <i>restart</i>) at power-on.
+<tr><td>Mods at boot</td><td>on / off (off)</td><td>Apply the camera mods (entries tagged <i>restart</i>) at power-on.
 Off: the camera starts stock. After a restart. Caution: most mods are untested on a camera.</td></tr>
 <tr><td>DebugMode label</td><td>on / off</td><td>The red DebugMode label on the screen. After a restart, with
 <i>Mods at boot</i> on.</td></tr>
@@ -779,16 +779,37 @@ shifted, surreal tones.</td></tr>
 modern looks come from the Sigma project; Soft Punch, Clean Punch and the black and white are KPx's own.</p>
 
 <h2 id="ch10-kf">The special looks (pentax kf)</h2>
-<p>The six special looks of the Pentax KF, read from the KF 1.33 firmware file you supply. The other presets stay
-stock.</p>
-<table><thead><tr><th>Custom Image</th><th>Look</th><th>Character</th></tr></thead>
-<tr><td>Bright</td><td>Gold</td><td>Warm golden tones, rich and bright.</td></tr>
-<tr><td>Landscape</td><td>Katen (summer sky)</td><td>Clear, deep blue skies.</td></tr>
-<tr><td>Radiant</td><td>Harubeni (spring)</td><td>Soft pinks and fresh greens.</td></tr>
-<tr><td>Muted</td><td>Fuyuno (winter)</td><td>Cool, clean, crisp whites.</td></tr>
-<tr><td>Flat</td><td>Satobi</td><td>Calm, slightly faded, nostalgic colour.</td></tr>
-<tr><td>Reversal Film</td><td>Kyushu (autumn)</td><td>Warm reds and golden leaves.</td></tr>
+<p>Pentax gave its later cameras extra Custom Image looks that the KP never received. The KF (2022) carries six of
+them: Satobi and Gold as regular looks, and four seasonal <i>special edition</i> looks that Pentax pairs with its
+Limited lenses. KPx reads all six from the KF 1.33 firmware file you supply and puts them on six of the KP's presets,
+where they work with any lens. The other six presets stay stock.</p>
+<table><thead><tr><th>Custom Image</th><th>Look</th><th>Made for</th><th>Character (as Pentax describes it)</th></tr></thead>
+<tr><td>Flat</td><td>Satobi</td><td>Nostalgic places, dry and desolate land</td><td>The colour of photos from the 1960s
+and 70s: a distinctive cyan blue, dull yellow and faded red, low saturation. First on the K-3 Mark III
+(2021).</td></tr>
+<tr><td>Bright</td><td>Gold</td><td>Strong sunlight, dusk, reflections on water</td><td>Yellow, golden tones in the
+brighter areas, bluish tones in the shadows. Added to the KF by firmware 1.30.</td></tr>
+<tr><td>Landscape</td><td>Katen, "summer sky"</td><td>Summer skies, white clouds, lush greenery</td><td>More contrast
+between highlights and shadows for dramatic pictures; deep blues with a touch of red, greens leaning to
+cyan.</td></tr>
+<tr><td>Reversal Film</td><td>Kyushu, "nine autumns"</td><td>Autumn leaves</td><td>Subdued reds close to vermilion
+and deep blue-greens; autumn colours stand out while overall saturation is toned down.</td></tr>
+<tr><td>Muted</td><td>Fuyuno, "winter field"</td><td>Snow and cold winter scenes</td><td>High-key and crisp, with toned-down
+saturation: the clear, cold air of winter.</td></tr>
+<tr><td>Radiant</td><td>Harubeni, "spring rouge"</td><td>Cherry blossoms, hazy spring skies</td><td>Compared with
+Bright, stronger reds and fewer blues, with more contrast for a sense of depth.</td></tr>
 </table>
+<div class="note">
+<p class="nt">HOW CLOSE THEY ARE</p>
+<ul>
+<li>KPx takes the colour of each look from the KF firmware. The tone curve is that of Bright for all six, which is
+the look Pentax describes them against. So the colours match, but the contrast of Katen and Harubeni or the high key
+of Fuyuno are milder than on a KF or K-3 Mark III.</li>
+<li>On Pentax's own cameras the four seasonal looks work only with the paired Limited lenses (Katen: DA 15 and
+D FA 21 Limited; Kyushu: FA 43, DA 21, 40 and 70 Limited; Fuyuno: FA 31 and DA 35 Macro Limited; Harubeni: FA 77
+and DA 20-40 Limited). With KPx they work with every lens.</li>
+</ul>
+</div>
 
 <h2 id="ch10-luts">The 3D LUT set (luts)</h2>
 <p>Ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy. All are 3D LUT looks:

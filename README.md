@@ -92,19 +92,19 @@ contents of `undo-unlock/` on an empty card. The red label must be gone.
 ## The launcher (KPx)
 
 The launcher is called **KPx**. Hold **GREEN + AF** to open it. It opens with the tab bar selected: **LEFT/RIGHT**
-change the tab, DOWN goes into the list, UP on the first row goes back to the tab bar. In the list, OK runs or toggles
+change the tab, DOWN goes to the entries, UP on the first entry goes back to the tab bar. On an entry, OK runs or toggles
 and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
-the card at once. The bottom third of the screen explains the selected row. The tabs:
+the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
 - **looks**: look set, strength, 3D LUTs.
 - **info**: the look of each Custom Image preset with a description, the board, a key tester. Only to read.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
-  app; rows tagged *restart* are camera mods, applied at the next start.
+  app; entries tagged *restart* are camera mods, applied at the next start.
 - **settings**: menu theme, mods at boot, the DebugMode label, USB.
 
 A **crash** tab shows only after an error.
 
-Menu themes (settings tab, first row): electric mint, baby pink, plasma blue, signal yellow, midnight and mixed (looks
+Menu themes (settings tab, first entry): electric mint, baby pink, plasma blue, signal yellow, midnight and mixed (looks
 blue, info pink, mods mint, settings yellow). Each card you build gets the web page's theme, picked at random: mint,
 pink, blue or mixed.
 
@@ -160,10 +160,10 @@ In the order of the camera's Custom Image menu:
 
 Each look has two layers.
 
-**Without 3D LUT** (looks tab, row **3D LUTs** off): the camera's own image processing does the look, at no extra shooting time.
+**Without 3D LUT** (looks tab, entry **3D LUTs** off): the camera's own image processing does the look, at no extra shooting time.
 It is an approximation of the film.
 
-**With 3D LUT** (row **3D LUTs** on, the default): a small correction table is applied to each still before the JPEG is written, for a
+**With 3D LUT** (entry **3D LUTs** on, the default): a small correction table is applied to each still before the JPEG is written, for a
 closer match. It adds about 4.4 s per shot and does not affect live view.
 
 Monochrome is tone only and has no LUT. The camera's Filter Effect still sets which colours print dark.
@@ -175,7 +175,7 @@ Only share LUTs whose licence allows it.
 
 ## Look sets and strength
 
-Looks tab, row 1 **Look set**, row 2 **Strength** (LEFT/RIGHT). Then select the Custom Image preset again. Strength
+Looks tab, entry 1 **Look set**, entry 2 **Strength** (LEFT/RIGHT). Then select the Custom Image preset again. Strength
 blends from the camera's own look (0 %) to the full set (100 %). The camera starts with `film` at 100 %. Only the sets
 you built are offered. The name in brackets is the one the launcher shows.
 

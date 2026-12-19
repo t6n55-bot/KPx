@@ -23,11 +23,11 @@ button. Switching off works too.</td></tr>
 
 <h2 id="screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.33 fw 1.31</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.5 fw 1.31</span></p>
 <p class="s-tabs"><span>01 looks</span><span>02 info</span><span class="s-on">03 mods</span><span>04 settings</span></p>
-<p class="s-row s-h">live view</p>
-<p class="s-row">01 ☐ histogram <span class="s-r">on/off</span></p>
-<p class="s-row">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
+<p class="s-entry s-h">live view</p>
+<p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
+<p class="s-entry">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
 <p class="s-con">apps and camera mods by topic. apps start at once; …</p>
 </div>
 <p class="cap">Diagram of the launcher screen, not to scale.</p>
@@ -37,10 +37,10 @@ button. Switching off works too.</td></tr>
 the header means a setting changed that takes effect at the next power-on.</td></tr>
 <tr><td>Tab bar</td><td>looks, info, mods, settings. A fifth tab, <b>crash</b>, appears only after an
 error.</td></tr>
-<tr><td>List</td><td>The rows of the tab, up to six at a time; the list scrolls. A row has a number, a check box (for
+<tr><td>Entries</td><td>The entries of the tab, up to six at a time; the entries scroll. An entry has a number, a check box (for
 things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
 <i>restart</i> for camera mods.</td></tr>
-<tr><td>Console</td><td>The bottom third explains the selected row, and shows what just happened (for example
+<tr><td>Console</td><td>The bottom third explains the selected entry, and shows what just happened (for example
 <i>strength changed: re-select Custom Image</i>).</td></tr>
 </table>
 <p>Upright text is something you can change. <i>Slanted</i> text (the info tab) is only to read.</p>
@@ -51,13 +51,13 @@ things that switch on and off), its name, its value, and a tag: <i>on/off</i> or
 <tr><th>Where</th><th>Button</th><th>Does</th></tr>
 <tr><td rowspan="2">Tab bar</td><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the
 tab</td></tr>
-<tr><td><span class="b">DOWN</span> or <span class="b">OK</span></td><td>Go into the list</td></tr>
+<tr><td><span class="b">DOWN</span> or <span class="b">OK</span></td><td>Go to the entries</td></tr>
 <tr><td>Anywhere</td><td><span class="b">INFO</span></td><td>Next tab</td></tr>
-<tr><td rowspan="3">List</td><td><span class="b">UP</span> <span class="b">DOWN</span></td><td>Select a row;
-<span class="b">UP</span> on the first row goes back to the tab bar</td></tr>
-<tr><td><span class="b">OK</span></td><td>Run or toggle the row (start or stop an app, switch a mod on or off, step a
+<tr><td rowspan="3">Entries</td><td><span class="b">UP</span> <span class="b">DOWN</span></td><td>Select an entry;
+<span class="b">UP</span> on the first entry goes back to the tab bar</td></tr>
+<tr><td><span class="b">OK</span></td><td>Run or toggle the entry (start or stop an app, switch a mod on or off, step a
 value)</td></tr>
-<tr><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the row's value</td></tr>
+<tr><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the entry's value</td></tr>
 </table>
 <p><b>Every change is saved on the card at once.</b> There is no separate save step. Look changes work at once;
 camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
