@@ -206,10 +206,23 @@ lcd.addEventListener("click", e => {
   note.textContent = "";
   if (sim.sim_click(x, y)) { save(); show(); }
 });
+// A trackpad sends many small wheel events (and keeps sending them after the swipe, as momentum), a mouse wheel few
+// large ones: add them up, move one entry per STEP pixels, and at most one entry every GAP ms.
+const STEP = 50, GAP = 90;
+let wheelSum = 0, wheelAt = 0, movedAt = 0;
 lcd.addEventListener("wheel", e => {
   if (!sim || !sim.sim_is_open()) return;
   e.preventDefault();
-  key(e.deltaY > 0 ? KEY.down : KEY.up);
+  const now = performance.now();
+  if (now - wheelAt > 250) wheelSum = 0;          // a new gesture
+  wheelAt = now;
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 480 : e.deltaY;
+  wheelSum += Math.max(-STEP, Math.min(STEP, dy));  // one event moves one entry at most
+  if (Math.abs(wheelSum) >= STEP && now - movedAt >= GAP) {
+    key(wheelSum > 0 ? KEY.down : KEY.up);
+    wheelSum = 0;                                    // what piled up meanwhile is dropped, not replayed
+    movedAt = now;
+  }
 }, { passive: false });
 
 // on-screen buttons
