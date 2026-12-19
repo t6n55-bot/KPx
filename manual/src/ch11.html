@@ -1,0 +1,49 @@
+<h1>Troubleshooting</h1>
+<p class="lead">Most problems come from files in the wrong place on the card, a camera setting, or the camera's
+firmware version.</p>
+
+<h2 id="problems">Problems and what to do</h2>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>The camera did not switch itself off while preparing it.</td><td>Check that both unlock files are at the top
+level of the card (not in a folder) and that the card door was open. Then try again.</td></tr>
+<tr><td>No red DebugMode label after preparing.</td><td>The unlock did not take. Repeat <a
+href="ch03.xhtml#unlock">Preparing the camera</a>.</td></tr>
+<tr><td>The unlock files are still on the card.</td><td>Delete <i>DEVELOP.MOD</i> and <i>00078380.581</i>: left on
+the card, they run the unlock again at every start.</td></tr>
+<tr><td><span class="b">GREEN</span> + <span class="b">AF</span> does nothing.</td><td>Check that the folders
+<i>KPHB</i> and <i>script</i> are at the top level of the card and the red label shows. Hold both buttons a moment,
+without touching the shutter button. Check that the camera has firmware 1.31: on any other version KPx does not
+start and the camera runs stock.</td></tr>
+<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image preset after changing the look set or strength. Keep
+Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
+LUTs</i> on.</td></tr>
+<tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
+again with the zip dropped on the web page, and copy the new <i>2-setup</i>.</td></tr>
+<tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
+support page, for the right camera and version.</td></tr>
+<tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
+<tr><td>Each shot takes about 4 s longer.</td><td>That is the 3D LUT pass. Switch <i>looks › 3D LUTs</i> off for
+speed.</td></tr>
+<tr><td>A mod does not work.</td><td>Switch <i>settings › Mods at boot</i> on and restart the camera.</td></tr>
+<tr><td>The camera behaves oddly after switching on a mod.</td><td>Switch the mod off in the launcher, or start once
+without the card: the camera is stock.</td></tr>
+<tr><td>The launcher opened on a blue screen.</td><td>KPx caught an error (<a href="ch05.xhtml#crash">The crash
+tab</a>). Restart the camera.</td></tr>
+<tr><td>The camera hangs and does not switch off.</td><td>Take the battery out, put it back, and start once without the
+card.</td></tr>
+<tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or switch <i>USB as stock</i> on
+(<a href="ch09.xhtml#usb">USB</a>).</td></tr>
+</table>
+
+<h2 id="faq">Questions</h2>
+<p><b>Does KPx change my camera's firmware?</b> No. Nothing is flashed. The only thing the camera keeps is the unlock
+setting, which you can switch off.</p>
+<p><b>Can I use it with another firmware version?</b> No. Firmware 1.31 only. KPx checks the version at every
+start; on any other version, or on another camera, it loads nothing and the camera starts stock.</p>
+<p><b>Does it change my RAW files?</b> No. Looks act on JPEGs only.</p>
+<p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been prepared once.</p>
+<p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
+settings.</p>
+<p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="ch10.xhtml">Film Guide</a>. The
+card also has a <i>FILMS.TXT</i> list in each look folder.</p>

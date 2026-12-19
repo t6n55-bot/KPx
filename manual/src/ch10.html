@@ -1,0 +1,143 @@
+<h1>Film Guide</h1>
+<p class="lead">What each look is, preset by preset and set by set, and which one to reach for. Looks marked
+<b>*</b> are 3D LUT looks: they need <i>looks › 3D LUTs</i> on, and show the camera's own look without it.</p>
+
+<h2 id="how-simulated">How film is simulated</h2>
+<p>A film look has two parts: how the film turns light into colour and density, and how that is printed or viewed.
+A colour negative (Portra, Gold, Ektar) is printed on a paper (Endura, Ektacolor, Crystal Archive), and the print is
+what you see. A slide film (Velvia, Provia, Kodachrome) is viewed directly. A cinema negative (Vision3, ETERNA) is
+printed on a cinema print film (2383, 2395).</p>
+<p>The colour films and their LUTs come from the film pack of the Sigma DP Merrill custom firmware project
+(shaunsingh/sigma-dp2m-cfw), fitted to the colour tables of your own KP firmware. The camera's processing gives each
+look its colour and tone curve at no extra time; the optional 3D LUT adds the finer colour shifts a simple colour
+table cannot do.</p>
+<p>The Tri-X look is KPx's own: a simulated negative and print from datasheet values (Tri-X 400 in D-76, printed on
+grade 3 paper).</p>
+
+<h2 id="film">The film set (film)</h2>
+<p>The set the camera starts with.</p>
+<table>
+<tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr>
+<tr><td>Bright</td><td>Kodak Gold 200 / Ektacolor Edge</td><td>Warm consumer colour negative: golden light, warm
+skin, gentle contrast. The holiday snapshot.</td></tr>
+<tr><td>Natural</td><td>stock; with LUTs: Kodak 5218 / 2383 *</td><td>Tungsten movie negative on a warm cinema print:
+rich and contrasty.</td></tr>
+<tr><td>Portrait</td><td>Kodak Portra 400 / Portra Endura</td><td>Portrait colour negative: true, warm skin tones, low
+contrast, soft highlights.</td></tr>
+<tr><td>Landscape</td><td>Fuji Velvia 100</td><td>Landscape slide film: deep, saturated greens and blues, strong
+contrast.</td></tr>
+<tr><td>Vibrant</td><td>stock; with LUTs: Fuji F125 / Kodak 2395 *</td><td>Daylight negative on a cooler, softer
+print.</td></tr>
+<tr><td>Radiant</td><td>Kodak Ektar 100 / Supra Endura</td><td>Fine-grain colour negative, the most saturated: vivid
+and crisp.</td></tr>
+<tr><td>Muted</td><td>Fuji Pro 400H / Crystal Archive</td><td>Airy pastel colour, cool greens, soft
+contrast.</td></tr>
+<tr><td>Flat</td><td>Fuji Provia 100F</td><td>Neutral slide film: accurate colour, clean contrast, clear
+skies.</td></tr>
+<tr><td>Bleach Bypass</td><td>Kodak Vision3 500T / 2383 print</td><td>Tungsten movie negative on a cinema print: teal
+shadows, warm skin, a soft roll-off.</td></tr>
+<tr><td>Reversal Film</td><td>Kodak Kodachrome 64</td><td>Classic slide film: rich reds, deep blues, dense
+shadows.</td></tr>
+<tr><td>Monochrome</td><td>Kodak Tri-X 400 (D-76) on grade 3 paper</td><td>Classic black and white. The Filter Effect
+(yellow, orange, red) still works.</td></tr>
+<tr><td>Cross Processing</td><td>stock; with LUTs: Fuji ETERNA 250D / Kodak 2395 *</td><td>Low-saturation cinema
+negative on a cooler print: muted, cross-printed colour.</td></tr>
+</table>
+<p>The LUTs on Natural, Vibrant and Cross Processing come from Photoshop's 3DLUTs folder: without it, these three stay
+stock.</p>
+
+<h2 id="modern">The modern set (modern)</h2>
+<p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
+<table>
+<tr><th>Custom Image</th><th>Look</th><th>Character</th></tr>
+<tr><td>Bright</td><td>Warm Gold *</td><td>A warm golden cast over everything.</td></tr>
+<tr><td>Natural</td><td>Rich *</td><td>Deep, dense colour.</td></tr>
+<tr><td>Portrait</td><td>Soft Punch</td><td>Gentle contrast with a little more colour. Kind to people.</td></tr>
+<tr><td>Landscape</td><td>Forest Green</td><td>Rich greens and earthy tones.</td></tr>
+<tr><td>Vibrant</td><td>Sunset Red</td><td>Warm reds and oranges, glowing evening light.</td></tr>
+<tr><td>Radiant</td><td>Teal &amp; Orange</td><td>The blockbuster grade: cool teal shadows, warm orange skin.</td></tr>
+<tr><td>Muted</td><td>Clean Punch</td><td>Crisp contrast and clean, saturated colour.</td></tr>
+<tr><td>Flat</td><td>709 Look</td><td>Flat video-standard rendering, made for grading later.</td></tr>
+<tr><td>Bleach Bypass</td><td>Cinema</td><td>Muted, filmic colour with soft contrast.</td></tr>
+<tr><td>Reversal Film</td><td>FOV Classic Yellow</td><td>A warm, nostalgic yellow cast.</td></tr>
+<tr><td>Monochrome</td><td>B&amp;W, grade 4 punch</td><td>Black and white on grade 4 paper: hard, punchy
+contrast.</td></tr>
+<tr><td>Cross Processing</td><td>Sunset Red colours</td><td>Sunset red colours on the camera's cross-processing curves:
+shifted, surreal tones.</td></tr>
+</table>
+<p>Warm Gold, Rich and 709 Look are built only by the command-line build with Rust installed
+(<a href="ch04.xhtml">Building Looks on Your Computer</a>). From the web page these three presets stay stock. Most
+modern looks come from the Sigma project; Soft Punch, Clean Punch and the black and white are KPx's own.</p>
+
+<h2 id="kf">The special looks (pentax kf)</h2>
+<p>The six special looks of the Pentax KF, read from the KF 1.33 firmware file you supply. The other presets stay
+stock.</p>
+<table>
+<tr><th>Custom Image</th><th>Look</th><th>Character</th></tr>
+<tr><td>Bright</td><td>Gold</td><td>Warm golden tones, rich and bright.</td></tr>
+<tr><td>Landscape</td><td>Katen (summer sky)</td><td>Clear, deep blue skies.</td></tr>
+<tr><td>Radiant</td><td>Harubeni (spring)</td><td>Soft pinks and fresh greens.</td></tr>
+<tr><td>Muted</td><td>Fuyuno (winter)</td><td>Cool, clean, crisp whites.</td></tr>
+<tr><td>Flat</td><td>Satobi</td><td>Calm, slightly faded, nostalgic colour.</td></tr>
+<tr><td>Reversal Film</td><td>Kyushu (autumn)</td><td>Warm reds and golden leaves.</td></tr>
+</table>
+
+<h2 id="luts">The 3D LUT set (luts)</h2>
+<p>Ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy. All are 3D LUT looks:
+switch <i>3D LUTs</i> on.</p>
+<table>
+<tr><th>Custom Image</th><th>LUT</th><th>Character</th></tr>
+<tr><td>Bright</td><td>Kodak 5218 / Kodak 2395</td><td>Tungsten movie negative on a softer, cooler cinema
+print.</td></tr>
+<tr><td>Natural</td><td>Kodak 5218 / Kodak 2383</td><td>Tungsten movie negative on a warm cinema print: rich and
+contrasty.</td></tr>
+<tr><td>Portrait</td><td>Fuji REALA 500D / Kodak 2393</td><td>Daylight movie negative on a gentle print: natural
+colour.</td></tr>
+<tr><td>Landscape</td><td>Fuji F125 / Kodak 2393</td><td>Daylight negative on a neutral print: clean and
+natural.</td></tr>
+<tr><td>Vibrant</td><td>Fuji F125 / Kodak 2395</td><td>Daylight negative on a cooler, softer print.</td></tr>
+<tr><td>Radiant</td><td>NightFromDay</td><td>Day for night: dark and blue, a night scene shot in daylight.</td></tr>
+<tr><td>Muted</td><td>Fuji ETERNA 250D / Fuji 3510</td><td>Low-saturation cinema negative: muted greens, quiet
+colour.</td></tr>
+<tr><td>Bleach Bypass</td><td>Candlelight</td><td>A warm orange glow, as by candlelight.</td></tr>
+<tr><td>Reversal Film</td><td>Kodak 5205 / Fuji 3510</td><td>Daylight cinema negative on a cool print.</td></tr>
+<tr><td>Cross Processing</td><td>Fuji ETERNA 250D / Kodak 2395</td><td>Low-saturation cinema negative on a cooler
+print: muted, cross-printed colour.</td></tr>
+</table>
+
+<h2 id="pentax">The camera's own looks (pentax)</h2>
+<table>
+<tr><th>Custom Image</th><th>Character</th></tr>
+<tr><td>Bright</td><td>The Pentax default: vivid, crisp and contrasty.</td></tr>
+<tr><td>Natural</td><td>Faithful colour, moderate contrast and saturation.</td></tr>
+<tr><td>Portrait</td><td>Soft, warm skin tones and gentle contrast.</td></tr>
+<tr><td>Landscape</td><td>Vivid greens and blues, more contrast and sharpness.</td></tr>
+<tr><td>Vibrant</td><td>Strong saturation, punchy colour.</td></tr>
+<tr><td>Radiant</td><td>Bright, rich colour with a deep sky.</td></tr>
+<tr><td>Muted</td><td>Low saturation, quiet tones.</td></tr>
+<tr><td>Flat</td><td>Low contrast and saturation: the most room for editing later.</td></tr>
+<tr><td>Bleach Bypass</td><td>Desaturated, high contrast, gritty.</td></tr>
+<tr><td>Reversal Film</td><td>The slide film look: saturated colour, deep shadows.</td></tr>
+<tr><td>Monochrome</td><td>Black and white. The camera menu sets filter effect and toning.</td></tr>
+<tr><td>Cross Processing</td><td>Shifted, surprising colour; each shot can differ.</td></tr>
+</table>
+
+<h2 id="choosing">Choosing a look</h2>
+<table>
+<tr><th>You shoot</th><th>Try</th></tr>
+<tr><td>People, portraits, weddings</td><td>Portrait (Portra 400) in <i>film</i>; Soft Punch in <i>modern</i></td></tr>
+<tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200); Radiant (Ektar 100) for more colour</td></tr>
+<tr><td>Landscape, nature</td><td>Landscape (Velvia 100) for drama; Flat (Provia 100F) for accurate colour; Forest
+Green in <i>modern</i></td></tr>
+<tr><td>Soft, airy light, flowers</td><td>Muted (Pro 400H)</td></tr>
+<tr><td>Street, night city, film stills</td><td>Bleach Bypass (Vision3 500T); Teal &amp; Orange or Cinema in
+<i>modern</i></td></tr>
+<tr><td>Strong, classic colour</td><td>Reversal Film (Kodachrome 64)</td></tr>
+<tr><td>Black and white</td><td>Monochrome: Tri-X (grade 3) in <i>film</i>, harder grade 4 in <i>modern</i></td></tr>
+<tr><td>Editing later</td><td>The <i>pentax</i> set, Flat; or shoot RAW + JPEG</td></tr>
+</table>
+
+<h2 id="mono">Monochrome and the Filter Effect</h2>
+<p>The Monochrome looks are tone only and have no LUT. The camera's own <b>Filter Effect</b> (in the Custom Image
+settings of Monochrome) still sets which colours print dark: yellow and orange darken a blue sky a little, red a lot,
+as a coloured filter on black-and-white film would.</p>

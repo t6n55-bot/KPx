@@ -1,0 +1,116 @@
+<h1>Installation</h1>
+<p class="lead">Three steps: build the card files, prepare the camera once, and put KPx on the card. After that you
+only switch the camera on.</p>
+
+<h2 id="overview">Overview</h2>
+<table>
+<tr><th>Step</th><th>What</th><th>How often</th></tr>
+<tr><td>1. Build</td><td>Get <i>kp-card.zip</i> from the KPx web page, with the looks you want.</td><td>Once, and
+again for a new version</td></tr>
+<tr><td>2. Prepare</td><td>Switch on the camera's script mode with the files in <i>1-unlock-once</i>.</td><td>Once per
+camera</td></tr>
+<tr><td>3. Setup</td><td>Copy <i>2-setup</i> to the card.</td><td>Once per card</td></tr>
+</table>
+
+<h2 id="build">Building the card files</h2>
+<p>Open the KPx web page, <a href="https://t6n55-bot.github.io/KPx/">t6n55-bot.github.io/KPx</a>. It builds one zip
+for the card in your browser. Every file you drop on it is optional and adds looks:</p>
+<table>
+<tr><th>You drop</th><th>You get</th></tr>
+<tr><td>nothing</td><td>The launcher, the mods and the camera's own looks.</td></tr>
+<tr><td>The KP firmware 1.31 zip from Ricoh's download page</td><td>The <i>film</i> and <i>modern</i> look
+sets: it enables the looks from the Sigma Merrill Custom Firmware.</td></tr>
+<tr><td>The KF firmware 1.33 zip from Ricoh (needs the KP zip too)</td><td>The <i>pentax kf</i> set: the six special
+looks of the Pentax KF.</td></tr>
+<tr><td>Photoshop's <i>Presets/3DLUTs</i> folder, whole (needs the KP zip too)</td><td>The <i>luts</i> set, and the
+3D LUTs on Natural, Vibrant and Cross Processing of <i>film</i>.</td></tr>
+</table>
+<ol class="steps">
+<li>Download the firmware zips you want from Ricoh's support pages (links on the KPx page). Do not unpack them.</li>
+<li>Drag them onto the <b>Drop files here</b> box (or click it and pick them). A filled dot ● marks each part that
+is found.</li>
+<li>Click <b>Build</b>, wait a few seconds, then <b>Download</b>. You get <i>kp-card.zip</i>.</li>
+</ol>
+<div class="note">
+<p class="nt">NOTES</p>
+<ul>
+<li>Your files stay on your computer. The build runs in the browser tab; it downloads only the Python runtime and the
+open film data. Your firmware and LUT files are not uploaded anywhere.</li>
+<li>Photoshop's LUTs are in its program folder, not in your documents. Mac: Finder, <i>Go › Go to Folder…</i>,
+<i>/Applications/Adobe Photoshop 2027/Presets/3DLUTs</i> (your version's year). Windows: <i>C:\Program Files\Adobe\Adobe
+Photoshop 2027\Presets\3DLUTs</i>.</li>
+<li>A message "not the unmodified KP 1.31 or KF 1.33 file" means the file is another version or was changed.</li>
+<li>Each card gets a menu theme picked at random (mint, pink, blue or mixed). Change it later in <i>settings ›
+Theme</i>.</li>
+</ul>
+</div>
+<p>The zip holds:</p>
+<pre>kp-card.zip
+├── 1-unlock-once/   two files, step 2
+├── 2-setup/         KPHB/ and script/, step 3
+├── undo-unlock/     switches the unlock off again
+├── README.txt
+├── MANUAL.pdf
+└── LICENSE-GPL-2.0.txt</pre>
+
+<h2 id="unlock">Preparing the camera (once)</h2>
+<p>This switches on the camera's own script mode, so that it can start KPx from the card. It is a debug feature
+Pentax built into the camera, not a change to its firmware: the camera only keeps a setting. Check first that the
+camera has firmware 1.31.</p>
+<ol class="steps">
+<li>Put a card in your computer and copy the two files inside <i>1-unlock-once</i> (<i>00078380.581</i> and
+<i>DEVELOP.MOD</i>) to the top level of the card, not into a folder.</li>
+<li>With the camera switched off, take the battery out.</li>
+<li>Put the card in and leave the card door <b>open</b>.</li>
+<li>Turn the power switch to ON. Nothing happens yet: there is no battery.</li>
+<li>Put the battery in. The camera starts, reads the card and <b>switches itself off</b>.</li>
+<li>Turn the switch to OFF and close the card door. Done.</li>
+</ol>
+<p>Next time you switch on, a red <b>DebugMode</b> label on the screen shows it worked. If the camera did not switch
+itself off, check that both files are at the top level of the card and that the door was open, then try again. The
+unlock stays until you switch it off.</p>
+
+<h2 id="setup">Putting KPx on the card</h2>
+<ol class="steps">
+<li>Put the card back in your computer (or use any other card).</li>
+<li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would run the
+unlock again at every start.</li>
+<li>Unzip <i>kp-card.zip</i> and copy everything inside <i>2-setup</i> (the folders <i>KPHB</i> and <i>script</i>) to
+the top level of the card. Your photos in <i>DCIM</i> can stay.</li>
+<li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
+<li>In the camera's own menu keep <b>Shadow Correction</b> on (<i>D-Range Settings</i>): the looks only reach the JPEG
+with it.</li>
+</ol>
+<p>The camera starts normally and shows the red DebugMode label. KPx now runs in the background and applies the looks.
+Hold <span class="b">GREEN</span> + <span class="b">AF</span> to open the KPx menu
+(<a href="ch05.xhtml">The KPx Launcher</a>).</p>
+<div class="note">
+<p class="nt">TO UPDATE KPx</p>
+<ul>
+<li>Build a new zip and copy its <i>2-setup</i> over the old folders on the card. The unlock does not have to be
+repeated.</li>
+</ul>
+</div>
+
+<h2 id="back-to-stock">Back to stock</h2>
+<p>KPx starts from the card at every power-on (the looks and any mods you switched on), not only when you press
+<span class="b">GREEN</span> + <span class="b">AF</span>. Nothing of it is stored in the camera, so:</p>
+<table>
+<tr><th>You want</th><th>Do this</th></tr>
+<tr><td>Stock, for now</td><td>Switch off and take the card out, or put in another card. The camera starts
+stock.</td></tr>
+<tr><td>This card without KPx</td><td>Delete the <i>KPHB</i> and <i>script</i> folders from it.</td></tr>
+<tr><td>Stock for good</td><td>Also switch the unlock off (below). Then the red label is gone too.</td></tr>
+</table>
+
+<h2 id="unlock-off">Switching the unlock off</h2>
+<p><b>From the camera's menu:</b></p>
+<ol class="steps">
+<li>Press <span class="b">MENU</span> and turn the front dial to the <b>TEST MODE</b> tab.</li>
+<li>Choose <b>DEBUG MODE DISABLE</b> (only that line), then <i>Disable Debug Mode</i>, and press
+<span class="b">OK</span>.</li>
+<li>Switch off and on. The red DebugMode label must be gone.</li>
+</ol>
+<p><b>Or with a card:</b> copy the contents of <i>undo-unlock</i> to the top level of an empty card and start the
+camera once with it, the same way as the unlock (steps 2 to 6 of <a href="ch03.xhtml#unlock">Preparing the
+camera</a>). Then check that the red label is gone.</p>

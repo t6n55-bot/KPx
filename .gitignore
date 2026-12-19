@@ -22,6 +22,7 @@ report/
 !/manual/index.html
 !/manual/KPx-Manual.pdf
 !/manual/KPx-Manual.epub
+!/manual/src/*.html
 
 # Maintainer-only script (builds MANUAL.pdf in web/kp-card.zip)
 web/manual.py

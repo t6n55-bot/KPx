@@ -1,0 +1,77 @@
+<h1>Looks</h1>
+<p class="lead">KPx puts its looks on the camera's own Custom Image presets. You pick a look the way you always pick a
+Custom Image; the launcher's looks tab decides which set of looks the presets carry, and how strongly.</p>
+
+<h2 id="how">How looks work</h2>
+<ul>
+<li>Each of the twelve Custom Image presets (Bright, Natural, Portrait … Cross Processing) carries one look of the
+selected <b>look set</b>.</li>
+<li>Choose the preset in the camera as usual (the Custom Image menu or the control panel).</li>
+<li>Looks act on JPEGs. <b>RAW files stay untouched.</b></li>
+<li>Keep <b>Shadow Correction</b> on (<i>D-Range Settings</i>): the looks only reach the JPEG with it.</li>
+</ul>
+
+<h2 id="tab">The looks tab</h2>
+<table>
+<tr><th>Row</th><th>Values</th><th>What it does</th></tr>
+<tr><td>Look set</td><td>pentax, film, modern, pentax kf, luts</td><td>Which looks the presets get. Only the sets on
+the card are offered.</td></tr>
+<tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
+the camera's own look, 100 % the full set.</td></tr>
+<tr><td>3D LUTs</td><td>on / off</td><td>3D LUT film grading of JPEGs: the finest colour, about 4 s more per shot.
+Works at once.</td></tr>
+</table>
+<p><span class="b">LEFT</span> <span class="b">RIGHT</span> change a value; <span class="b">OK</span> steps it
+forward (<i>Strength</i> goes up in tens and wraps round to 0).</p>
+
+<h2 id="change">Changing the look set or strength</h2>
+<ol class="steps">
+<li>Hold <span class="b">GREEN</span> + <span class="b">AF</span>. The launcher opens.</li>
+<li>Go to the <b>looks</b> tab and press <span class="b">DOWN</span>.</li>
+<li>On <i>Look set</i> or <i>Strength</i>, press <span class="b">LEFT</span> or <span class="b">RIGHT</span>. The
+console says <i>look set changed: re-select Custom Image</i>.</li>
+<li>Close the launcher with a half-press.</li>
+<li><b>Select the Custom Image preset again</b> (pick another one and back, or the same one again). Only then does the
+camera take the new look.</li>
+</ol>
+<p>The camera starts with <i>film</i> at 100 % on a card that has it. The choice is kept on the card for the next
+power-on.</p>
+
+<h2 id="sets">The look sets</h2>
+<table>
+<tr><th>Set</th><th>Launcher name</th><th>What it is</th><th>Needs</th></tr>
+<tr><td>Pentax</td><td>pentax</td><td>The camera's own looks.</td><td>Always there</td></tr>
+<tr><td>Film</td><td>film</td><td>Film simulations: colour negative, slide, cinema and black-and-white
+film.</td><td>KP firmware zip</td></tr>
+<tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
+and more.</td><td>KP firmware zip</td></tr>
+<tr><td>Special looks</td><td>pentax kf</td><td>The six special looks of the Pentax KF: Gold, Katen, Harubeni, Kyushu,
+Fuyuno, Satobi.</td><td>KP + KF firmware zips</td></tr>
+<tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
+base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
+</table>
+<p>Which look sits on which preset, set by set: <a href="ch10.xhtml">Film Guide</a>. On the camera:
+<i>info</i> tab.</p>
+
+<h2 id="luts">3D LUTs: two layers</h2>
+<p>Every look has a base layer done by the camera's own image processing, at no extra shooting time. It is an
+approximation of the film. Some looks add a second layer: a small 3D LUT, a colour correction table applied to each
+still before the JPEG is written, for a closer match.</p>
+<table>
+<tr><th></th><th>3D LUTs off</th><th>3D LUTs on (default)</th></tr>
+<tr><td>Colour</td><td>The camera's approximation</td><td>A closer film match</td></tr>
+<tr><td>Time per shot</td><td>As stock</td><td>About 4.4 s more per still</td></tr>
+<tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
+<tr><td>Looks that are LUT only</td><td>Stock</td><td>The LUT look</td></tr>
+</table>
+<p>In the info tab a <b>*</b> marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
+camera's own look.</p>
+<div class="note">
+<p class="nt">TIPS</p>
+<ul>
+<li>For bursts, action or many frames in a row, switch <i>3D LUTs</i> off: the camera then shoots at its normal speed
+and still gives the base film looks.</li>
+<li>Shoot RAW + JPEG if you want to keep every option open: the look is in the JPEG, the RAW stays neutral.</li>
+<li>Strength 60–80 % gives a lighter touch of a look; 0 % compares it with stock.</li>
+</ul>
+</div>

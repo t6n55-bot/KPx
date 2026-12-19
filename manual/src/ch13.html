@@ -1,0 +1,59 @@
+<h1>Appendix</h1>
+
+<h2 id="card-files">What is on the card</h2>
+<p>After setup the top level of the card holds:</p>
+<table>
+<tr><th>Folder or file</th><th>What it is</th></tr>
+<tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
+<tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
+<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
+<tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>ADOBE/</i></td><td>The <i>modern</i>, <i>pentax kf</i> and <i>luts</i>
+sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
+<tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i></td><td>Your
+launcher settings: theme, look set and strength, 3D LUTs off, mods, mods at boot off. Written by the launcher.</td></tr>
+<tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
+<tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
+</table>
+
+<h2 id="still-open">Known limits</h2>
+<ul>
+<li>The camera can hang now and then; the cause is not yet found. Taking the battery out restarts it.</li>
+<li>The 3D LUT pass takes about 4.4 s per still. A faster pass is planned.</li>
+<li>A comparison of each look with its film on the same scenes is still to come.</li>
+<li>Most camera mods are not yet tried on a camera.</li>
+</ul>
+
+<h2 id="credits">Built on these projects</h2>
+<ul>
+<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
+data and the 3D LUT method. The colour films and their 3D LUTs come from its film pack (MIT License, Copyright (c)
+2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
+<a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
+<li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,
+with the KPx film and menu additions. Its other apps and tools: <a href="ch12.xhtml">More Apps &amp; Tools</a>. The licence text is in the card zip (<i>LICENSE-GPL-2.0.txt</i>).</li>
+<li><a href="https://github.com/hcarvalhoalves/pentax-rom">hcarvalhoalves/pentax-rom</a>: Pentax firmware tools.</li>
+</ul>
+<p>The special looks are read from the KF firmware file you supply. The Tri-X look, Soft Punch and Clean Punch are
+KPx's own.</p>
+
+<h2 id="trademarks">Trademarks</h2>
+<p>Camera, film, paper and software names in this manual are trademarks of their owners. They only say what a look
+imitates or which file you supply. No endorsement.</p>
+
+<h2 id="mit">MIT License (LUT method and code, shaunsingh/sigma-dp2m-cfw)</h2>
+<p class="small">Copyright (c) 2026 Shaurya Singh</p>
+<p class="small">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including without
+limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+<p class="small">The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.</p>
+<p class="small">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</p>
+
+<h2 id="disclaimer">Disclaimer</h2>
+<p>Independent research for interoperability and education. Not affiliated with or endorsed by any camera or
+software maker. Use at your own risk.</p>

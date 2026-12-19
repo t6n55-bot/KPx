@@ -1,0 +1,78 @@
+<h1>Mods &amp; Apps</h1>
+<p class="lead">The mods tab holds apps, which start at once, and camera mods, which change how the camera behaves from
+the next power-on. They are sorted by topic: live view, focus &amp; af, astro, movie, image, tools.</p>
+
+<div class="note">
+<p class="nt">CAMERA MODS ARE EXPERIMENTAL</p>
+<ul>
+<li>Most camera mods are not yet tried on a camera. Several drive the AF, focus or stabiliser motors.</li>
+<li>Switch on <b>one at a time</b>, restart, and check that the camera behaves.</li>
+<li>All mods start <b>off</b>, and they only apply with <i>settings › Mods at boot</i> on.</li>
+<li>A power cycle without the card is always stock.</li>
+</ul>
+</div>
+
+<h2 id="apps">Apps</h2>
+<table>
+<tr><th>App</th><th>Topic</th><th>What it does</th></tr>
+<tr><td>Histogram</td><td>live view</td><td>A luminance histogram over live view. <span class="b">OK</span> starts or
+stops it; its box is filled while it runs.</td></tr>
+</table>
+<p>An app tagged <i>on/off</i> runs in the background beside the camera, as an overlay, until you stop it or switch
+off. Start live view to see it.</p>
+<p>Many more apps (Star AF, focus stacking, MJPEG video, subject tracking and others) come with the pentax-kp-fw card,
+not the KPx card: <a href="ch12.xhtml">More Apps &amp; Tools</a>.</p>
+
+<h2 id="mods">Camera mods</h2>
+<p>A mod row has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on
+or off, <span class="b">LEFT</span> <span class="b">RIGHT</span> change the value. The tag lights up when you change
+the row, as a reminder that it takes effect at the next power-on. The value shown is the one used when the mod is
+on.</p>
+<table>
+<tr><th>Mod</th><th>Range (default)</th><th>What it does</th></tr>
+<tr><td colspan="3" class="grp">live view</td></tr>
+<tr><td>Zebra high</td><td>200–255 (235)</td><td>Zebra stripes in live view on highlights at or above this level
+(0–255).</td></tr>
+<tr><td>Zebra low</td><td>0–64 (16)</td><td>Zebra stripes in live view on shadows at or below this level
+(0–255).</td></tr>
+<tr><td colspan="3" class="grp">focus &amp; af</td></tr>
+<tr><td>AF.C Sensitivity</td><td>1:sticky, 2:calm, 3:stock, 4:fast, 5:snappy (5:snappy)</td><td>AF.C tracking in five
+steps, from sticky (holds through obstacles) to snappy (jumps to new subjects).</td></tr>
+<tr><td>LV AF speed</td><td>5000–12000 (9000)</td><td>Live view contrast AF speed with screw-drive lenses. Higher is
+faster, but may hunt.</td></tr>
+<tr><td>Eye AF (LV face)</td><td>right, left (right)</td><td>Live view face detection focuses on the right or the left
+eye. Off: the camera picks.</td></tr>
+<tr><td>Focus Limit pls</td><td>500–16000 (3000)</td><td>How far the AF may drive the lens, in motor pulses, so it
+does not hunt through the whole range.</td></tr>
+<tr><td colspan="3" class="grp">astro</td></tr>
+<tr><td>AstroTracer %</td><td>25–100 (50)</td><td>AstroTracer speed in % of the sky's motion. 50: half speed, sharp
+landscape and stars in one shot.</td></tr>
+<tr><td colspan="3" class="grp">movie</td></tr>
+<tr><td>Bitrate %</td><td>100–200 (150)</td><td>Movie bitrate in % of stock: more detail, bigger files. The card must
+keep up.</td></tr>
+<tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>How fast the AF moves the focus while a movie
+records.</td></tr>
+<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>How far the movie AF wobbles the focus to find its direction, in
+% of stock.</td></tr>
+<tr><td colspan="3" class="grp">image</td></tr>
+<tr><td>Crop 4:3 -&gt;</td><td>1.3x, 1.7x (1.7x)</td><td>The 4:3 crop setting becomes a 1.3x or 1.7x crop, as on the
+K-3 III.</td></tr>
+</table>
+<p><i>USB as stock</i> is on the settings tab (<a href="ch09.xhtml#usb">Settings &amp; USB</a>).</p>
+
+<h2 id="enable">Switching a mod on</h2>
+<ol class="steps">
+<li>In the <b>settings</b> tab, switch <i>Mods at boot</i> on (once).</li>
+<li>In the <b>mods</b> tab, select the mod and press <span class="b">OK</span>: the check box fills.</li>
+<li>Set the value with <span class="b">LEFT</span> <span class="b">RIGHT</span>.</li>
+<li>Close the launcher and switch the camera off and on. The mod now applies.</li>
+<li>Check that the camera behaves. If not, switch the mod off again, or start once without the card.</li>
+</ol>
+<div class="note">
+<p class="nt">NOTES</p>
+<ul>
+<li>A mod that drives the lens or the stabiliser (focus limit, AF speeds, AstroTracer) can make noises or behave
+oddly with some lenses. Try it with a lens you know, on a table, before you take it out.</li>
+<li>A higher movie bitrate needs a fast card. If recording stops early, lower it.</li>
+</ul>
+</div>

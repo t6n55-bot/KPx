@@ -1,0 +1,88 @@
+<h1>The KPx Launcher</h1>
+<p class="lead">The launcher is the KPx menu on the camera's screen. It holds the look settings, a read-only info page,
+the apps and mods, and the launcher's own settings.</p>
+
+<div class="figs">
+<div class="lcd"><img src="images/launcher-mods.jpg" alt="The KPx launcher on a Pentax KP, mods tab"/>
+<p class="cap">The mods tab, electric mint theme.</p></div>
+<div class="lcd"><img src="images/launcher-settings.jpg" alt="The KPx launcher on a Pentax KP, settings tab"/>
+<p class="cap">The settings tab, baby pink theme.</p></div>
+</div>
+<p class="cap">Photographed with an earlier build: the fourth tab is now called <i>settings</i>, and the theme
+<i>mixed 2</i> is gone.</p>
+
+<h2 id="open-close">Opening and closing</h2>
+<table>
+<tr><th>To</th><th>Press</th></tr>
+<tr><td>Open the launcher</td><td>Hold <span class="b">GREEN</span> + <span class="b">AF</span> (the AF/AE-L
+button) for a moment. Not while the shutter button is pressed.</td></tr>
+<tr><td>Close it</td><td><span class="b">MENU</span>, <span class="b">ERASE</span>, or a half-press of the shutter
+button. Switching off works too.</td></tr>
+</table>
+<p>While the launcher is open the camera pauses; it carries on where it was when you close it.</p>
+
+<h2 id="screen">The screen</h2>
+<div class="screen">
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.33 fw 1.31</span></p>
+<p class="s-tabs"><span>01 looks</span><span>02 info</span><span class="s-on">03 mods</span><span>04 settings</span></p>
+<p class="s-row s-h">live view</p>
+<p class="s-row">01 ☐ histogram <span class="s-r">on/off</span></p>
+<p class="s-row">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
+<p class="s-con">apps and camera mods by topic. apps start at once; …</p>
+</div>
+<p class="cap">Diagram of the launcher screen, not to scale.</p>
+<table>
+<tr><th>Part</th><th>What it shows</th></tr>
+<tr><td>Header</td><td>The KPx name, the open tab, the KPx version and the camera's firmware. <i>restart</i> in
+the header means a setting changed that takes effect at the next power-on.</td></tr>
+<tr><td>Tab bar</td><td>looks, info, mods, settings. A fifth tab, <b>crash</b>, appears only after an
+error.</td></tr>
+<tr><td>List</td><td>The rows of the tab, up to six at a time; the list scrolls. A row has a number, a check box (for
+things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
+<i>restart</i> for camera mods.</td></tr>
+<tr><td>Console</td><td>The bottom third explains the selected row, and shows what just happened (for example
+<i>strength changed: re-select Custom Image</i>).</td></tr>
+</table>
+<p>Upright text is something you can change. <i>Slanted</i> text (the info tab) is only to read.</p>
+
+<h2 id="navigation">Moving around</h2>
+<p>The launcher opens with the tab bar selected.</p>
+<table>
+<tr><th>Where</th><th>Button</th><th>Does</th></tr>
+<tr><td rowspan="2">Tab bar</td><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the
+tab</td></tr>
+<tr><td><span class="b">DOWN</span> or <span class="b">OK</span></td><td>Go into the list</td></tr>
+<tr><td>Anywhere</td><td><span class="b">INFO</span></td><td>Next tab</td></tr>
+<tr><td rowspan="3">List</td><td><span class="b">UP</span> <span class="b">DOWN</span></td><td>Select a row;
+<span class="b">UP</span> on the first row goes back to the tab bar</td></tr>
+<tr><td><span class="b">OK</span></td><td>Run or toggle the row (start or stop an app, switch a mod on or off, step a
+value)</td></tr>
+<tr><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the row's value</td></tr>
+</table>
+<p><b>Every change is saved on the card at once.</b> There is no separate save step. Look changes work at once;
+camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
+
+<h2 id="themes">Menu themes</h2>
+<p>Pick the launcher's colours in <i>settings › Theme</i>.</p>
+<table>
+<tr><th>Theme</th><th>Look</th></tr>
+<tr><td>electric mint</td><td>Mint on black. The default.</td></tr>
+<tr><td>baby pink</td><td>Pink on black.</td></tr>
+<tr><td>plasma blue</td><td>Blue on black.</td></tr>
+<tr><td>signal yellow</td><td>Warm yellow on black.</td></tr>
+<tr><td>midnight</td><td>Deep blue-black with an aqua selection.</td></tr>
+<tr><td>mixed</td><td>One colour per tab: looks blue, info pink, mods mint, settings yellow.</td></tr>
+</table>
+
+<h2 id="crash">The crash tab</h2>
+<p>If KPx catches an error, the camera keeps running and the launcher opens on a blue screen at the <b>crash</b> tab.
+It shows the error record, which is also saved on the card as <i>KPHB/CRASH.TXT</i>. Press
+<span class="b">OK</span> on the crash tab to delete the record; the tab then goes away.</p>
+<div class="note">
+<p class="nt">AFTER A CRASH</p>
+<ul>
+<li>Switch the camera off and on before you go on shooting.</li>
+<li>If the camera hangs and does not switch off, take the battery out.</li>
+<li>If you report the problem, include <i>CRASH.TXT</i> and say what you were doing.</li>
+</ul>
+</div>

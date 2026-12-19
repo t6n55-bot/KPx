@@ -1,0 +1,50 @@
+<h1>Building Looks on Your Computer</h1>
+<p class="lead">The web page is the easy way. The same build also runs as one command on your own computer, which adds
+three more <i>modern</i> looks and lets you convert your own LUTs.</p>
+
+<h2 id="cli">One command</h2>
+<p>Get the KPx source from <a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a> and a clone of
+<a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a> (the film data). Only Python 3 is
+needed. In the KPx folder run:</p>
+<pre>python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw \
+    --out /Volumes/CARD --kf fwdc245b.bin \
+    --luts "/Applications/Adobe Photoshop 2027"</pre>
+<p>It takes a few seconds and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
+card files of <i>2-setup</i> first (<a href="ch03.xhtml#setup">Putting KPx on the card</a>).</p>
+<table>
+<tr><th>Option</th><th>What you supply</th><th>What it gives</th></tr>
+<tr><td><code>--kp</code> (needed)</td><td>The Pentax KP firmware 1.31 update file, from Ricoh</td><td>The camera's own
+looks, the base of every set</td></tr>
+<tr><td><code>--sigma</code> (needed)</td><td>A clone of shaunsingh/sigma-dp2m-cfw</td><td><i>film</i>, and most of
+<i>modern</i></td></tr>
+<tr><td><code>--kf</code></td><td>The Pentax KF firmware 1.33 update file, from Ricoh</td><td>The special looks
+(<i>pentax kf</i>)</td></tr>
+<tr><td><code>--luts</code></td><td>Your Photoshop folder, or its <i>Presets/3DLUTs</i> folder</td><td>The 3D LUTs
+(<i>luts</i>), and the LUTs on Natural, Vibrant and Cross Processing of <i>film</i></td></tr>
+<tr><td>Rust 1.88 or newer installed</td><td><code>cargo</code></td><td>Three more presets of <i>modern</i> (Natural,
+Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
+</table>
+<p>No manufacturer's firmware is part of KPx: download the update files yourself.</p>
+
+<h2 id="own-luts">Your own .cube LUTs</h2>
+<p>Any 3D LUT in the common <i>.cube</i> format can be converted for the camera:</p>
+<pre>python3 tools/kplut.py fit your.cube P00.LUT</pre>
+<p>The number in the file name is the Custom Image preset it replaces. <i>P00.LUT</i> is preset 0, Natural. Put the
+file in <i>KPHB/FILMS/</i> on the card.</p>
+<table>
+<tr><th>File</th><th>Preset</th><th>File</th><th>Preset</th></tr>
+<tr><td>P00.LUT</td><td>Natural</td><td>P06.LUT</td><td>Reversal Film</td></tr>
+<tr><td>P01.LUT</td><td>Bright</td><td>P07.LUT</td><td>Bleach Bypass</td></tr>
+<tr><td>P02.LUT</td><td>Portrait</td><td>P08.LUT</td><td>Radiant</td></tr>
+<tr><td>P03.LUT</td><td>Landscape</td><td>P09.LUT</td><td>Cross Processing</td></tr>
+<tr><td>P04.LUT</td><td>Vibrant</td><td>P10.LUT</td><td>Flat</td></tr>
+<tr><td>P05.LUT</td><td>Muted</td><td></td><td>(Monochrome has no LUT)</td></tr>
+</table>
+<p> It is applied with <i>looks › 3D LUTs</i> on and the <i>film</i> set
+selected.</p>
+<div class="note">
+<p class="nt">NOTE</p>
+<ul>
+<li>Only share LUTs whose licence allows it.</li>
+</ul>
+</div>
