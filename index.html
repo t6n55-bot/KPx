@@ -100,11 +100,10 @@
 <div id="status">loading…</div>
 
 <ol class="steps big">
-  <li>Prepare
-    <span class="small">Once per camera. This switches on the camera's own script mode, so that it can start KPx from
-      the card. It is a debug feature Pentax built into the camera, not a change to its firmware: the camera only keeps
-      a setting, and you can switch it off again at any time. Check first that the camera has firmware 1.31 (set-up
-      menu, the wrench tab).
+  <li>Unlock
+    <span class="small">This switches on the camera's built-in script mode, so that it can scripts like KPx from
+      the card. It is a debug feature built into the camera, not a change to its firmware: the camera only keeps
+      a setting, and you can switch it off again at any time. Check first that the camera has firmware 1.31 installed.
       <details class="more">
         <summary>Show the steps</summary>
         <ol class="sub">
@@ -112,9 +111,9 @@
             <i>DEVELOP.MOD</i>) to the top level of the card, not into a folder.</li>
           <li>With the camera switched off, take the battery out.</li>
           <li>Put the card in and leave the card door <b>open</b>.</li>
-          <li>Turn the power switch to ON. Nothing happens yet: there is no battery.</li>
+          <li>Turn the power switch to ON.</li>
           <li>Put the battery in. The camera starts, reads the card and <b>switches itself off</b>.</li>
-          <li>Turn the switch to OFF and close the card door. Done.</li>
+          <li>Turn the switch to OFF and close the card door.</li>
         </ol>
         Next time you switch on, a red <b>DebugMode</b> label on the screen shows it worked. If the camera did not
         switch itself off, check that both files are at the top level of the card and that the door was open, then
@@ -131,7 +130,7 @@
           <li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would
             run the unlock again at every start.</li>
           <li>Unzip <b>kp-card.zip</b> and copy everything inside <b>2-setup</b> (the folders <i>KPHB</i> and
-            <i>script</i>) to the top level of the card. Your photos in <i>DCIM</i> can stay.</li>
+            <i>script</i>) to the top level of the card. Do not copy the folder yourself. Your photos in <i>DCIM</i> can stay.</li>
           <li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
           <li>In the camera's own menu, keep <b>Shadow Correction</b> on (D-Range Settings): the looks only reach
             the JPEG with it.</li>
@@ -139,10 +138,10 @@
         The camera starts normally and shows the red <b>DebugMode</b> label: KPx now runs in the background and
         applies the looks.
       </details></span></li>
-  <li>Play
-    <span class="small">Hold <b>GREEN + AF</b> to open the KPx menu: looks, info, mods and settings. Half-press the
-      shutter to close it. Every tab, look and mod is explained in the <a href="manual/">manual</a>; you can
-      <a href="launcher/">try the menu in your browser</a>.
+  <li>Run
+    <span class="small">Hold <b>GREEN + AF</b> to open the KPx menu. Half-press the
+      shutter or Menu to close it. Every feature is explained in the <a href="manual/">manual</a>; you can also 
+      <a href="launcher/">see a preview of the menu in your browser</a>.
       <details class="more">
         <summary>Show more</summary>
         <ol class="sub">
