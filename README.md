@@ -38,7 +38,7 @@ command. The download contains code only.
   - Files written to the card stay, and a look is baked into the JPEGs you take with it.
 - While the card's agent runs, plugging in USB switches the camera to a mode in which the connected computer can
   read and write the camera's memory. Do not connect it to a computer you do not trust.
-- Charge the battery, and use a card with nothing on it that you need.
+- Charge the battery. Any SD card with about 2 MB free will do; your photos can stay on it.
 
 ## Install
 
