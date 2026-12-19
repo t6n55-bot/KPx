@@ -228,7 +228,7 @@ worker.onmessage = ({ data }) => {
   if (data.state) {
     busy--; have = data.state;
     const allAdobe = have.adobe === have.adobe_all;
-    feature("kp", have.kp, false, have.kp ? "from your KP firmware 1.31" : "");
+    feature("kp", have.kp, false, have.kp ? "film data from the Sigma Merrill CFW, fitted to the colour tables in your KP firmware 1.31" : "");
     feature("kf", have.kf && have.kp, have.kf && !have.kp, have.kf ? (have.kp ? "from your KF firmware 1.33" : "KF firmware found · waiting for the KP firmware") : "");
     feature("adobe", allAdobe && have.kp, have.adobe > 0 && !(allAdobe && have.kp),
       !have.adobe ? "" : !allAdobe ? `${have.adobe} of ${have.adobe_all} LUTs found · drop the whole 3DLUTs folder`
