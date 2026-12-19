@@ -78,7 +78,8 @@ Copy the **contents** of a folder to the root of the card.
    - With Rust (1.88 or newer) installed, three more `modern` looks are built (the web page leaves them stock).
 4. Insert the card, close the door, switch on as usual: the red DebugMode label shows, KPx runs in the
    background and applies the looks. Hold **GREEN + AF** for the KPx menu; a half-press closes it. Pick a Custom
-   Image preset; the KPx info tab lists which look sits on which preset. RAW files stay untouched.
+   Image preset, in the camera's menu or with OK on it in the KPx info tab, which lists which look sits on which
+   preset. RAW files stay untouched.
 
    **Back to stock.** KPx starts from the card at every power-on (the looks and any mods you switched on), not
    only when you press GREEN + AF. Nothing of it is stored in the camera. For now: switch off and take the card
@@ -97,7 +98,8 @@ and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** close
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
 - **looks**: look set, strength, 3D LUTs.
-- **info**: the look of each Custom Image preset with a description, the board, a key tester. Only to read.
+- **info**: the look of each Custom Image preset with a description, the board, a key tester. OK on a preset
+  switches the camera to that Custom Image at once; its box is filled while it is in use.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start.
 - **settings**: menu theme, mods at boot, the DebugMode label, USB.
