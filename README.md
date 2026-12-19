@@ -4,7 +4,7 @@ Film looks on the Pentax KP's own Custom Image presets, loaded from the SD card 
 The firmware is **not flashed or modified**. Firmware **1.31 only**.
 
 **Easiest: the KPx web page,** [t6n55-bot.github.io/KPx](https://t6n55-bot.github.io/KPx/). It gives you one zip
-for the card. Every file you drop on it is optional and adds looks: the KP firmware 1.31 zip from Ricoh adds the film
+for the card. Every file you drop on it is optional and adds looks: the KP firmware 1.31 zip adds the film
 and modern looks; with it, the KF firmware 1.33 zip adds the special looks and Photoshop's 3DLUTs folder adds the
 3D LUTs. With no files you get the launcher and the camera's own looks. It runs in the browser; your files are not
 uploaded.
@@ -42,7 +42,7 @@ command. The download contains code only.
 
 ## Install
 
-`2-setup/` holds film looks only if you built this zip on the KPx web page with the KP firmware zip from Ricoh dropped on
+`2-setup/` holds film looks only if you built this zip on the KPx web page with the KP firmware zip dropped on
 it. Otherwise it holds the launcher and the camera's own looks; to add film looks, see step 3.
 Copy the **contents** of a folder to the root of the card.
 
@@ -64,7 +64,7 @@ Copy the **contents** of a folder to the root of the card.
    everything inside `2-setup/` (the folders `KPHB` and `script`) to the top level of the card. Photos in `DCIM`
    can stay. In the camera's own menu keep **Shadow Correction** on (D-Range Settings): the looks only
    reach the JPEG with it.
-3. **Film looks (optional).** Easiest: drop the KP firmware zip from Ricoh on the web page and copy the `2-setup/` of
+3. **Film looks (optional).** Easiest: drop the KP firmware zip on the web page and copy the `2-setup/` of
    the zip it gives you. Or, with the KPx source, run in its folder
    (only Python 3 is needed):
 
