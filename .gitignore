@@ -26,3 +26,4 @@ report/
 
 # Maintainer-only script (builds MANUAL.pdf in web/kp-card.zip)
 web/manual.py
+!/launcher/index.html

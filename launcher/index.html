@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="mint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPx launcher preview</title>
+<style>
+  :root { --fg: #f2f2f2; --dim: #8a8a8a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; }
+  html[data-theme="pink"] { --hi: #ff91a4; }
+  html[data-theme="blue"] { --hi: #008cff; }
+  html[data-theme="yellow"] { --hi: #ffd60a; }
+  html[data-theme="midnight"] { --hi: #00f0ff; }
+  html { background: var(--bg); color: var(--fg); font: 500 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0 auto; padding: 4vw 4vw 6vw; max-width: 1000px; }
+  h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: .95; letter-spacing: -.04em; margin: 0 0 .3em; font-weight: 800; }
+  h1 em { font-style: italic; color: var(--hi); }
+  a { color: inherit; }
+  .small { color: var(--dim); font-size: .9em; }
+  .cam { background: #1b1b1b; border-radius: 22px; padding: 18px; box-shadow: 0 0 0 1px #2c2c2c inset; }
+  canvas { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; background: #000; border-radius: 4px;
+           cursor: pointer; outline: none; }
+  canvas:focus-visible { box-shadow: 0 0 0 3px var(--hi); }
+  .pad { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 16px; }
+  .dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px; }
+  .pad button { font: inherit; font-weight: 650; border: 0; border-radius: 10px; background: #2e2e2e; color: var(--fg); cursor: pointer;
+                min-height: 44px; padding: 0 14px; }
+  .pad button:hover { background: #3a3a3a; }
+  .pad button:active, .pad button.down { background: var(--hi); color: #000; }
+  .dpad button { padding: 0; border-radius: 50%; }
+  .dpad .ok { border-radius: 12px; font-size: .85em; }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px; }
+  .green { color: #5fd35f !important; }
+  label.theme { display: flex; gap: 10px; align-items: center; }
+  select { font: inherit; background: #2e2e2e; color: var(--fg); border: 0; border-radius: 10px; padding: 8px 10px; }
+  #note { min-height: 1.4em; margin: 14px 0 0; color: var(--hi); }
+  table { border-collapse: collapse; margin-top: 1em; }
+  td { padding: .25em 1.2em .25em 0; vertical-align: top; }
+  td:first-child { white-space: nowrap; }
+  kbd { font: 600 .85em ui-monospace, Menlo, monospace; border: 1px solid #444; border-bottom-width: 2px; border-radius: 5px;
+        padding: 0 .35em; }
+</style>
+</head>
+<body>
+<h1>KPx <em>launcher</em> preview</h1>
+<p class="small">The KPx menu as it runs on the Pentax KP, here in your browser: the same program, compiled for the web.
+Only the menu is simulated: apps don't run and the camera isn't there. Your changes are kept in this browser.
+<a href="../">Back to KPx</a> · <a href="../manual/">Manual</a></p>
+
+<div class="cam">
+  <canvas id="lcd" width="720" height="480" tabindex="0" aria-label="The KPx launcher on the camera's screen"></canvas>
+  <div class="pad">
+    <div class="dpad" aria-label="Four-way controller">
+      <span></span><button data-k="0" aria-label="Up">▲</button><span></span>
+      <button data-k="2" aria-label="Left">◀</button><button class="ok" data-k="4">OK</button><button data-k="3" aria-label="Right">▶</button>
+      <span></span><button data-k="1" aria-label="Down">▼</button><span></span>
+    </div>
+    <div class="keys">
+      <button data-k="5">INFO</button>
+      <button id="close">MENU</button>
+      <button id="open"><span class="green">GREEN</span> + AF</button>
+    </div>
+    <label class="theme">Theme
+      <select id="theme">
+        <option value="mint">electric mint</option><option value="pink">baby pink</option>
+        <option value="blue">plasma blue</option><option value="yellow">signal yellow</option>
+        <option value="midnight">midnight</option><option value="mixed">mixed</option>
+      </select>
+    </label>
+    <button id="reset" class="small">Reset</button>
+  </div>
+  <p id="note" aria-live="polite"></p>
+</div>
+
+<table class="small">
+  <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>The four-way controller: tabs on the tab bar, entries in the list, values with left/right.</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>OK: run or switch the entry (on the tab bar: go into the list).</td></tr>
+  <tr><td><kbd>I</kbd></td><td>INFO: the next tab.</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>MENU: close the launcher. <kbd>G</kbd> or <kbd>Enter</kbd> opens it again (GREEN + AF on the camera).</td></tr>
+  <tr><td>Mouse</td><td>Click a tab, or an entry to select it. Click it again for OK; on its value, the left half steps down and the right half steps up. The wheel scrolls.</td></tr>
+</table>
+
+<script src="card.js"></script>
+<script>
+"use strict";
+const SAVE = "kpx-launcher-card";                 // the files the menu writes, kept in localStorage
+const KEPT = ["THEME.CFG", "MODS.INI", "MODS.OFF", "STYLE.CFG", "LUT.OFF"].map(n => "C:\\KPHB\\" + n);
+const KEY = { up: 0, down: 1, left: 2, right: 3, ok: 4, info: 5 };       // sim_key
+const CAM = { 0: 3, 1: 4, 2: 1, 3: 2, 4: 0, 5: 5 };                     // sim_key -> KPHB_KEY_* (the key tester)
+const lcd = document.getElementById("lcd"), ctx = lcd.getContext("2d");
+const note = document.getElementById("note"), themeSel = document.getElementById("theme");
+const enc = new TextEncoder(), dec = new TextDecoder();
+let sim, mem, img = ctx.createImageData(720, 480);
+
+const appNames = {};                              // C:\KPHB\APPS\X.KPHB -> its name, from APPS.INI
+let cur = "";
+for (const line of (CARD["C:\\KPHB\\APPS.INI"] || "").split(/\r?\n/)) {
+  const m = line.match(/^\[(.+)\]$/);
+  if (m) cur = m[1];
+  else if (line.startsWith("bin=")) appNames[line.slice(4).toUpperCase()] = cur;
+}
+
+function str(p, n) { return dec.decode(new Uint8Array(mem.buffer, p, n)); }
+function io(path, data) {                         // path\0data into sim_io
+  const b = new Uint8Array(mem.buffer, sim.sim_io(), 8192 + 256);
+  const p = enc.encode(path), d = data === undefined ? new Uint8Array(0) : enc.encode(data);
+  b.set(p); b[p.length] = 0; b.set(d, p.length + 1);
+  return d.length;
+}
+function put(path, data) { sim.sim_put(io(path, data)); }
+function get(path) {
+  io(path);
+  const n = sim.sim_get();
+  if (n < 0) return null;
+  return str(sim.sim_io() + enc.encode(path).length + 1, n);
+}
+function del(path) { io(path); sim.sim_del(); }
+
+function save() {
+  const kept = {};
+  for (const p of KEPT) { const v = get(p); if (v !== null) kept[p] = v; }
+  try { localStorage.setItem(SAVE, JSON.stringify(kept)); } catch (e) { /* private mode: not kept */ }
+  const t = (kept["C:\\KPHB\\THEME.CFG"] || "mint").trim();
+  themeSel.value = t;
+  document.documentElement.dataset.theme = t;
+}
+
+function seed(fresh) {
+  for (const [p, v] of Object.entries(CARD)) put(p, v);
+  let kept = null;
+  if (!fresh) try { kept = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { kept = null; }
+  if (kept) { for (const p of KEPT) { if (p in kept) put(p, kept[p]); else del(p); } }
+  else put("C:\\KPHB\\THEME.CFG", "mint\r\n");
+}
+
+function show() {
+  if (sim.sim_is_open()) {
+    img.data.set(new Uint8Array(mem.buffer, sim.sim_frame(), 720 * 480 * 4));
+    ctx.putImageData(img, 0, 0);
+  } else {                                        // closed: the camera's own screen would be here
+    ctx.fillStyle = "#101010"; ctx.fillRect(0, 0, 720, 480);
+    ctx.fillStyle = "#9a9a9a"; ctx.font = "600 30px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("The camera's screen", 360, 220);
+    ctx.font = "500 22px system-ui, sans-serif";
+    ctx.fillText("GREEN + AF (G, or Enter) opens the KPx launcher", 360, 262);
+  }
+}
+
+function key(k) {
+  if (!sim.sim_is_open()) { if (k === KEY.ok) open(); return; }
+  note.textContent = "";
+  sim.sim_key(k); save(); show();
+}
+function open() { note.textContent = ""; sim.sim_open(); save(); show(); }
+function close() { sim.sim_close(); note.textContent = "Closed: the camera is back. Mods tagged restart apply at the next start."; show(); }
+
+const imports = { env: {
+  js_now: () => Math.floor(performance.now()) >>> 0,
+  js_log: (p, n) => console.debug(str(p, n)),
+  js_app: (p, n, kind) => {
+    const path = str(p, n), name = appNames[path.toUpperCase()] || path;
+    note.textContent = kind === 0 ? `On the camera, ${name} would take the screen now; back here when you leave it.`
+                     : kind === 1 ? `On the camera, ${name} would now run beside live view.`
+                     : `${name} stopped.`;
+  },
+} };
+
+WebAssembly.instantiateStreaming(fetch("menu.wasm"), imports).catch(() =>
+  fetch("menu.wasm").then(r => r.arrayBuffer()).then(b => WebAssembly.instantiate(b, imports))
+).then(({ instance }) => {
+  sim = instance.exports; mem = sim.memory;
+  sim.sim_init();
+  seed(false);
+  open();
+  setInterval(() => { if (sim.sim_tick()) show(); }, 200);   // the info tab's clock and key tester
+}).catch(e => { note.textContent = "The preview could not start in this browser: " + e; });
+
+// keyboard
+const held = new Set();
+addEventListener("keydown", e => {
+  if (!sim || e.target === themeSel || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = { ArrowUp: KEY.up, ArrowDown: KEY.down, ArrowLeft: KEY.left, ArrowRight: KEY.right, Enter: KEY.ok,
+              i: KEY.info, I: KEY.info }[e.key];
+  if (k !== undefined) {
+    e.preventDefault();
+    if (!held.has(k)) { held.add(k); sim.sim_hold(CAM[k], 1); }
+    if (!e.repeat || k < 4) key(k);
+  } else if (e.key === "Escape" || e.key === "m" || e.key === "M") { e.preventDefault(); close(); }
+  else if (e.key === "g" || e.key === "G") { e.preventDefault(); if (!sim.sim_is_open()) open(); }
+});
+addEventListener("keyup", e => {
+  const k = { ArrowUp: KEY.up, ArrowDown: KEY.down, ArrowLeft: KEY.left, ArrowRight: KEY.right, Enter: KEY.ok,
+              i: KEY.info, I: KEY.info }[e.key];
+  if (k !== undefined && sim) { held.delete(k); sim.sim_hold(CAM[k], 0); }
+});
+
+// mouse
+function at(e) {
+  const r = lcd.getBoundingClientRect();
+  return [Math.floor((e.clientX - r.left) * 720 / r.width), Math.floor((e.clientY - r.top) * 480 / r.height)];
+}
+lcd.addEventListener("click", e => {
+  lcd.focus();
+  if (!sim) return;
+  if (!sim.sim_is_open()) { open(); return; }
+  const [x, y] = at(e);
+  note.textContent = "";
+  if (sim.sim_click(x, y)) { save(); show(); }
+});
+lcd.addEventListener("wheel", e => {
+  if (!sim || !sim.sim_is_open()) return;
+  e.preventDefault();
+  key(e.deltaY > 0 ? KEY.down : KEY.up);
+}, { passive: false });
+
+// on-screen buttons
+for (const b of document.querySelectorAll("button[data-k]")) {
+  const k = +b.dataset.k;
+  b.addEventListener("pointerdown", () => sim && sim.sim_hold(CAM[k], 1));
+  for (const ev of ["pointerup", "pointerleave"]) b.addEventListener(ev, () => sim && sim.sim_hold(CAM[k], 0));
+  b.addEventListener("click", () => sim && key(k));
+}
+document.getElementById("close").addEventListener("click", () => sim && close());
+document.getElementById("open").addEventListener("click", () => sim && open());
+themeSel.addEventListener("change", () => {
+  put("C:\\KPHB\\THEME.CFG", themeSel.value + "\r\n");
+  if (sim.sim_is_open()) sim.sim_theme();
+  save(); show();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  try { localStorage.removeItem(SAVE); } catch (e) { /* nothing kept */ }
+  seed(true); open();
+  note.textContent = "Back to a fresh card.";
+});
+</script>
+</body>
+</html>

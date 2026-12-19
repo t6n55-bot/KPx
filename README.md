@@ -15,6 +15,9 @@ command. The download contains code only.
 **Manual:** [read it online](https://t6n55-bot.github.io/KPx/manual/), or as [PDF](manual/KPx-Manual.pdf) and
 [EPUB](manual/KPx-Manual.epub): install, the launcher, every look and mod.
 
+**Try the launcher** in your browser: [t6n55-bot.github.io/KPx/launcher](https://t6n55-bot.github.io/KPx/launcher/),
+the same menu program as on the camera, with every tab, entry and theme.
+
 <p>
   <img src="images/launcher-mods.jpg" width="49%" alt="The KPx launcher on a Pentax KP, mods tab">
   <img src="images/launcher-settings.jpg" width="49%" alt="The KPx launcher on a Pentax KP, settings tab">
@@ -229,6 +232,7 @@ the film and menu additions.
 |------|-----------|
 | `tools/build_looks.py` | Builds every look set from your own files (above). |
 | `tools/kplut.py` | `.cube` → KP 3D LUT. |
+| `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
 | other `tools/*.py` | Modules used by `build_looks.py` and the web page. |
 
 ## Safety
