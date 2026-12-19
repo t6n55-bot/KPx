@@ -29,10 +29,10 @@ TITLE = "KPx: mods and film simulations for the Pentax KP"
 SUB = "Mods and film simulations for the Pentax KP"
 PDF_NAME, EPUB_NAME = "KPx-Manual.pdf", "KPx-Manual.epub"
 MINT = "#3CF5C8"
-CH = ["about"] + [f"ch{i:02d}" for i in range(1, 13)]
-TABS = ["INTRO", "INSTALL", "LAUNCHER", "LOOKS", "MODS", "FILM GUIDE", "APPENDIX"]
+CH = ["about"] + [f"ch{i:02d}" for i in range(1, 14)]
+TABS = ["INTRO", "INSTALL", "LAUNCHER", "LOOKS", "MODS", "FILM GUIDE", "HELP", "MORE", "APPENDIX"]
 TAB_OF = {"ch01": 0, "ch02": 0, "ch03": 1, "ch04": 1, "ch05": 2, "ch06": 3, "ch07": 3, "ch08": 4, "ch09": 4,
-          "ch10": 5, "ch11": 6, "ch12": 6}
+          "ch10": 5, "ch11": 6, "ch12": 7, "ch13": 8}
 ARROWS = (("LEFT", "◀"), ("RIGHT", "▶"), ("UP", "▲"), ("DOWN", "▼"))
 esc = lambda t: html.escape(t, quote=True)
 
