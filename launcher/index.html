@@ -86,7 +86,9 @@ const KEPT = ["THEME.CFG", "MODS.INI", "MODS.OFF", "STYLE.CFG", "LUT.OFF"].map(n
 const KEY = { up: 0, down: 1, left: 2, right: 3, ok: 4, info: 5 };       // sim_key
 const CAM = { 0: 3, 1: 4, 2: 1, 3: 2, 4: 0, 5: 5 };                     // sim_key -> KPHB_KEY_* (the key tester)
 const lcd = document.getElementById("lcd"), ctx = lcd.getContext("2d");
-const note = document.getElementById("note"), themeSel = document.getElementById("theme");
+// The button row (.pad: keys, theme, reset) and the message line (#note) are optional: the page works without them.
+const note = document.getElementById("note") || { textContent: "" };
+const themeSel = document.getElementById("theme") || document.createElement("select");
 const enc = new TextEncoder(), dec = new TextDecoder();
 let sim, mem, img = ctx.createImageData(720, 480);
 
@@ -231,14 +233,14 @@ for (const b of document.querySelectorAll("button[data-k]")) {
   for (const ev of ["pointerup", "pointerleave"]) b.addEventListener(ev, () => sim && sim.sim_hold(CAM[k], 0));
   b.addEventListener("click", () => sim && key(k));
 }
-document.getElementById("close").addEventListener("click", () => sim && close());
-document.getElementById("open").addEventListener("click", () => sim && open());
+document.getElementById("close")?.addEventListener("click", () => sim && close());
+document.getElementById("open")?.addEventListener("click", () => sim && open());
 themeSel.addEventListener("change", () => {
   put("C:\\KPHB\\THEME.CFG", themeSel.value + "\r\n");
   if (sim.sim_is_open()) sim.sim_theme();
   save(); show();
 });
-document.getElementById("reset").addEventListener("click", () => {
+document.getElementById("reset")?.addEventListener("click", () => {
   try { localStorage.removeItem(SAVE); } catch (e) { /* nothing kept */ }
   seed(true); open();
   note.textContent = "Back to a fresh card.";
