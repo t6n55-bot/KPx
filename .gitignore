@@ -18,6 +18,10 @@ data/
 *.html
 report/
 !/index.html
+# the user's manual (built by manual/build.py)
+!/manual/index.html
+!/manual/KPx-Manual.pdf
+!/manual/KPx-Manual.epub
 
 # Maintainer-only script (builds MANUAL.pdf in web/kp-card.zip)
 web/manual.py

@@ -12,6 +12,9 @@ uploaded.
 Or take the card files (`web/kp-card.zip`) and [build the looks](#build-the-looks-from-your-own-files) with one
 command. The download contains code only.
 
+**Manual:** [read it online](https://t6n55-bot.github.io/KPx/manual/), or as [PDF](manual/KPx-Manual.pdf) and
+[EPUB](manual/KPx-Manual.epub): install, the launcher, every look and mod.
+
 <p>
   <img src="images/launcher-mods.jpg" width="49%" alt="The KPx launcher on a Pentax KP, mods tab">
   <img src="images/launcher-settings.jpg" width="49%" alt="The KPx launcher on a Pentax KP, settings tab">
@@ -43,21 +46,20 @@ command. The download contains code only.
 it. Otherwise it holds the launcher and the camera's own looks; to add film looks, see step 3.
 Copy the **contents** of a folder to the root of the card.
 
-1. **Unlock, once per camera** (`1-unlock-once/`). This switches on the camera's own script mode, so that it can
+1. **Prepare, once per camera** (`1-unlock-once/`). This switches on the camera's own script mode, so that it can
    start KPx from the card. Check first that the camera has firmware 1.31 (set-up menu, the wrench tab).
-   1. Format a card in the camera (MENU, wrench tab, Format), then put it in your computer.
-   2. Copy the two files inside `1-unlock-once/` (`00078380.581` and `DEVELOP.MOD`) to the top level of the card,
-      not into a folder.
-   3. With the camera switched off, take the battery out.
-   4. Put the card in and leave the card door **open**.
-   5. Turn the power switch to ON. Nothing happens yet: there is no battery.
-   6. Put the battery in. The camera starts, reads the card and **switches itself off**.
-   7. Turn the switch to OFF and close the card door. Done.
+   1. Put a card in your computer and copy the two files inside `1-unlock-once/` (`00078380.581` and
+      `DEVELOP.MOD`) to the top level of the card, not into a folder.
+   2. With the camera switched off, take the battery out.
+   3. Put the card in and leave the card door **open**.
+   4. Turn the power switch to ON. Nothing happens yet: there is no battery.
+   5. Put the battery in. The camera starts, reads the card and **switches itself off**.
+   6. Turn the switch to OFF and close the card door. Done.
 
    Next time you switch on, a red **DebugMode** label on the screen shows it worked. If the camera did not switch
    itself off, check that both files are at the top level of the card and that the door was open, then try again.
    The unlock stays until you switch it off (below).
-2. **Setup** (`2-setup/`). Put the unlock card back in your computer and delete the two unlock files,
+2. **Setup** (`2-setup/`). Put the card back in your computer and delete the two unlock files,
    `DEVELOP.MOD` and `00078380.581` (left on the card, they run the unlock again at every start). Then copy
    everything inside `2-setup/` (the folders `KPHB` and `script`) to the top level of the card. Photos in `DCIM`
    can stay. In the camera's own menu keep **Shadow Correction** on (D-Range Settings): the looks only

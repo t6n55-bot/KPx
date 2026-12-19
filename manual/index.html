@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPx manual</title>
+<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.33.">
+<style>
+:root { --fg: #f2f2f2; --dim: #9a9a9a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; --panel: #141414; }
+html[data-theme="pink"] { --hi: #ff91a4; }
+html[data-theme="blue"] { --hi: #008cff; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 1em; }
+body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: inherit; text-decoration-color: var(--hi); text-underline-offset: 2px; }
+.wrap { display: grid; grid-template-columns: 17rem minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+nav.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 2rem 1.2rem 2rem 1.5rem;
+           border-right: 1px solid var(--line); font-size: .92rem; }
+nav.side a.logo { color: var(--fg); font-size: 3.4rem; font-weight: 800; letter-spacing: -.05em; line-height: .9; text-decoration: none; }
+nav.side .logo em { color: var(--hi); }
+nav.side .ver { color: var(--dim); font-size: .8rem; margin: .4rem 0 1.2rem; }
+nav.side ol { list-style: none; padding: 0; margin: 0; }
+nav.side li { margin: .3rem 0; }
+nav.side a { text-decoration: none; color: var(--dim); }
+nav.side a:hover, nav.side a.on { color: var(--fg); }
+nav.side a.on::before { content: "● "; color: var(--hi); }
+.dl { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 1.5rem; }
+.dl a { background: var(--hi); color: #000; text-decoration: none; font-weight: 700; padding: .3em .7em;
+        border-radius: .25em; font-size: .9rem; }
+.dl a.ghost { background: none; color: var(--fg); border: 1px solid var(--line); }
+main { padding: 2.5rem 5vw 6rem; max-width: 52rem; }
+header.top h1 { font-size: clamp(3rem, 9vw, 6.5rem); line-height: .9; letter-spacing: -.05em; margin: 0 0 .2em;
+                font-weight: 800; }
+header.top h1 em { color: var(--hi); }
+header.top p { font-size: 1.3rem; color: var(--dim); margin: 0 0 1.5rem; }
+section.chap { border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 3rem; }
+section.chap > h1 { font-size: 2.2rem; letter-spacing: -.02em; margin: 0 0 .5rem; }
+section.chap > h1 .tab { display: block; font-size: .75rem; letter-spacing: .2em; color: var(--hi); font-weight: 600;
+                         margin-bottom: .4rem; }
+h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; padding-left: .6rem; border-left: 4px solid var(--hi); }
+.lead { color: #c8c8c8; font-size: 1.1rem; }
+table { border-collapse: collapse; width: 100%; margin: .6rem 0 1.2rem; font-size: .93rem; display: block;
+        overflow-x: auto; }
+th { text-align: left; color: var(--dim); font-weight: 600; border-bottom: 1px solid var(--fg); padding: .4rem .6rem; }
+td { border-bottom: 1px solid var(--line); padding: .4rem .6rem; vertical-align: top; }
+td.grp { color: var(--hi); font-weight: 700; border-bottom: 0; padding-top: 1rem; }
+pre { background: var(--panel); border-left: 3px solid var(--hi); padding: .8rem 1rem; overflow-x: auto; font-size: .85rem; }
+code, pre { font-family: ui-monospace, Menlo, monospace; }
+.b { display: inline-block; border: 1px solid var(--fg); border-radius: .55em; padding: 0 .4em; font-size: .75em;
+     font-weight: 700; line-height: 1.5; vertical-align: .08em; }
+.b.arrow { border-radius: 50%; padding: 0 .35em; }
+ol.steps { list-style: none; counter-reset: st; padding-left: 2.2rem; }
+ol.steps > li { counter-increment: st; position: relative; margin-bottom: .5rem; }
+ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem; top: .05rem; width: 1.5rem;
+  height: 1.5rem; line-height: 1.5rem; border-radius: 50%; background: var(--hi); color: #000; font-weight: 800;
+  font-size: .85rem; text-align: center; }
+.note { border: 1px solid var(--line); border-left: 4px solid var(--hi); background: var(--panel); padding: .6rem 1rem;
+        margin: 1rem 0; }
+.note .nt { font-weight: 700; letter-spacing: .08em; font-size: .8rem; margin: .2rem 0 .3rem; color: var(--hi); }
+.note ul { margin: 0; padding-left: 1.2rem; }
+.quote { font-style: italic; border-left: 3px solid var(--line); padding-left: .8rem; color: #c8c8c8; }
+.cap { color: var(--dim); font-size: .85rem; }
+.small { font-size: .82rem; color: #bbb; }
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.lcd img { width: 100%; border-radius: .5rem; display: block; }
+.lcd .cap { margin: .4rem 0 0; }
+.screen { background: #000; border: 1px solid var(--line); color: var(--hi); font: .85rem/1.5 ui-monospace, Menlo, monospace;
+          padding: .8rem 1rem; border-radius: .4rem; max-width: 34rem; }
+.screen p { margin: .15rem 0; }
+.screen .s-r { float: right; opacity: .6; }
+.screen .s-v { margin-left: 2em; }
+.screen .s-tabs span { display: inline-block; border: 1px solid; padding: 0 .5em; margin-right: .3em; opacity: .75; }
+.screen .s-tabs span.s-on { background: var(--hi); color: #000; opacity: 1; }
+.screen .s-h { color: #fff; border-bottom: 1px solid; }
+.screen .s-con { border-top: 1px solid; padding-top: .3rem; margin-top: .5rem; }
+.menu-btn { display: none; }
+@media (max-width: 820px) {
+  .wrap { display: block; }
+  nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1.2rem 5vw; }
+  nav.side ol { display: none; } nav.side.open ol { display: block; }
+  .menu-btn { display: inline-block; background: none; color: var(--fg); border: 1px solid var(--line);
+              border-radius: .25em; padding: .2em .6em; font: inherit; cursor: pointer; }
+  .figs { grid-template-columns: 1fr; }
+  main { padding-top: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="side">
+  <a class="logo" href="../">KP<em>x</em></a>
+  <div class="ver">manual · v0.33 · firmware 1.31 only</div>
+  <button class="menu-btn" type="button">contents</button>
+  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">The Info Tab</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Settings &amp; USB</a></li><li><a href="#ch10">Film Guide</a></li><li><a href="#ch11">Troubleshooting</a></li><li><a href="#ch12">Appendix</a></li></ol>
+</nav>
+<main>
+<header class="top">
+  <h1>KP<em>x</em> manual</h1>
+  <p>Mods and film simulations for the Pentax KP. Version 0.33, December 2026.</p>
+  <div class="dl"><a href="KPx-Manual.pdf" download>PDF (A5)</a><a href="KPx-Manual.epub" download>EPUB</a>
+    <a class="ghost" href="../">Build your card</a></div>
+</header>
+<section id="about" class="chap"><h1>About this manual</h1>
+<p><b>Unofficial community document.</b> This manual describes KPx v0.33, an open-source launcher, mod loader and
+set of film simulations for the Pentax KP (<a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>).
+It is not produced, reviewed or endorsed by any camera or software maker. It supplements, and does not replace, the
+camera's original operating manual. Using KPx is at your own risk: read <a href="#ch02">Read before you use
+it</a> first.</p>
+<p>Edition: December 2026, for KPx v0.33. Pentax KP with firmware <b>1.31 only</b>.</p>
+<div class="note">
+<p class="nt">KPx MAY HAVE CHANGED SINCE THIS MANUAL WAS WRITTEN</p>
+<ul>
+<li>KPx is experimental and changes often. Menus, defaults and functions on your card may differ from what this
+manual describes.</li>
+<li>The newest version and notes are always at <a href="https://t6n55-bot.github.io/KPx/">t6n55-bot.github.io/KPx</a>
+and <a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>.</li>
+</ul>
+</div>
+<p>Menu paths read <i>tab › row</i>, for example <i>looks › Strength</i>. Camera buttons are shown in boxes, for
+example <span class="b">MENU</span>. The arrows of the four-way controller are written as <span class="b arrow" title="UP">▲</span>
+<span class="b arrow" title="DOWN">▼</span> <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span>.</p>
+</section><section id="ch01" class="chap"><h1><span class="tab">INTRO</span>Introduction</h1>
+<p class="lead">KPx adds film simulations, a launcher menu and optional camera mods to the Pentax KP. It runs from the
+SD card, beside the camera's own firmware, and is gone when you take the card out.</p>
+
+<h2 id="ch01-what-it-is">What KPx is</h2>
+<p><b>KPx is not a firmware update.</b> Nothing is flashed, and the camera's firmware stays exactly as it came from
+Pentax. At power-on the camera's own script mode loads KPx from the card into its working memory (RAM). From there it
+runs alongside the stock firmware and adds the film looks, the 3D LUT grading and the mods. Switch off, take the card
+out, and the camera runs its stock code again.</p>
+<p>The one thing the camera keeps is the <b>unlock</b>: a setting that switches on the camera's script mode, so that
+it can start KPx from the card. You set it once per camera and can switch it off again at any time
+(<a href="#ch03-unlock-off">Switching the unlock off</a>).</p>
+
+<h2 id="ch01-at-a-glance">Features at a glance</h2>
+<table><thead><tr><th>Area</th><th>What KPx adds</th><th>Chapter</th></tr></thead>
+<tr><td>Film simulations</td><td>Twelve Custom Image presets re-graded as film stocks: Kodak Gold, Portra, Ektar,
+Kodachrome, Vision3, Tri-X; Fuji Velvia, Provia, Pro 400H and more. Optional 3D LUT grading for a closer match.</td>
+<td><a href="#ch10">Film Guide</a></td></tr>
+<tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>modern</i>,
+<i>pentax kf</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %.</td>
+<td><a href="#ch06">Looks</a></td></tr>
+<tr><td>Launcher</td><td>The KPx menu, opened with <span class="b">GREEN</span> + <span class="b">AF</span>: four tabs,
+an explanation line for every row, six colour themes. Settings are saved at once.</td>
+<td><a href="#ch05">The KPx Launcher</a></td></tr>
+<tr><td>Apps</td><td>A live view luminance histogram.</td><td><a href="#ch08">Mods &amp; Apps</a></td></tr>
+<tr><td>Camera mods</td><td>1.3× / 1.7× crop, five-step AF.C sensitivity, LV AF speed, eye choice for face AF, AF
+range limit, movie bitrate and movie AF, zebra levels, AstroTracer half speed, USB as stock. All off by default.</td>
+<td><a href="#ch08">Mods &amp; Apps</a></td></tr>
+<tr><td>Card builder</td><td>A web page that builds the card in your browser from the files you drop on it, or one
+command on your computer.</td><td><a href="#ch03">Installation</a></td></tr>
+</table>
+
+<h2 id="ch01-what-you-need">What you need</h2>
+<ul>
+<li>A Pentax KP with firmware <b>1.31</b>. Check it in the set-up menu (the wrench tab).</li>
+<li>An SD card with nothing on it that you need, and a charged battery.</li>
+<li>A computer with a web browser. For the film looks: the KP firmware 1.31 zip from Ricoh's download page. Optional:
+the KF firmware 1.33 zip (special looks) and Photoshop's <i>Presets/3DLUTs</i> folder (3D LUTs).</li>
+</ul>
+
+<h2 id="ch01-symbols">Symbols used in this manual</h2>
+<table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tr><td><span class="b">MENU</span> <span class="b">OK</span> <span class="b">INFO</span> <span class="b">GREEN</span>
+<span class="b">AF</span></td><td>Camera buttons. <span class="b">GREEN</span> is the green button,
+<span class="b">AF</span> the AF/AE-L button.</td></tr>
+<tr><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span> <span class="b arrow" title="LEFT">◀</span>
+<span class="b arrow" title="RIGHT">▶</span></td><td>Directions on the four-way controller.</td></tr>
+<tr><td><i>looks › Strength</i></td><td>A row in the KPx launcher: tab, then row.</td></tr>
+<tr><td><i>restart</i></td><td>A setting that takes effect at the next power-on.</td></tr>
+</table>
+</section><section id="ch02" class="chap"><h1><span class="tab">INTRO</span>Read Before You Use It</h1>
+<p class="lead">Please read this chapter completely before you put KPx on a card.</p>
+
+<div class="note">
+<p class="nt">EXPERIMENTAL SOFTWARE: USE AT YOUR OWN RISK</p>
+<ul>
+<li>KPx is experimental and partly tested, on one KP. It mostly works. It has hung the camera: once it took pulling
+the battery to restart it.</li>
+<li>There is no warranty. You alone decide whether to use it and you bear the risks.</li>
+</ul>
+</div>
+
+<div class="note">
+<p class="nt">FIRMWARE 1.31 ONLY, AND KPx CHECKS IT</p>
+<ul>
+<li>At every start the loader first reads the version the firmware reports ("PENTAX KP Version 1.31"). On any other
+version, or on another camera, it stops before it does anything: nothing is loaded and the camera starts stock.</li>
+<li>If the KPx menu does not open, check the version in the camera's set-up menu (the wrench tab).</li>
+</ul>
+</div>
+
+<h2 id="ch02-power-cycle-undoes">What a power cycle undoes</h2>
+<p>Everything the card loads (the launcher, the film looks, the 3D LUT code, the mods) lives in RAM. Switch off, take
+the card out, and the camera runs stock code again.</p>
+
+<h2 id="ch02-does-not-undo">What it does not undo</h2>
+<ul>
+<li>The one-time unlock turns on the camera's script mode and debug mode. The camera <b>saves these two settings in
+its internal memory</b> until you switch them off again. A red <b>DebugMode</b> label shows meanwhile.</li>
+<li>With debug mode on, the camera's menu has a factory <b>TEST MODE</b> tab. <b>Do not open its test or adjustment
+screens.</b></li>
+<li>Camera settings you change stay changed, as usual.</li>
+<li>Files written to the card stay, and a look is baked into the JPEGs you take with it.</li>
+</ul>
+
+<h2 id="ch02-usb">USB</h2>
+<p>While KPx runs, plugging in a USB cable switches the camera to a mode in which the connected computer can read and
+write the camera's memory. Do not connect it to a computer you do not trust. The mod <i>USB as stock</i> makes the
+camera a normal drive again (<a href="#ch09-usb">Settings tab</a>).</p>
+
+<h2 id="ch02-before-you-start">Before you start</h2>
+<ul>
+<li>Charge the battery.</li>
+<li>Use a card with nothing on it that you need.</li>
+<li>Keep the camera's own operating manual at hand: KPx changes nothing about how the camera itself is used.</li>
+</ul>
+
+<h2 id="ch02-disclaimer">Disclaimer</h2>
+<p>Independent research for interoperability and education. Not affiliated with or endorsed by any camera or
+software maker. No manufacturer's firmware or data is part of KPx: the looks are made from files you supply. Film,
+paper and camera names are trademarks of their owners and only say what a look imitates. No endorsement.</p>
+</section><section id="ch03" class="chap"><h1><span class="tab">INSTALL</span>Installation</h1>
+<p class="lead">Three steps: build the card files, prepare the camera once, and put KPx on the card. After that you
+only switch the camera on.</p>
+
+<h2 id="ch03-overview">Overview</h2>
+<table><thead><tr><th>Step</th><th>What</th><th>How often</th></tr></thead>
+<tr><td>1. Build</td><td>Get <i>kp-card.zip</i> from the KPx web page, with the looks you want.</td><td>Once, and
+again for a new version</td></tr>
+<tr><td>2. Prepare</td><td>Switch on the camera's script mode with the files in <i>1-unlock-once</i>.</td><td>Once per
+camera</td></tr>
+<tr><td>3. Setup</td><td>Copy <i>2-setup</i> to the card.</td><td>Once per card</td></tr>
+</table>
+
+<h2 id="ch03-build">Building the card files</h2>
+<p>Open the KPx web page, <a href="https://t6n55-bot.github.io/KPx/">t6n55-bot.github.io/KPx</a>. It builds one zip
+for the card in your browser. Every file you drop on it is optional and adds looks:</p>
+<table><thead><tr><th>You drop</th><th>You get</th></tr></thead>
+<tr><td>nothing</td><td>The launcher, the mods and the camera's own looks.</td></tr>
+<tr><td>The KP firmware 1.31 zip from Ricoh's download page</td><td>The <i>film</i> and <i>modern</i> look
+sets: it enables the looks from the Sigma Merrill Custom Firmware.</td></tr>
+<tr><td>The KF firmware 1.33 zip from Ricoh (needs the KP zip too)</td><td>The <i>pentax kf</i> set: the six special
+looks of the Pentax KF.</td></tr>
+<tr><td>Photoshop's <i>Presets/3DLUTs</i> folder, whole (needs the KP zip too)</td><td>The <i>luts</i> set, and the
+3D LUTs on Natural, Vibrant and Cross Processing of <i>film</i>.</td></tr>
+</table>
+<ol class="steps">
+<li>Download the firmware zips you want from Ricoh's support pages (links on the KPx page). Do not unpack them.</li>
+<li>Drag them onto the <b>Drop files here</b> box (or click it and pick them). A filled dot ● marks each part that
+is found.</li>
+<li>Click <b>Build</b>, wait a few seconds, then <b>Download</b>. You get <i>kp-card.zip</i>.</li>
+</ol>
+<div class="note">
+<p class="nt">NOTES</p>
+<ul>
+<li>Your files stay on your computer. The build runs in the browser tab; it downloads only the Python runtime and the
+open film data. Your firmware and LUT files are not uploaded anywhere.</li>
+<li>Photoshop's LUTs are in its program folder, not in your documents. Mac: Finder, <i>Go › Go to Folder…</i>,
+<i>/Applications/Adobe Photoshop 2027/Presets/3DLUTs</i> (your version's year). Windows: <i>C:\Program Files\Adobe\Adobe
+Photoshop 2027\Presets\3DLUTs</i>.</li>
+<li>Whether your licence allows converting Photoshop's LUTs for your own camera is for you to check.</li>
+<li>A message "not the unmodified KP 1.31 or KF 1.33 file" means the file is another version or was changed.</li>
+<li>Each card gets a menu theme picked at random (mint, pink, blue or mixed). Change it later in <i>settings ›
+Theme</i>.</li>
+</ul>
+</div>
+<p>The zip holds:</p>
+<pre>kp-card.zip
+├── 1-unlock-once/   two files, step 2
+├── 2-setup/         KPHB/ and script/, step 3
+├── undo-unlock/     switches the unlock off again
+├── README.txt
+├── MANUAL.pdf
+└── LICENSE-GPL-2.0.txt</pre>
+
+<h2 id="ch03-unlock">Preparing the camera (once)</h2>
+<p>This switches on the camera's own script mode, so that it can start KPx from the card. It is a debug feature
+Pentax built into the camera, not a change to its firmware: the camera only keeps a setting. Check first that the
+camera has firmware 1.31.</p>
+<ol class="steps">
+<li>Put a card in your computer and copy the two files inside <i>1-unlock-once</i> (<i>00078380.581</i> and
+<i>DEVELOP.MOD</i>) to the top level of the card, not into a folder.</li>
+<li>With the camera switched off, take the battery out.</li>
+<li>Put the card in and leave the card door <b>open</b>.</li>
+<li>Turn the power switch to ON. Nothing happens yet: there is no battery.</li>
+<li>Put the battery in. The camera starts, reads the card and <b>switches itself off</b>.</li>
+<li>Turn the switch to OFF and close the card door. Done.</li>
+</ol>
+<p>Next time you switch on, a red <b>DebugMode</b> label on the screen shows it worked. If the camera did not switch
+itself off, check that both files are at the top level of the card and that the door was open, then try again. The
+unlock stays until you switch it off.</p>
+
+<h2 id="ch03-setup">Putting KPx on the card</h2>
+<ol class="steps">
+<li>Put the card back in your computer (or use any other card).</li>
+<li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would run the
+unlock again at every start.</li>
+<li>Unzip <i>kp-card.zip</i> and copy everything inside <i>2-setup</i> (the folders <i>KPHB</i> and <i>script</i>) to
+the top level of the card. Your photos in <i>DCIM</i> can stay.</li>
+<li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
+<li>In the camera's own menu keep <b>Shadow Correction</b> on (<i>D-Range Settings</i>): the looks only reach the JPEG
+with it.</li>
+</ol>
+<p>The camera starts normally and shows the red DebugMode label. KPx now runs in the background and applies the looks.
+Hold <span class="b">GREEN</span> + <span class="b">AF</span> to open the KPx menu
+(<a href="#ch05">The KPx Launcher</a>).</p>
+<div class="note">
+<p class="nt">TO UPDATE KPx</p>
+<ul>
+<li>Build a new zip and copy its <i>2-setup</i> over the old folders on the card. The unlock does not have to be
+repeated.</li>
+</ul>
+</div>
+
+<h2 id="ch03-back-to-stock">Back to stock</h2>
+<p>KPx starts from the card at every power-on (the looks and any mods you switched on), not only when you press
+<span class="b">GREEN</span> + <span class="b">AF</span>. Nothing of it is stored in the camera, so:</p>
+<table><thead><tr><th>You want</th><th>Do this</th></tr></thead>
+<tr><td>Stock, for now</td><td>Switch off and take the card out, or put in another card. The camera starts
+stock.</td></tr>
+<tr><td>This card without KPx</td><td>Delete the <i>KPHB</i> and <i>script</i> folders from it.</td></tr>
+<tr><td>Stock for good</td><td>Also switch the unlock off (below). Then the red label is gone too.</td></tr>
+</table>
+
+<h2 id="ch03-unlock-off">Switching the unlock off</h2>
+<p><b>From the camera's menu:</b></p>
+<ol class="steps">
+<li>Press <span class="b">MENU</span> and turn the front dial to the <b>TEST MODE</b> tab.</li>
+<li>Choose <b>DEBUG MODE DISABLE</b> (only that line), then <i>Disable Debug Mode</i>, and press
+<span class="b">OK</span>.</li>
+<li>Switch off and on. The red DebugMode label must be gone.</li>
+</ol>
+<p><b>Or with a card:</b> copy the contents of <i>undo-unlock</i> to the top level of an empty card and start the
+camera once with it, the same way as the unlock (steps 2 to 6 of <a href="#ch03-unlock">Preparing the
+camera</a>). Then check that the red label is gone.</p>
+</section><section id="ch04" class="chap"><h1><span class="tab">INSTALL</span>Building Looks on Your Computer</h1>
+<p class="lead">The web page is the easy way. The same build also runs as one command on your own computer, which adds
+three more <i>modern</i> looks and lets you convert your own LUTs.</p>
+
+<h2 id="ch04-cli">One command</h2>
+<p>Get the KPx source from <a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a> and a clone of
+<a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a> (the film data). Only Python 3 is
+needed. In the KPx folder run:</p>
+<pre>python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw \
+    --out /Volumes/CARD --kf fwdc245b.bin \
+    --luts "/Applications/Adobe Photoshop 2027"</pre>
+<p>It takes a few seconds and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
+card files of <i>2-setup</i> first (<a href="#ch03-setup">Putting KPx on the card</a>).</p>
+<table><thead><tr><th>Option</th><th>What you supply</th><th>What it gives</th></tr></thead>
+<tr><td><code>--kp</code> (needed)</td><td>The Pentax KP firmware 1.31 update file, from Ricoh</td><td>The camera's own
+looks, the base of every set</td></tr>
+<tr><td><code>--sigma</code> (needed)</td><td>A clone of shaunsingh/sigma-dp2m-cfw</td><td><i>film</i>, and most of
+<i>modern</i></td></tr>
+<tr><td><code>--kf</code></td><td>The Pentax KF firmware 1.33 update file, from Ricoh</td><td>The special looks
+(<i>pentax kf</i>)</td></tr>
+<tr><td><code>--luts</code></td><td>Your Photoshop folder, or its <i>Presets/3DLUTs</i> folder</td><td>The 3D LUTs
+(<i>luts</i>), and the LUTs on Natural, Vibrant and Cross Processing of <i>film</i></td></tr>
+<tr><td>Rust 1.88 or newer installed</td><td><code>cargo</code></td><td>Three more presets of <i>modern</i> (Natural,
+Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
+</table>
+<p>No manufacturer's firmware is part of KPx: download the update files yourself.</p>
+
+<h2 id="ch04-own-luts">Your own .cube LUTs</h2>
+<p>Any 3D LUT in the common <i>.cube</i> format can be converted for the camera:</p>
+<pre>python3 tools/kplut.py fit your.cube P00.LUT</pre>
+<p>The number in the file name is the Custom Image preset it replaces. <i>P00.LUT</i> is preset 0, Natural. Put the
+file in <i>KPHB/FILMS/</i> on the card.</p>
+<table><thead><tr><th>File</th><th>Preset</th><th>File</th><th>Preset</th></tr></thead>
+<tr><td>P00.LUT</td><td>Natural</td><td>P06.LUT</td><td>Reversal Film</td></tr>
+<tr><td>P01.LUT</td><td>Bright</td><td>P07.LUT</td><td>Bleach Bypass</td></tr>
+<tr><td>P02.LUT</td><td>Portrait</td><td>P08.LUT</td><td>Radiant</td></tr>
+<tr><td>P03.LUT</td><td>Landscape</td><td>P09.LUT</td><td>Cross Processing</td></tr>
+<tr><td>P04.LUT</td><td>Vibrant</td><td>P10.LUT</td><td>Flat</td></tr>
+<tr><td>P05.LUT</td><td>Muted</td><td></td><td>(Monochrome has no LUT)</td></tr>
+</table>
+<p> It is applied with <i>looks › 3D LUTs</i> on and the <i>film</i> set
+selected.</p>
+<div class="note">
+<p class="nt">NOTE</p>
+<ul>
+<li>Only share LUTs whose licence allows it.</li>
+</ul>
+</div>
+</section><section id="ch05" class="chap"><h1><span class="tab">LAUNCHER</span>The KPx Launcher</h1>
+<p class="lead">The launcher is the KPx menu on the camera's screen. It holds the look settings, a read-only info page,
+the apps and mods, and the launcher's own settings.</p>
+
+<div class="figs">
+<div class="lcd"><img src="../images/launcher-mods.jpg" alt="The KPx launcher on a Pentax KP, mods tab"/>
+<p class="cap">The mods tab, electric mint theme.</p></div>
+<div class="lcd"><img src="../images/launcher-settings.jpg" alt="The KPx launcher on a Pentax KP, settings tab"/>
+<p class="cap">The settings tab, baby pink theme.</p></div>
+</div>
+<p class="cap">Photographed with an earlier build: the fourth tab is now called <i>settings</i>, and the theme
+<i>mixed 2</i> is gone.</p>
+
+<h2 id="ch05-open-close">Opening and closing</h2>
+<table><thead><tr><th>To</th><th>Press</th></tr></thead>
+<tr><td>Open the launcher</td><td>Hold <span class="b">GREEN</span> + <span class="b">AF</span> (the AF/AE-L
+button) for a moment. Not while the shutter button is pressed.</td></tr>
+<tr><td>Close it</td><td><span class="b">MENU</span>, <span class="b">ERASE</span>, or a half-press of the shutter
+button. Switching off works too.</td></tr>
+</table>
+<p>While the launcher is open the camera pauses; it carries on where it was when you close it.</p>
+
+<h2 id="ch05-screen">The screen</h2>
+<div class="screen">
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.33 fw 1.31</span></p>
+<p class="s-tabs"><span>01 looks</span><span>02 info</span><span class="s-on">03 mods</span><span>04 settings</span></p>
+<p class="s-row s-h">live view</p>
+<p class="s-row">01 ☐ histogram <span class="s-r">on/off</span></p>
+<p class="s-row">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
+<p class="s-con">apps and camera mods by topic. apps start at once; …</p>
+</div>
+<p class="cap">Diagram of the launcher screen, not to scale.</p>
+<table><thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+<tr><td>Header</td><td>The KPx name, the open tab, the KPx version and the camera's firmware. <i>restart</i> in
+the header means a setting changed that takes effect at the next power-on.</td></tr>
+<tr><td>Tab bar</td><td>looks, info, mods, settings. A fifth tab, <b>crash</b>, appears only after an
+error.</td></tr>
+<tr><td>List</td><td>The rows of the tab, up to six at a time; the list scrolls. A row has a number, a check box (for
+things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
+<i>restart</i> for camera mods.</td></tr>
+<tr><td>Console</td><td>The bottom third explains the selected row, and shows what just happened (for example
+<i>strength changed: re-select Custom Image</i>).</td></tr>
+</table>
+<p>Upright text is something you can change. <i>Slanted</i> text (the info tab) is only to read.</p>
+
+<h2 id="ch05-navigation">Moving around</h2>
+<p>The launcher opens with the tab bar selected.</p>
+<table><thead><tr><th>Where</th><th>Button</th><th>Does</th></tr></thead>
+<tr><td rowspan="2">Tab bar</td><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the
+tab</td></tr>
+<tr><td><span class="b arrow" title="DOWN">▼</span> or <span class="b">OK</span></td><td>Go into the list</td></tr>
+<tr><td>Anywhere</td><td><span class="b">INFO</span></td><td>Next tab</td></tr>
+<tr><td rowspan="3">List</td><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td><td>Select a row;
+<span class="b arrow" title="UP">▲</span> on the first row goes back to the tab bar</td></tr>
+<tr><td><span class="b">OK</span></td><td>Run or toggle the row (start or stop an app, switch a mod on or off, step a
+value)</td></tr>
+<tr><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the row's value</td></tr>
+</table>
+<p><b>Every change is saved on the card at once.</b> There is no separate save step. Look changes work at once;
+camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
+
+<h2 id="ch05-themes">Menu themes</h2>
+<p>Pick the launcher's colours in <i>settings › Theme</i>.</p>
+<table><thead><tr><th>Theme</th><th>Look</th></tr></thead>
+<tr><td>electric mint</td><td>Mint on black. The default.</td></tr>
+<tr><td>baby pink</td><td>Pink on black.</td></tr>
+<tr><td>plasma blue</td><td>Blue on black.</td></tr>
+<tr><td>signal yellow</td><td>Warm yellow on black.</td></tr>
+<tr><td>midnight</td><td>Deep blue-black with an aqua selection.</td></tr>
+<tr><td>mixed</td><td>One colour per tab: looks blue, info pink, mods mint, settings yellow.</td></tr>
+</table>
+
+<h2 id="ch05-crash">The crash tab</h2>
+<p>If KPx catches an error, the camera keeps running and the launcher opens on a blue screen at the <b>crash</b> tab.
+It shows the error record, which is also saved on the card as <i>KPHB/CRASH.TXT</i>. Press
+<span class="b">OK</span> on the crash tab to delete the record; the tab then goes away.</p>
+<div class="note">
+<p class="nt">AFTER A CRASH</p>
+<ul>
+<li>Switch the camera off and on before you go on shooting.</li>
+<li>If the camera hangs and does not switch off, take the battery out.</li>
+<li>If you report the problem, include <i>CRASH.TXT</i> and say what you were doing.</li>
+</ul>
+</div>
+</section><section id="ch06" class="chap"><h1><span class="tab">LOOKS</span>Looks</h1>
+<p class="lead">KPx puts its looks on the camera's own Custom Image presets. You pick a look the way you always pick a
+Custom Image; the launcher's looks tab decides which set of looks the presets carry, and how strongly.</p>
+
+<h2 id="ch06-how">How looks work</h2>
+<ul>
+<li>Each of the twelve Custom Image presets (Bright, Natural, Portrait … Cross Processing) carries one look of the
+selected <b>look set</b>.</li>
+<li>Choose the preset in the camera as usual (the Custom Image menu or the control panel).</li>
+<li>Looks act on JPEGs. <b>RAW files stay untouched.</b></li>
+<li>Keep <b>Shadow Correction</b> on (<i>D-Range Settings</i>): the looks only reach the JPEG with it.</li>
+</ul>
+
+<h2 id="ch06-tab">The looks tab</h2>
+<table><thead><tr><th>Row</th><th>Values</th><th>What it does</th></tr></thead>
+<tr><td>Look set</td><td>pentax, film, modern, pentax kf, luts</td><td>Which looks the presets get. Only the sets on
+the card are offered.</td></tr>
+<tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
+the camera's own look, 100 % the full set.</td></tr>
+<tr><td>3D LUTs</td><td>on / off</td><td>3D LUT film grading of JPEGs: the finest colour, about 4 s more per shot.
+Works at once.</td></tr>
+</table>
+<p><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change a value; <span class="b">OK</span> steps it
+forward (<i>Strength</i> goes up in tens and wraps round to 0).</p>
+
+<h2 id="ch06-change">Changing the look set or strength</h2>
+<ol class="steps">
+<li>Hold <span class="b">GREEN</span> + <span class="b">AF</span>. The launcher opens.</li>
+<li>Go to the <b>looks</b> tab and press <span class="b arrow" title="DOWN">▼</span>.</li>
+<li>On <i>Look set</i> or <i>Strength</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. The
+console says <i>look set changed: re-select Custom Image</i>.</li>
+<li>Close the launcher with a half-press.</li>
+<li><b>Select the Custom Image preset again</b> (pick another one and back, or the same one again). Only then does the
+camera take the new look.</li>
+</ol>
+<p>The camera starts with <i>film</i> at 100 % on a card that has it. The choice is kept on the card for the next
+power-on.</p>
+
+<h2 id="ch06-sets">The look sets</h2>
+<table><thead><tr><th>Set</th><th>Launcher name</th><th>What it is</th><th>Needs</th></tr></thead>
+<tr><td>Pentax</td><td>pentax</td><td>The camera's own looks.</td><td>Always there</td></tr>
+<tr><td>Film</td><td>film</td><td>Film simulations: colour negative, slide, cinema and black-and-white
+film.</td><td>KP firmware zip</td></tr>
+<tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
+and more.</td><td>KP firmware zip</td></tr>
+<tr><td>Special looks</td><td>pentax kf</td><td>The six special looks of the Pentax KF: Gold, Katen, Harubeni, Kyushu,
+Fuyuno, Satobi.</td><td>KP + KF firmware zips</td></tr>
+<tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
+base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
+</table>
+<p>Which look sits on which preset, set by set: <a href="#ch10">Film Guide</a>. On the camera:
+<i>info</i> tab.</p>
+
+<h2 id="ch06-luts">3D LUTs: two layers</h2>
+<p>Every look has a base layer done by the camera's own image processing, at no extra shooting time. It is an
+approximation of the film. Some looks add a second layer: a small 3D LUT, a colour correction table applied to each
+still before the JPEG is written, for a closer match.</p>
+<table><thead><tr><th></th><th>3D LUTs off</th><th>3D LUTs on (default)</th></tr></thead>
+<tr><td>Colour</td><td>The camera's approximation</td><td>A closer film match</td></tr>
+<tr><td>Time per shot</td><td>As stock</td><td>About 4.4 s more per still</td></tr>
+<tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
+<tr><td>Looks that are LUT only</td><td>Stock</td><td>The LUT look</td></tr>
+</table>
+<p>In the info tab a <b>*</b> marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
+camera's own look.</p>
+<div class="note">
+<p class="nt">TIPS</p>
+<ul>
+<li>For bursts, action or many frames in a row, switch <i>3D LUTs</i> off: the camera then shoots at its normal speed
+and still gives the base film looks.</li>
+<li>Shoot RAW + JPEG if you want to keep every option open: the look is in the JPEG, the RAW stays neutral.</li>
+<li>Strength 60–80 % gives a lighter touch of a look; 0 % compares it with stock.</li>
+</ul>
+</div>
+</section><section id="ch07" class="chap"><h1><span class="tab">LOOKS</span>The Info Tab</h1>
+<p class="lead">The info tab is only to read. It says what each Custom Image preset looks like right now, which KPx
+is running, and which buttons the camera sees.</p>
+
+<h2 id="ch07-presets">The presets</h2>
+<p>One row for each of the twelve Custom Image presets, in the order of the camera's menu. Select a row and the console
+says which look the preset carries in the selected look set, with a short description, for example:</p>
+<p class="quote">Portrait: Portra 400. Portrait colour negative: true, warm skin tones, low contrast, soft highlights.</p>
+<p>A <b>*</b> after a name marks a 3D LUT look: it needs <i>looks › 3D LUTs</i> on, otherwise the preset shows the
+camera's own look. With the <i>pentax</i> set, the rows describe the camera's own looks.</p>
+
+<h2 id="ch07-board">KPx, board, uptime</h2>
+<p>Shows the KPx version, the camera's board version, the time since power-on, and the selected look set and
+strength. If a set has no film list on the card, it says so.</p>
+
+<h2 id="ch07-keys">Key tester</h2>
+<p>Select the row and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
+RAW, MOVIE, GREEN, AF, the shutter, PLAY, LIGHT, GPS and the card door). Useful to check a button that feels unsure.
+<span class="b">MENU</span>, <span class="b">ERASE</span> and a half-press still close the launcher.</p>
+</section><section id="ch08" class="chap"><h1><span class="tab">MODS</span>Mods &amp; Apps</h1>
+<p class="lead">The mods tab holds apps, which start at once, and camera mods, which change how the camera behaves from
+the next power-on. They are sorted by topic: live view, focus &amp; af, astro, movie, image, tools.</p>
+
+<div class="note">
+<p class="nt">CAMERA MODS ARE EXPERIMENTAL</p>
+<ul>
+<li>Most camera mods are not yet tried on a camera. Several drive the AF, focus or stabiliser motors.</li>
+<li>Switch on <b>one at a time</b>, restart, and check that the camera behaves.</li>
+<li>All mods start <b>off</b>, and they only apply with <i>settings › Mods at boot</i> on.</li>
+<li>A power cycle without the card is always stock.</li>
+</ul>
+</div>
+
+<h2 id="ch08-apps">Apps</h2>
+<table><thead><tr><th>App</th><th>Topic</th><th>What it does</th></tr></thead>
+<tr><td>Histogram</td><td>live view</td><td>A luminance histogram over live view. <span class="b">OK</span> starts or
+stops it; its box is filled while it runs.</td></tr>
+</table>
+<p>An app tagged <i>on/off</i> runs in the background beside the camera, as an overlay, until you stop it or switch
+off. Start live view to see it.</p>
+
+<h2 id="ch08-mods">Camera mods</h2>
+<p>A mod row has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on
+or off, <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change the value. The tag lights up when you change
+the row, as a reminder that it takes effect at the next power-on. The value shown is the one used when the mod is
+on.</p>
+<table><thead><tr><th>Mod</th><th>Range (default)</th><th>What it does</th></tr></thead>
+<tr><td colspan="3" class="grp">live view</td></tr>
+<tr><td>Zebra high</td><td>200–255 (235)</td><td>Zebra stripes in live view on highlights at or above this level
+(0–255).</td></tr>
+<tr><td>Zebra low</td><td>0–64 (16)</td><td>Zebra stripes in live view on shadows at or below this level
+(0–255).</td></tr>
+<tr><td colspan="3" class="grp">focus &amp; af</td></tr>
+<tr><td>AF.C Sensitivity</td><td>1:sticky, 2:calm, 3:stock, 4:fast, 5:snappy (5:snappy)</td><td>AF.C tracking in five
+steps, from sticky (holds through obstacles) to snappy (jumps to new subjects).</td></tr>
+<tr><td>LV AF speed</td><td>5000–12000 (9000)</td><td>Live view contrast AF speed with screw-drive lenses. Higher is
+faster, but may hunt.</td></tr>
+<tr><td>Eye AF (LV face)</td><td>right, left (right)</td><td>Live view face detection focuses on the right or the left
+eye. Off: the camera picks.</td></tr>
+<tr><td>Focus Limit pls</td><td>500–16000 (3000)</td><td>How far the AF may drive the lens, in motor pulses, so it
+does not hunt through the whole range.</td></tr>
+<tr><td colspan="3" class="grp">astro</td></tr>
+<tr><td>AstroTracer %</td><td>25–100 (50)</td><td>AstroTracer speed in % of the sky's motion. 50: half speed, sharp
+landscape and stars in one shot.</td></tr>
+<tr><td colspan="3" class="grp">movie</td></tr>
+<tr><td>Bitrate %</td><td>100–200 (150)</td><td>Movie bitrate in % of stock: more detail, bigger files. The card must
+keep up.</td></tr>
+<tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>How fast the AF moves the focus while a movie
+records.</td></tr>
+<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>How far the movie AF wobbles the focus to find its direction, in
+% of stock.</td></tr>
+<tr><td colspan="3" class="grp">image</td></tr>
+<tr><td>Crop 4:3 -&gt;</td><td>1.3x, 1.7x (1.7x)</td><td>The 4:3 crop setting becomes a 1.3x or 1.7x crop, as on the
+K-3 III.</td></tr>
+</table>
+<p><i>USB as stock</i> is on the settings tab (<a href="#ch09-usb">Settings &amp; USB</a>).</p>
+
+<h2 id="ch08-enable">Switching a mod on</h2>
+<ol class="steps">
+<li>In the <b>settings</b> tab, switch <i>Mods at boot</i> on (once).</li>
+<li>In the <b>mods</b> tab, select the mod and press <span class="b">OK</span>: the check box fills.</li>
+<li>Set the value with <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span>.</li>
+<li>Close the launcher and switch the camera off and on. The mod now applies.</li>
+<li>Check that the camera behaves. If not, switch the mod off again, or start once without the card.</li>
+</ol>
+<div class="note">
+<p class="nt">NOTES</p>
+<ul>
+<li>A mod that drives the lens or the stabiliser (focus limit, AF speeds, AstroTracer) can make noises or behave
+oddly with some lenses. Try it with a lens you know, on a table, before you take it out.</li>
+<li>A higher movie bitrate needs a fast card. If recording stops early, lower it.</li>
+</ul>
+</div>
+</section><section id="ch09" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
+<p class="lead">The settings tab holds the launcher's own settings. Every change is saved at once.</p>
+
+<h2 id="ch09-rows">The settings tab</h2>
+<table><thead><tr><th>Row</th><th>Values</th><th>What it does</th></tr></thead>
+<tr><td>Theme</td><td>electric mint, baby pink, plasma blue, signal yellow, midnight, mixed</td><td>The colours of the
+launcher (<a href="#ch05-themes">Menu themes</a>). Works at once.</td></tr>
+<tr><td>Mods at boot</td><td>on / off (off)</td><td>Apply the camera mods (rows tagged <i>restart</i>) at power-on.
+Off: the camera starts stock. After a restart. Caution: most mods are untested on a camera.</td></tr>
+<tr><td>DebugMode label</td><td>on / off</td><td>The red DebugMode label on the screen. After a restart, with
+<i>Mods at boot</i> on.</td></tr>
+<tr><td>USB as stock</td><td>on / off (off)</td><td>With a USB cable in, the camera is a normal drive or PTP device
+instead of PC DEBUG. After a restart, with <i>Mods at boot</i> on.</td></tr>
+</table>
+
+<h2 id="ch09-label">The DebugMode label</h2>
+<p>The red label shows that the unlock is on. You can hide it with <i>DebugMode label</i> off and <i>Mods at boot</i>
+on. It comes back when you start without the card, and it is gone for good only when you switch the unlock off
+(<a href="#ch03-unlock-off">Switching the unlock off</a>).</p>
+
+<h2 id="ch09-usb">USB</h2>
+<p>With the unlock on, the camera treats a USB cable as a debug connection: the screen shows <b>PC DEBUG</b>, and
+while KPx runs the connected computer can read and write the camera's memory. Do not connect it to a computer you do
+not trust.</p>
+<p>To copy photos over USB as usual, switch <i>USB as stock</i> on (with <i>Mods at boot</i> on) and restart. Or take
+the card out and use a card reader.</p>
+</section><section id="ch10" class="chap"><h1><span class="tab">FILM GUIDE</span>Film Guide</h1>
+<p class="lead">What each look is, preset by preset and set by set, and which one to reach for. Looks marked
+<b>*</b> are 3D LUT looks: they need <i>looks › 3D LUTs</i> on, and show the camera's own look without it.</p>
+
+<h2 id="ch10-how-simulated">How film is simulated</h2>
+<p>A film look has two parts: how the film turns light into colour and density, and how that is printed or viewed.
+A colour negative (Portra, Gold, Ektar) is printed on a paper (Endura, Ektacolor, Crystal Archive), and the print is
+what you see. A slide film (Velvia, Provia, Kodachrome) is viewed directly. A cinema negative (Vision3, ETERNA) is
+printed on a cinema print film (2383, 2395).</p>
+<p>The colour films and their LUTs come from the film pack of the Sigma DP Merrill custom firmware project
+(shaunsingh/sigma-dp2m-cfw), fitted to the colour tables of your own KP firmware. The camera's processing gives each
+look its colour and tone curve at no extra time; the optional 3D LUT adds the finer colour shifts a simple colour
+table cannot do.</p>
+<p>The Tri-X look is KPx's own: a simulated negative and print from datasheet values (Tri-X 400 in D-76, printed on
+grade 3 paper).</p>
+
+<h2 id="ch10-film">The film set (film)</h2>
+<p>The set the camera starts with.</p>
+<table><thead><tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td>Kodak Gold 200 / Ektacolor Edge</td><td>Warm consumer colour negative: golden light, warm
+skin, gentle contrast. The holiday snapshot.</td></tr>
+<tr><td>Natural</td><td>stock; with LUTs: Kodak 5218 / 2383 *</td><td>Tungsten movie negative on a warm cinema print:
+rich and contrasty.</td></tr>
+<tr><td>Portrait</td><td>Kodak Portra 400 / Portra Endura</td><td>Portrait colour negative: true, warm skin tones, low
+contrast, soft highlights.</td></tr>
+<tr><td>Landscape</td><td>Fuji Velvia 100</td><td>Landscape slide film: deep, saturated greens and blues, strong
+contrast.</td></tr>
+<tr><td>Vibrant</td><td>stock; with LUTs: Fuji F125 / Kodak 2395 *</td><td>Daylight negative on a cooler, softer
+print.</td></tr>
+<tr><td>Radiant</td><td>Kodak Ektar 100 / Supra Endura</td><td>Fine-grain colour negative, the most saturated: vivid
+and crisp.</td></tr>
+<tr><td>Muted</td><td>Fuji Pro 400H / Crystal Archive</td><td>Airy pastel colour, cool greens, soft
+contrast.</td></tr>
+<tr><td>Flat</td><td>Fuji Provia 100F</td><td>Neutral slide film: accurate colour, clean contrast, clear
+skies.</td></tr>
+<tr><td>Bleach Bypass</td><td>Kodak Vision3 500T / 2383 print</td><td>Tungsten movie negative on a cinema print: teal
+shadows, warm skin, a soft roll-off.</td></tr>
+<tr><td>Reversal Film</td><td>Kodak Kodachrome 64</td><td>Classic slide film: rich reds, deep blues, dense
+shadows.</td></tr>
+<tr><td>Monochrome</td><td>Kodak Tri-X 400 (D-76) on grade 3 paper</td><td>Classic black and white. The Filter Effect
+(yellow, orange, red) still works.</td></tr>
+<tr><td>Cross Processing</td><td>stock; with LUTs: Fuji ETERNA 250D / Kodak 2395 *</td><td>Low-saturation cinema
+negative on a cooler print: muted, cross-printed colour.</td></tr>
+</table>
+<p>The LUTs on Natural, Vibrant and Cross Processing come from Photoshop's 3DLUTs folder: without it, these three stay
+stock.</p>
+
+<h2 id="ch10-modern">The modern set (modern)</h2>
+<p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
+<table><thead><tr><th>Custom Image</th><th>Look</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td>Warm Gold *</td><td>A warm golden cast over everything.</td></tr>
+<tr><td>Natural</td><td>Rich *</td><td>Deep, dense colour.</td></tr>
+<tr><td>Portrait</td><td>Soft Punch</td><td>Gentle contrast with a little more colour. Kind to people.</td></tr>
+<tr><td>Landscape</td><td>Forest Green</td><td>Rich greens and earthy tones.</td></tr>
+<tr><td>Vibrant</td><td>Sunset Red</td><td>Warm reds and oranges, glowing evening light.</td></tr>
+<tr><td>Radiant</td><td>Teal &amp; Orange</td><td>The blockbuster grade: cool teal shadows, warm orange skin.</td></tr>
+<tr><td>Muted</td><td>Clean Punch</td><td>Crisp contrast and clean, saturated colour.</td></tr>
+<tr><td>Flat</td><td>709 Look</td><td>Flat video-standard rendering, made for grading later.</td></tr>
+<tr><td>Bleach Bypass</td><td>Cinema</td><td>Muted, filmic colour with soft contrast.</td></tr>
+<tr><td>Reversal Film</td><td>FOV Classic Yellow</td><td>A warm, nostalgic yellow cast.</td></tr>
+<tr><td>Monochrome</td><td>B&amp;W, grade 4 punch</td><td>Black and white on grade 4 paper: hard, punchy
+contrast.</td></tr>
+<tr><td>Cross Processing</td><td>Sunset Red colours</td><td>Sunset red colours on the camera's cross-processing curves:
+shifted, surreal tones.</td></tr>
+</table>
+<p>Warm Gold, Rich and 709 Look are built only by the command-line build with Rust installed
+(<a href="#ch04">Building Looks on Your Computer</a>). From the web page these three presets stay stock. Most
+modern looks come from the Sigma project; Soft Punch, Clean Punch and the black and white are KPx's own.</p>
+
+<h2 id="ch10-kf">The special looks (pentax kf)</h2>
+<p>The six special looks of the Pentax KF, read from the KF 1.33 firmware file you supply. The other presets stay
+stock.</p>
+<table><thead><tr><th>Custom Image</th><th>Look</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td>Gold</td><td>Warm golden tones, rich and bright.</td></tr>
+<tr><td>Landscape</td><td>Katen (summer sky)</td><td>Clear, deep blue skies.</td></tr>
+<tr><td>Radiant</td><td>Harubeni (spring)</td><td>Soft pinks and fresh greens.</td></tr>
+<tr><td>Muted</td><td>Fuyuno (winter)</td><td>Cool, clean, crisp whites.</td></tr>
+<tr><td>Flat</td><td>Satobi</td><td>Calm, slightly faded, nostalgic colour.</td></tr>
+<tr><td>Reversal Film</td><td>Kyushu (autumn)</td><td>Warm reds and golden leaves.</td></tr>
+</table>
+
+<h2 id="ch10-luts">The 3D LUT set (luts)</h2>
+<p>Ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy. All are 3D LUT looks:
+switch <i>3D LUTs</i> on.</p>
+<table><thead><tr><th>Custom Image</th><th>LUT</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td>Kodak 5218 / Kodak 2395</td><td>Tungsten movie negative on a softer, cooler cinema
+print.</td></tr>
+<tr><td>Natural</td><td>Kodak 5218 / Kodak 2383</td><td>Tungsten movie negative on a warm cinema print: rich and
+contrasty.</td></tr>
+<tr><td>Portrait</td><td>Fuji REALA 500D / Kodak 2393</td><td>Daylight movie negative on a gentle print: natural
+colour.</td></tr>
+<tr><td>Landscape</td><td>Fuji F125 / Kodak 2393</td><td>Daylight negative on a neutral print: clean and
+natural.</td></tr>
+<tr><td>Vibrant</td><td>Fuji F125 / Kodak 2395</td><td>Daylight negative on a cooler, softer print.</td></tr>
+<tr><td>Radiant</td><td>NightFromDay</td><td>Day for night: dark and blue, a night scene shot in daylight.</td></tr>
+<tr><td>Muted</td><td>Fuji ETERNA 250D / Fuji 3510</td><td>Low-saturation cinema negative: muted greens, quiet
+colour.</td></tr>
+<tr><td>Bleach Bypass</td><td>Candlelight</td><td>A warm orange glow, as by candlelight.</td></tr>
+<tr><td>Reversal Film</td><td>Kodak 5205 / Fuji 3510</td><td>Daylight cinema negative on a cool print.</td></tr>
+<tr><td>Cross Processing</td><td>Fuji ETERNA 250D / Kodak 2395</td><td>Low-saturation cinema negative on a cooler
+print: muted, cross-printed colour.</td></tr>
+</table>
+
+<h2 id="ch10-pentax">The camera's own looks (pentax)</h2>
+<table><thead><tr><th>Custom Image</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td>The Pentax default: vivid, crisp and contrasty.</td></tr>
+<tr><td>Natural</td><td>Faithful colour, moderate contrast and saturation.</td></tr>
+<tr><td>Portrait</td><td>Soft, warm skin tones and gentle contrast.</td></tr>
+<tr><td>Landscape</td><td>Vivid greens and blues, more contrast and sharpness.</td></tr>
+<tr><td>Vibrant</td><td>Strong saturation, punchy colour.</td></tr>
+<tr><td>Radiant</td><td>Bright, rich colour with a deep sky.</td></tr>
+<tr><td>Muted</td><td>Low saturation, quiet tones.</td></tr>
+<tr><td>Flat</td><td>Low contrast and saturation: the most room for editing later.</td></tr>
+<tr><td>Bleach Bypass</td><td>Desaturated, high contrast, gritty.</td></tr>
+<tr><td>Reversal Film</td><td>The slide film look: saturated colour, deep shadows.</td></tr>
+<tr><td>Monochrome</td><td>Black and white. The camera menu sets filter effect and toning.</td></tr>
+<tr><td>Cross Processing</td><td>Shifted, surprising colour; each shot can differ.</td></tr>
+</table>
+
+<h2 id="ch10-choosing">Choosing a look</h2>
+<table><thead><tr><th>You shoot</th><th>Try</th></tr></thead>
+<tr><td>People, portraits, weddings</td><td>Portrait (Portra 400) in <i>film</i>; Soft Punch in <i>modern</i></td></tr>
+<tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200); Radiant (Ektar 100) for more colour</td></tr>
+<tr><td>Landscape, nature</td><td>Landscape (Velvia 100) for drama; Flat (Provia 100F) for accurate colour; Forest
+Green in <i>modern</i></td></tr>
+<tr><td>Soft, airy light, flowers</td><td>Muted (Pro 400H)</td></tr>
+<tr><td>Street, night city, film stills</td><td>Bleach Bypass (Vision3 500T); Teal &amp; Orange or Cinema in
+<i>modern</i></td></tr>
+<tr><td>Strong, classic colour</td><td>Reversal Film (Kodachrome 64)</td></tr>
+<tr><td>Black and white</td><td>Monochrome: Tri-X (grade 3) in <i>film</i>, harder grade 4 in <i>modern</i></td></tr>
+<tr><td>Editing later</td><td>The <i>pentax</i> set, Flat; or shoot RAW + JPEG</td></tr>
+</table>
+
+<h2 id="ch10-mono">Monochrome and the Filter Effect</h2>
+<p>The Monochrome looks are tone only and have no LUT. The camera's own <b>Filter Effect</b> (in the Custom Image
+settings of Monochrome) still sets which colours print dark: yellow and orange darken a blue sky a little, red a lot,
+as a coloured filter on black-and-white film would.</p>
+</section><section id="ch11" class="chap"><h1><span class="tab">APPENDIX</span>Troubleshooting</h1>
+<p class="lead">Most problems come from files in the wrong place on the card, a camera setting, or the camera's
+firmware version.</p>
+
+<h2 id="ch11-problems">Problems and what to do</h2>
+<table><thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+<tr><td>The camera did not switch itself off while preparing it.</td><td>Check that both unlock files are at the top
+level of the card (not in a folder) and that the card door was open. Then try again.</td></tr>
+<tr><td>No red DebugMode label after preparing.</td><td>The unlock did not take. Repeat <a
+href="#ch03-unlock">Preparing the camera</a>.</td></tr>
+<tr><td>The unlock files are still on the card.</td><td>Delete <i>DEVELOP.MOD</i> and <i>00078380.581</i>: left on
+the card, they run the unlock again at every start.</td></tr>
+<tr><td><span class="b">GREEN</span> + <span class="b">AF</span> does nothing.</td><td>Check that the folders
+<i>KPHB</i> and <i>script</i> are at the top level of the card and the red label shows. Hold both buttons a moment,
+without touching the shutter button. Check that the camera has firmware 1.31: on any other version KPx does not
+start and the camera runs stock.</td></tr>
+<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image preset after changing the look set or strength. Keep
+Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
+LUTs</i> on.</td></tr>
+<tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
+again with the zip dropped on the web page, and copy the new <i>2-setup</i>.</td></tr>
+<tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
+support page, for the right camera and version.</td></tr>
+<tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
+<tr><td>Each shot takes about 4 s longer.</td><td>That is the 3D LUT pass. Switch <i>looks › 3D LUTs</i> off for
+speed.</td></tr>
+<tr><td>A mod does not work.</td><td>Switch <i>settings › Mods at boot</i> on and restart the camera.</td></tr>
+<tr><td>The camera behaves oddly after switching on a mod.</td><td>Switch the mod off in the launcher, or start once
+without the card: the camera is stock.</td></tr>
+<tr><td>The launcher opened on a blue screen.</td><td>KPx caught an error (<a href="#ch05-crash">The crash
+tab</a>). Restart the camera.</td></tr>
+<tr><td>The camera hangs and does not switch off.</td><td>Take the battery out, put it back, and start once without the
+card.</td></tr>
+<tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or switch <i>USB as stock</i> on
+(<a href="#ch09-usb">USB</a>).</td></tr>
+</table>
+
+<h2 id="ch11-faq">Questions</h2>
+<p><b>Does KPx change my camera's firmware?</b> No. Nothing is flashed. The only thing the camera keeps is the unlock
+setting, which you can switch off.</p>
+<p><b>Can I use it with another firmware version?</b> No. Firmware 1.31 only. KPx checks the version at every
+start; on any other version, or on another camera, it loads nothing and the camera starts stock.</p>
+<p><b>Does it change my RAW files?</b> No. Looks act on JPEGs only.</p>
+<p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been prepared once.</p>
+<p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
+settings.</p>
+<p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="#ch10">Film Guide</a>. The
+card also has a <i>FILMS.TXT</i> list in each look folder.</p>
+</section><section id="ch12" class="chap"><h1><span class="tab">APPENDIX</span>Appendix</h1>
+
+<h2 id="ch12-card-files">What is on the card</h2>
+<p>After setup the top level of the card holds:</p>
+<table><thead><tr><th>Folder or file</th><th>What it is</th></tr></thead>
+<tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
+<tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
+<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
+<tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>ADOBE/</i></td><td>The <i>modern</i>, <i>pentax kf</i> and <i>luts</i>
+sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
+<tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i></td><td>Your
+launcher settings: theme, look set and strength, 3D LUTs off, mods, mods at boot off. Written by the launcher.</td></tr>
+<tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
+<tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
+</table>
+
+<h2 id="ch12-still-open">Known limits</h2>
+<ul>
+<li>The camera can hang now and then; the cause is not yet found. Taking the battery out restarts it.</li>
+<li>The 3D LUT pass takes about 4.4 s per still. A faster pass is planned.</li>
+<li>A comparison of each look with its film on the same scenes is still to come.</li>
+<li>Most camera mods are not yet tried on a camera.</li>
+</ul>
+
+<h2 id="ch12-credits">Built on these projects</h2>
+<ul>
+<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
+data and the 3D LUT method. The colour films and their 3D LUTs come from its film pack (MIT License, Copyright (c)
+2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
+<a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
+<li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,
+with the KPx film and menu additions. The licence text is in the card zip (<i>LICENSE-GPL-2.0.txt</i>).</li>
+<li><a href="https://github.com/hcarvalhoalves/pentax-rom">hcarvalhoalves/pentax-rom</a>: Pentax firmware tools.</li>
+</ul>
+<p>The special looks are read from the KF firmware file you supply. The Tri-X look, Soft Punch and Clean Punch are
+KPx's own.</p>
+
+<h2 id="ch12-trademarks">Trademarks</h2>
+<p>Camera, film, paper and software names in this manual are trademarks of their owners. They only say what a look
+imitates or which file you supply. No endorsement.</p>
+
+<h2 id="ch12-mit">MIT License (LUT method and code, shaunsingh/sigma-dp2m-cfw)</h2>
+<p class="small">Copyright (c) 2026 Shaurya Singh</p>
+<p class="small">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including without
+limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+<p class="small">The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.</p>
+<p class="small">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</p>
+
+<h2 id="ch12-disclaimer">Disclaimer</h2>
+<p>Independent research for interoperability and education. Not affiliated with or endorsed by any camera or
+software maker. Use at your own risk.</p>
+</section>
+</main>
+</div>
+<script>
+const THEMES = ["mint", "pink", "blue"];
+document.documentElement.dataset.theme = THEMES[Math.floor(Math.random() * THEMES.length)];
+document.querySelector(".menu-btn").addEventListener("click", () => document.querySelector("nav.side").classList.toggle("open"));
+const links = [...document.querySelectorAll("nav.side ol a")];
+const obs = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "0px 0px -70% 0px" });
+document.querySelectorAll("section.chap").forEach((s) => obs.observe(s));
+</script>
+</body>
+</html>
