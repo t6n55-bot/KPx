@@ -13,15 +13,58 @@ the next power-on. They are sorted by topic: live view, focus &amp; af, astro, m
 </div>
 
 <h2 id="apps">Apps</h2>
+<p>The apps come from <a href="ch12.xhtml">pentax-kp-fw</a>. An app tagged <i>on/off</i> is an overlay: <span
+class="b">OK</span> starts it, it runs in the background beside the camera (start live view to see it) and its box is
+filled while it runs; <span class="b">OK</span> again stops it. One overlay runs at a time. An app tagged <i>run</i>
+takes the screen and comes back to the launcher when you leave it. Several overlays use the <span
+class="b">RAW</span> (Fx) button as their trigger in live view.</p>
+
+<div class="note">
+<p class="nt">APPS ARE EXPERIMENTAL TOO</p>
+<ul>
+<li>Most apps are tested in the emulator, not all on a camera.</li>
+<li>Focus stack, Fine focus, Star AF and AstroTracer T3 drive the focus motor or the stabiliser.</li>
+</ul>
+</div>
+
 <table>
-<tr><th>App</th><th>Topic</th><th>What it does</th></tr>
-<tr><td>Histogram</td><td>live view</td><td>A luminance histogram over live view. <span class="b">OK</span> starts or
-stops it; its box is filled while it runs.</td></tr>
+<tr><th>App</th><th>Tag</th><th>What it does</th></tr>
+<tr><td colspan="3" class="grp">live view</td></tr>
+<tr><td>Histogram</td><td>on/&#8288;off</td><td>A luminance histogram over live view.</td></tr>
+<tr><td>Tone curve</td><td>on/&#8288;off</td><td>The live view's tone curve as an overlay.</td></tr>
+<tr><td>Subject tracker</td><td>on/&#8288;off</td><td>Press <span class="b">RAW</span> in live view to lock onto a subject
+and track it.</td></tr>
+<tr><td colspan="3" class="grp">focus &amp; af</td></tr>
+<tr><td>Focus stack</td><td>on/&#8288;off</td><td>Focus bracketing: press <span class="b">RAW</span> to shoot a number of
+frames with small focus steps between them.</td></tr>
+<tr><td>Fine focus</td><td>run</td><td>Small, calibrated focus steps: <span class="b">LEFT</span> <span
+class="b">RIGHT</span> step, <span class="b">OK</span> sets zero. Made for focusing on stars.</td></tr>
+<tr><td>AF point H/V</td><td>on/&#8288;off</td><td>Remembers one viewfinder AF point for landscape and one for portrait
+orientation.</td></tr>
+<tr><td colspan="3" class="grp">astro</td></tr>
+<tr><td>Star FWHM</td><td>on/&#8288;off</td><td>A live readout of star size in live view, for focusing on stars.</td></tr>
+<tr><td>Star AF</td><td>on/&#8288;off</td><td>Press <span class="b">RAW</span> in live view: the focus sweeps and stops at
+the sharpest star.</td></tr>
+<tr><td>Astrotracer T3</td><td>on/&#8288;off</td><td>Star drift calibration on the stars themselves, without GPS (press
+<span class="b">RAW</span> in live view).</td></tr>
+<tr><td>Astro process</td><td>run</td><td>Astrophoto processing in six steps: sky, stars, colour cast, fringe,
+vignette.</td></tr>
+<tr><td colspan="3" class="grp">movie</td></tr>
+<tr><td>MJPEG video</td><td>on/&#8288;off</td><td>Motion-JPEG video up to 3K (2K, 2.5K, 3K), 1080p50/60, and slow motion
+from 720p100 to 360p200. <span class="b">RAW</span> starts and stops recording, <span class="b">GREEN</span> changes
+the mode.</td></tr>
+<tr><td colspan="3" class="grp">image</td></tr>
+<tr><td>Grad ND</td><td>run</td><td>Two shots blended with a tilted graduated ND filter.</td></tr>
+<tr><td colspan="3" class="grp">tools</td></tr>
+<tr><td>Fx while pressed</td><td>on/&#8288;off</td><td>While you hold <span class="b">RAW</span>/Fx, the camera uses the
+settings in <i>KPHB/FXHOLD.INI</i>; let go and it returns. The file holds two lines such as <i>key=raw</i>
+(or green, afmode, erase, light) and <i>preset=hdr</i> (or spot_meter, raw_plus, zebra, mono). Without it: RAW,
+spot metering.</td></tr>
+<tr><td>User box</td><td>run</td><td>Saves and loads eight banks of camera settings on the card.</td></tr>
+<tr><td colspan="3" class="grp">settings tab</td></tr>
+<tr><td>USB connect</td><td>run</td><td>Tells the camera a USB cable is in (PTP without a cold boot); run again for
+"out".</td></tr>
 </table>
-<p>An app tagged <i>on/off</i> runs in the background beside the camera, as an overlay, until you stop it or switch
-off. Start live view to see it.</p>
-<p>Many more apps (Star AF, focus stacking, MJPEG video, subject tracking and others) come with the pentax-kp-fw card,
-not the KPx card: <a href="ch12.xhtml">More Apps &amp; Tools</a>.</p>
 
 <h2 id="mods">Camera mods</h2>
 <p>A mod row has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on

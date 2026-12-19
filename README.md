@@ -108,6 +108,13 @@ Menu themes (settings tab, first row): electric mint, baby pink, plasma blue, si
 blue, info pink, mods mint, settings yellow). Each card you build gets the web page's theme, picked at random: mint,
 pink, blue or mixed.
 
+**Apps** (mods tab, from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw)): Histogram, Tone curve
+and Subject tracker for live view; Focus stack, Fine focus and AF point H/V; Star FWHM, Star AF, Astrotracer T3 and
+Astro process; MJPEG video (up to 3K, slow motion); Grad ND; Fx while pressed and User box; USB connect on the
+settings tab. Apps tagged *on/off* are overlays: OK starts and stops them, one at a time, and they show in live view.
+Apps tagged *run* take the screen until you leave them. Most are tested in the emulator, not all on a camera; Focus
+stack, Fine focus, Star AF and Astrotracer T3 drive the focus motor or the stabiliser.
+
 **Camera mods (tagged *restart*)** are applied by `KPHB/PATCHER.KPH` at power-on, in the camera's memory only. They
 start **off** (settings, "Mods at boot"). Most are not yet tried on a camera, and several drive the AF, focus or
 stabiliser motors: switch on one at a time, restart, and check. A power cycle without the card is always stock.

@@ -1,14 +1,15 @@
 <h1>More Apps &amp; Tools (pentax-kp-fw)</h1>
 <p class="lead">KPx's launcher, loader and camera mods come from the open-source project
 <a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0). That project has many more apps, a
-tethering app called Prism Studio and an emulator of the camera. This chapter summarises them from the project's
-README. It is a separate project with its own card and its own tools.</p>
+tethering app called Prism Studio and an emulator of the camera. Its apps are on the KPx card (<a
+href="ch08.xhtml#apps">Mods &amp; Apps</a>); this chapter summarises the rest from the project's README. It is a
+separate project with its own card and its own tools.</p>
 
 <div class="note">
 <p class="nt">NOT PART OF THE KPx CARD</p>
 <ul>
-<li>The KPx card ships one app, the live view histogram. The apps below come with the pentax-kp-fw card, which you
-build with that project's tools (Linux).</li>
+<li>The KPx card has the same apps as the pentax-kp-fw card, except Doom and Hello (below). Prism Studio and the
+emulator run on your computer, with that project's tools (Linux).</li>
 <li>Its launcher opens with <span class="b">GREEN</span> + <span class="b">INFO</span>; the KPx launcher opens with
 <span class="b">GREEN</span> + <span class="b">AF</span>.</li>
 <li>It is just as unofficial and experimental, and also for firmware 1.31 only. It is not affiliated with Ricoh
@@ -29,51 +30,16 @@ library.</td></tr>
 shooting to the SD card and the USB link. You can try things there before the camera.</td></tr>
 </table>
 
-<h2 id="apps">The apps</h2>
-<p>The launcher lists them; <span class="b">OK</span> runs one. Apps marked <i>overlay</i> run in the background beside
-the camera until <span class="b">OK</span> stops them; the others take the screen and come back to the launcher. Several
-use the <span class="b">RAW</span> (Fx) button as their trigger in live view.</p>
+<h2 id="apps">Apps only on the pentax-kp-fw card</h2>
+<p>All other apps are on the KPx card: <a href="ch08.xhtml#apps">Mods &amp; Apps</a>.</p>
 <table>
 <tr><th>App</th><th>Type</th><th>What it does</th></tr>
-<tr><td colspan="3" class="grp">live view</td></tr>
-<tr><td>LV histogram</td><td>overlay</td><td>Luminance histogram in live view. Also on the KPx card.</td></tr>
-<tr><td>Tone Curve</td><td>overlay</td><td>The live view's tone curve as an overlay, as on the K-3 III.</td></tr>
-<tr><td>LV Tracker</td><td>overlay</td><td>Subject tracking: press <span class="b">RAW</span> in live view to lock onto a
-subject and track it.</td></tr>
-<tr><td colspan="3" class="grp">focus</td></tr>
-<tr><td>Focus Stack</td><td>overlay</td><td>Focus bracketing: press <span class="b">RAW</span> to shoot a number of
-frames with small focus steps between them.</td></tr>
-<tr><td>Fine Focus</td><td>full screen</td><td>Calibrated micro focus steps: <span class="b">LEFT</span>
-<span class="b">RIGHT</span> step, <span class="b">OK</span> sets zero.</td></tr>
-<tr><td>AF Point H/V</td><td>overlay</td><td>Remembers one viewfinder AF point for landscape and one for portrait
-orientation, as on the K-3 III.</td></tr>
-<tr><td colspan="3" class="grp">astro</td></tr>
-<tr><td>Star FWHM</td><td>overlay</td><td>A live readout of star size in live view, for focusing on stars.</td></tr>
-<tr><td>Star AF</td><td>overlay</td><td>Press <span class="b">RAW</span> in live view: the focus sweeps and stops at the
-sharpest star.</td></tr>
-<tr><td>AstroTracer T3</td><td>overlay</td><td>Star drift calibration on the stars themselves, without GPS (press
-<span class="b">RAW</span> in live view), after the K-3 III's AstroTracer Type 3.</td></tr>
-<tr><td>Astro Process</td><td>full screen</td><td>Astrophoto processing in six steps: sky, clarity, stars, colour cast,
-fringe and vignette.</td></tr>
-<tr><td colspan="3" class="grp">shooting</td></tr>
-<tr><td>Grad ND</td><td>full screen</td><td>Two shots blended with a tilted graduated ND, as on the K-3 III.</td></tr>
-<tr><td>Fx While Pressed</td><td>overlay</td><td>While you hold <span class="b">RAW</span>/Fx, the camera uses the
-settings in <i>FXHOLD.INI</i>; let go and it returns.</td></tr>
-<tr><td>USER Mode BOX</td><td>full screen</td><td>Saves and loads eight banks of camera settings on the card, as on the
-K-3 III.</td></tr>
-<tr><td>MJPEG Video</td><td>overlay</td><td>Motion-JPEG video up to 3K (2K, 2.5K, 3K), true 1080p50/60, and slow
-motion from 720p100 to 360p200. <span class="b">RAW</span> starts and stops recording, <span class="b">GREEN</span>
-changes the mode.</td></tr>
-<tr><td colspan="3" class="grp">tools</td></tr>
-<tr><td>USB connect</td><td>full screen</td><td>Tells the camera a USB cable is in (PTP without a cold boot); run again
-for "out".</td></tr>
 <tr><td>Doom</td><td>full screen</td><td>Shareware Doom: arrows move, <span class="b">AF</span> or the shutter fire,
 <span class="b">OK</span> enters, <span class="b">ERASE</span> goes back. Needs the shareware <i>DOOM1.WAD</i> and a
-build of the game.</td></tr>
-<tr><td>Hello</td><td>full screen</td><td>A screen colour test for developers.</td></tr>
+build of the game, so it is not on the KPx card.</td></tr>
+<tr><td>Hello</td><td>full screen</td><td>A screen colour test for developers (its own card).</td></tr>
 </table>
-<p>The pentax-kp-fw card also carries the runtime mods (<i>MODS.INI</i>), the same kind KPx shows in its mods tab,
-including the zebra levels.</p>
+<p>The pentax-kp-fw card carries the same runtime mods (<i>MODS.INI</i>) as KPx's mods tab.</p>
 
 <h2 id="setup">Setting up the tools</h2>
 <p>The project's tools run on Linux. You need the official KP firmware 1.31 update file from Ricoh.</p>
