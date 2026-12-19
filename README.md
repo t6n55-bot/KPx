@@ -110,8 +110,9 @@ pink, blue or mixed.
 
 **Apps** (mods tab, from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw)): Histogram, Tone curve
 and Subject tracker for live view; Focus stack, Fine focus and AF point H/V; Star FWHM, Star AF, Astrotracer T3 and
-Astro process; MJPEG video (up to 3K, slow motion); Grad ND; Fx while pressed and User box; USB connect on the
-settings tab. Apps tagged *on/off* are overlays: OK starts and stops them, one at a time, and they show in live view.
+Astro process; MJPEG video (up to 3K, slow motion); Grad ND; Fx while pressed, User box and Doom; USB connect on the
+settings tab. Doom's files are not included: put your own build as `KPHB/APPS/DOOM.KPH` and the shareware
+`DOOM1.WAD` as `KPHB/DOOM1.WAD` on the card (manual, chapter 12). Apps tagged *on/off* are overlays: OK starts and stops them, one at a time, and they show in live view.
 Apps tagged *run* take the screen until you leave them. Most are tested in the emulator, not all on a camera; Focus
 stack, Fine focus, Star AF and Astrotracer T3 drive the focus motor or the stabiliser.
 

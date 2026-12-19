@@ -8,7 +8,8 @@ separate project with its own card and its own tools.</p>
 <div class="note">
 <p class="nt">NOT PART OF THE KPx CARD</p>
 <ul>
-<li>The KPx card has the same apps as the pentax-kp-fw card, except Doom and Hello (below). Prism Studio and the
+<li>The KPx card has the same apps as the pentax-kp-fw card, except Hello. Doom is in the KPx launcher, but you add
+its two files yourself (below). Prism Studio and the
 emulator run on your computer, with that project's tools (Linux).</li>
 <li>Its launcher opens with <span class="b">GREEN</span> + <span class="b">INFO</span>; the KPx launcher opens with
 <span class="b">GREEN</span> + <span class="b">AF</span>.</li>
@@ -30,15 +31,23 @@ library.</td></tr>
 shooting to the SD card and the USB link. You can try things there before the camera.</td></tr>
 </table>
 
-<h2 id="apps">Apps only on the pentax-kp-fw card</h2>
+<h2 id="apps">Doom and Hello</h2>
 <p>All other apps are on the KPx card: <a href="ch08.xhtml#apps">Mods &amp; Apps</a>.</p>
 <table>
 <tr><th>App</th><th>Type</th><th>What it does</th></tr>
 <tr><td>Doom</td><td>full screen</td><td>Shareware Doom: arrows move, <span class="b">AF</span> or the shutter fire,
-<span class="b">OK</span> enters, <span class="b">ERASE</span> goes back. Needs the shareware <i>DOOM1.WAD</i> and a
-build of the game, so it is not on the KPx card.</td></tr>
+<span class="b">OK</span> enters, <span class="b">ERASE</span> goes back. Listed in the KPx launcher; the game and
+its data are not included (below).</td></tr>
 <tr><td>Hello</td><td>full screen</td><td>A screen colour test for developers (its own card).</td></tr>
 </table>
+<p><b>Doom on the KPx card.</b> The KPx card lists Doom but carries neither the game nor its data:</p>
+<ol class="steps">
+<li>Build the game with the pentax-kp-fw tools: clone <a href="https://github.com/ozkl/doomgeneric">doomgeneric</a>
+(GPL-2.0) into <i>ext/doomgeneric</i> and run <code>python mods/assets/kphb/doom/build_doom.py</code>. It makes
+<i>mods/assets/kphb/doom.kphb</i>.</li>
+<li>Copy it to the card as <i>KPHB/APPS/DOOM.KPH</i> (the 8.3 name: the camera opens no long names).</li>
+<li>Copy the shareware <i>DOOM1.WAD</i> to the card as <i>KPHB/DOOM1.WAD</i>.</li>
+</ol>
 <p>The pentax-kp-fw card carries the same runtime mods (<i>MODS.INI</i>) as KPx's mods tab.</p>
 
 <h2 id="setup">Setting up the tools</h2>
