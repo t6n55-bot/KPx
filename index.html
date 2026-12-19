@@ -161,13 +161,15 @@
 <section id="disclaimer">
   <h2>Read this first</h2>
   <ul>
+    <li><b>This is not a firmware update.</b> Nothing is flashed, and the camera's firmware stays exactly as it came
+      from Pentax. KPx is a launcher that sits on the card: at power-on the camera's script mode loads it from the card
+      into RAM, and from there it runs alongside the stock firmware and adds the film looks, the 3D LUT code and the
+      mods. All of it lives only in RAM: switch off, take the card out, and the camera runs its stock code again. The
+      one thing the camera keeps is the unlock setting (see below).</li>
     <li><b>Experimental, partly tested on one KP. It mostly works.</b> It has hung the camera: once it took pulling the
       battery to restart it. Use at your own risk; there is no warranty.</li>
     <li><b>Firmware 1.31 only.</b> The loader does not check the version; on any other version it would call wrong
       addresses. Check the version in the camera's set-up menu first.</li>
-    <li><b>What a power cycle undoes:</b> everything the card loads (launcher, film looks, 3D LUT code) lives in the
-      camera's RAM. Switch off, take the card out, and the camera runs its stock code again. The firmware is not flashed or
-      modified.</li>
     <li><b>What it does not undo:</b> the one-time unlock turns on the camera's script mode and debug mode, and the camera
       saves these two settings in its internal memory until you switch them off (a red "DebugMode" label shows meanwhile).
       To switch them off: MENU, front dial to the TEST MODE tab, DEBUG MODE DISABLE, <i>Disable Debug Mode</i>, OK, then
