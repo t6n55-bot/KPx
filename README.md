@@ -105,7 +105,8 @@ the card at once. The bottom third of the screen explains the selected entry. Th
   switches the camera to that Custom Image at once; its box is filled while it is in use.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start.
-- **settings**: menu theme, mods at boot, the DebugMode label, USB.
+- **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
+  the DebugMode label, USB.
 
 A **crash** tab shows only after an error.
 

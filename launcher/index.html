@@ -82,7 +82,7 @@
 <script>
 "use strict";
 const SAVE = "kpx-launcher-card";                 // the files the menu writes, kept in localStorage
-const KEPT = ["THEME.CFG", "MODS.INI", "MODS.OFF", "STYLE.CFG", "LUT.OFF"].map(n => "C:\\KPHB\\" + n);
+const KEPT = ["THEME.CFG", "MODS.INI", "MODS.OFF", "STYLE.CFG", "LUT.OFF", "AUTO.ON"].map(n => "C:\\KPHB\\" + n);
 const KEY = { up: 0, down: 1, left: 2, right: 3, ok: 4, info: 5 };       // sim_key
 const CAM = { 0: 3, 1: 4, 2: 1, 3: 2, 4: 0, 5: 5 };                     // sim_key -> KPHB_KEY_* (the key tester)
 const lcd = document.getElementById("lcd"), ctx = lcd.getContext("2d");
