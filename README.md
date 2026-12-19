@@ -1,4 +1,4 @@
-# KPx: film simulations and a launcher for the Pentax KP
+# KPx: mods and film simulations for the Pentax KP
 
 Film looks on the Pentax KP's own Custom Image presets, loaded from the SD card into the camera's memory.
 The firmware is **not flashed or modified**. Firmware **1.31 only**.
@@ -21,8 +21,10 @@ command. The download contains code only.
 
 - **Experimental, partly tested on one KP. It mostly works.** It has hung the camera: once it took pulling the
   battery to restart it. Use at your own risk; no warranty.
-- **Firmware 1.31 only.** The loader does not check the version. On any other version it would call wrong addresses.
-  Check the version in the camera's set-up menu first.
+- **Firmware 1.31 only, and KPx checks it.** At every start the loader first reads the version the firmware
+  reports ("PENTAX KP Version 1.31"). On any other version, or on another camera, it stops before it does
+  anything: nothing is loaded and the camera starts stock. If the KPx menu does not open, check the version in
+  the camera's set-up menu (the wrench tab).
 - **What a power cycle undoes:** everything the card loads (launcher, film looks, 3D LUT code) lives in RAM.
   Switch off, take the card out, and the camera runs stock code again.
 - **What it does not undo:**

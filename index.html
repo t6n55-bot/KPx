@@ -168,8 +168,10 @@
       one thing the camera keeps is the unlock setting (see below).</li>
     <li><b>Experimental, partly tested on one KP. It mostly works.</b> It has hung the camera: once it took pulling the
       battery to restart it. Use at your own risk; there is no warranty.</li>
-    <li><b>Firmware 1.31 only.</b> The loader does not check the version; on any other version it would call wrong
-      addresses. Check the version in the camera's set-up menu first.</li>
+    <li><b>Firmware 1.31 only, and KPx checks it.</b> At every start the loader first reads the version the firmware
+      reports ("PENTAX KP Version 1.31"). On any other version, or on another camera, it stops before it does anything:
+      nothing is loaded and the camera starts stock. If the KPx menu does not open, check the version in the camera's
+      set-up menu (the wrench tab).</li>
     <li><b>What it does not undo:</b> the one-time unlock turns on the camera's script mode and debug mode, and the camera
       saves these two settings in its internal memory until you switch them off (a red "DebugMode" label shows meanwhile).
       To switch them off: MENU, front dial to the TEST MODE tab, DEBUG MODE DISABLE, <i>Disable Debug Mode</i>, OK, then
