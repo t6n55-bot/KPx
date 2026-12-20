@@ -93,7 +93,7 @@ ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem;
   <a class="logo" href="../">KP<em>x</em></a>
   <div class="ver">manual · v0.6 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
-  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">The Info Tab</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Film Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li></ol>
+  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Film Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li></ol>
 </nav>
 <main>
 <header class="top">
@@ -406,7 +406,7 @@ selected.</p>
 </ul>
 </div>
 </section><section id="ch05" class="chap"><h1><span class="tab">LAUNCHER</span>The KPx Launcher</h1>
-<p class="lead">The launcher is the KPx menu on the camera's screen. It holds the look settings, an info page,
+<p class="lead">The launcher is the KPx menu on the camera's screen. It holds the look settings and the Custom Image presets,
 the apps and mods, and the launcher's own settings.</p>
 
 <div class="figs">
@@ -430,7 +430,7 @@ button. Switching off works too.</td></tr>
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
 <p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.6 fw 1.31</span></p>
-<p class="s-tabs"><span>01 looks</span><span>02 info</span><span class="s-on">03 mods</span><span>04 settings</span></p>
+<p class="s-tabs"><span>01 looks</span><span class="s-on">02 mods</span><span>03 settings</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
 <p class="s-entry">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
@@ -440,7 +440,7 @@ button. Switching off works too.</td></tr>
 <table><thead><tr><th>Part</th><th>What it shows</th></tr></thead>
 <tr><td>Header</td><td>The KPx name, the open tab, the KPx version and the camera's firmware. <i>restart</i> in
 the header means a setting changed that takes effect at the next power-on.</td></tr>
-<tr><td>Tab bar</td><td>looks, info, mods, settings. A fifth tab, <b>crash</b>, appears only after an
+<tr><td>Tab bar</td><td>looks, mods, settings. A fourth tab, <b>crash</b>, appears only after an
 error.</td></tr>
 <tr><td>Entries</td><td>The entries of the tab, up to six at a time; the entries scroll. An entry has a number, a check box (for
 things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
@@ -448,8 +448,9 @@ things that switch on and off), its name, its value, and a tag: <i>on/off</i> or
 <tr><td>Console</td><td>The bottom third explains the selected entry, and shows what just happened (for example
 <i>strength changed: re-select Custom Image</i>).</td></tr>
 </table>
-<p>Upright text is something you can change. <i>Slanted</i> text is the info tab, where <span class="b">OK</span> on a
-preset selects that Custom Image.</p>
+<p>Upright text is something you can change. <i>Slanted</i> text is only to read: the Custom Image presets at the
+bottom of the looks tab (where <span class="b">OK</span> selects that Custom Image), and the board and key tester at the
+end of the settings tab.</p>
 
 <h2 id="ch05-navigation">Moving around</h2>
 <p>The launcher opens with the tab bar selected. With <i>settings › Auto launch</i> on, it also opens by itself a few
@@ -476,7 +477,7 @@ camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
 <tr><td>plasma blue</td><td>Blue on black.</td></tr>
 <tr><td>signal yellow</td><td>Warm yellow on black.</td></tr>
 <tr><td>midnight</td><td>Deep blue-black with an aqua selection.</td></tr>
-<tr><td>mixed</td><td>One colour per tab: looks blue, info pink, mods mint, settings yellow.</td></tr>
+<tr><td>mixed</td><td>One colour per tab: looks blue, mods mint, settings yellow, crash pink.</td></tr>
 </table>
 
 <h2 id="ch05-crash">The crash tab</h2>
@@ -510,9 +511,11 @@ selected <b>look set</b>.</li>
 the card are offered.</td></tr>
 <tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
 the camera's own look, 100 % the full set.</td></tr>
-<tr><td>3D LUTs</td><td>on / off</td><td>3D LUT film grading of JPEGs: the finest colour, about 4 s more per shot.
-Works at once.</td></tr>
+<tr><td>3D LUTs</td><td>on / off</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 4 s of processing
+time per shot. Not supported by all looks. Works at once.</td></tr>
 </table>
+<p>Below these three entries the tab lists the twelve Custom Image presets and the look each one carries;
+<span class="b">OK</span> on one selects it in the camera (<a href="#ch07">Custom Image Presets</a>).</p>
 <p><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change a value; <span class="b">OK</span> steps it
 forward (<i>Strength</i> goes up in tens and wraps round to 0).</p>
 
@@ -523,8 +526,8 @@ forward (<i>Strength</i> goes up in tens and wraps round to 0).</p>
 <li>On <i>Look set</i> or <i>Strength</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. The
 console says <i>look set changed: re-select Custom Image</i>.</li>
 <li>Close the launcher with a half-press.</li>
-<li><b>Select the Custom Image preset again</b> (pick another one and back, or the same one again). Only then does the
-camera take the new look.</li>
+<li><b>Re-select the Custom Image in the camera menu to apply</b> (pick another one and back, or the same one
+again). Only then does the camera take the new look.</li>
 </ol>
 <p>The camera starts with <i>film</i> at 100 % on a card that has it. The choice is kept on the card for the next
 power-on.</p>
@@ -542,7 +545,7 @@ Fuyuno (winter).</td><td>KP + KF firmware zips</td></tr>
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
 </table>
 <p>Which look sits on which preset, set by set: <a href="#ch11">Film Guide</a>. On the camera:
-<i>info</i> tab.</p>
+the presets at the bottom of the <i>looks</i> tab.</p>
 
 <h2 id="ch06-luts">3D LUTs: two layers</h2>
 <p>Every look has a base layer done by the camera's own image processing, at no extra shooting time. It is an
@@ -554,7 +557,7 @@ still before the JPEG is written, for a closer match.</p>
 <tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
 <tr><td>Looks that are LUT only</td><td>Stock</td><td>The LUT look</td></tr>
 </table>
-<p>In the info tab a <b>*</b> marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
+<p>In the presets list a <b>*</b> marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
 camera's own look.</p>
 <div class="note">
 <p class="nt">TIPS</p>
@@ -565,12 +568,13 @@ and still gives the base film looks.</li>
 <li>Strength 60–80 % gives a lighter touch of a look; 0 % compares it with stock.</li>
 </ul>
 </div>
-</section><section id="ch07" class="chap"><h1><span class="tab">LOOKS</span>The Info Tab</h1>
-<p class="lead">The info tab says what each Custom Image preset looks like right now, which KPx is running, and which
-buttons the camera sees. <span class="b">OK</span> on a preset selects it in the camera.</p>
+</section><section id="ch07" class="chap"><h1><span class="tab">LOOKS</span>Custom Image Presets</h1>
+<p class="lead">Below its settings, the looks tab lists what each Custom Image preset looks like right now.
+<span class="b">OK</span> on a preset selects it in the camera.</p>
 
 <h2 id="ch07-presets">The presets</h2>
-<p>One entry for each of the twelve Custom Image presets, in the order of the camera's menu. Select an entry and the console
+<p>Under the heading <i>custom image presets</i>, one entry for each of the twelve Custom Image presets, in the order
+of the camera's menu. Select an entry and the console
 says which look the preset carries in the selected look set, with a short description, for example:</p>
 <p class="quote">Portrait: Portra 400. Portrait colour negative: true, warm skin tones, low contrast, soft highlights.</p>
 <p>A <b>*</b> after a name marks a 3D LUT look: it needs <i>looks › 3D LUTs</i> on, otherwise the preset shows the
@@ -581,15 +585,9 @@ camera's own look. With the <i>pentax</i> set, the entries describe the camera's
 class="b">OK</span> on another preset and the camera switches to it at once, as if you had picked it in the camera's
 own Custom Image menu; the console says <i>custom image: …</i> and the box follows within a second. The camera
 applies it as soon as the launcher closes, and comes back to its standby screen.</p>
+<p>The board and the key tester are at the end of the settings tab (<a href="#ch10-board">KPx, board,
+uptime</a>).</p>
 
-<h2 id="ch07-board">KPx, board, uptime</h2>
-<p>Shows the KPx version, the camera's board version, the time since power-on, and the selected look set and
-strength. If a set has no film list on the card, it says so.</p>
-
-<h2 id="ch07-keys">Key tester</h2>
-<p>Select the entry and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
-RAW, MOVIE, GREEN, AF, the shutter, PLAY, LIGHT, GPS and the card door). Useful to check a button that feels unsure.
-<span class="b">MENU</span>, <span class="b">ERASE</span> and a half-press still close the launcher.</p>
 </section><section id="ch08" class="chap"><h1><span class="tab">MODS</span>Mods &amp; Apps</h1>
 <p class="lead">The mods tab holds apps, which start at once, and camera mods, which change how the camera behaves from
 the next power-on. They are sorted by topic: live view, focus &amp; af, astro, movie, image, tools.</p>
@@ -934,7 +932,18 @@ holding <span class="b">GREEN + AF</span>. Close it with a half-press as usual. 
 <i>Mods at boot</i> on.</td></tr>
 <tr><td>USB as stock</td><td>on / off (off)</td><td>With a USB cable in, the camera is a normal drive or PTP device
 instead of PC DEBUG. After a restart, with <i>Mods at boot</i> on.</td></tr>
+<tr><td>KPx, board, uptime</td><td>to read</td><td>Version, board and uptime (<a href="#board">below</a>).</td></tr>
+<tr><td>Key tester</td><td>to read</td><td>Shows the buttons held (<a href="#keys">below</a>).</td></tr>
 </table>
+
+<h2 id="ch10-board">KPx, board, uptime</h2>
+<p>At the end of the settings tab, under the heading <i>board &amp; keys</i>. Shows the KPx version, the camera's board version, the time since power-on, and the selected look set and
+strength. If a set has no film list on the card, it says so.</p>
+
+<h2 id="ch10-keys">Key tester</h2>
+<p>Select the entry and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
+RAW, MOVIE, GREEN, AF, the shutter, PLAY, LIGHT, GPS and the card door). Useful to check a button that feels unsure.
+<span class="b">MENU</span>, <span class="b">ERASE</span> and a half-press still close the launcher.</p>
 
 <h2 id="ch10-label">The DebugMode label</h2>
 <p>The red label shows that the unlock is on. You can hide it with <i>DebugMode label</i> off and <i>Mods at boot</i>
@@ -1123,7 +1132,7 @@ the card, they run the unlock again at every start.</td></tr>
 <i>KPHB</i> and <i>script</i> are at the top level of the card and the red label shows. Hold both buttons a moment,
 without touching the shutter button. Check that the camera has firmware 1.31: on any other version KPx does not
 start and the camera runs stock.</td></tr>
-<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image preset after changing the look set or strength. Keep
+<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image in the camera menu after changing the look set or strength. Keep
 Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
 LUTs</i> on.</td></tr>
 <tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
@@ -1153,7 +1162,7 @@ start; on any other version, or on another camera, it loads nothing and the came
 <p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been unlocked once.</p>
 <p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
 settings.</p>
-<p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="#ch11">Film Guide</a>. The
+<p><b>Which look is on which preset?</b> The presets at the bottom of the looks tab on the camera, or the <a href="#ch11">Film Guide</a>. The
 card also has a <i>FILMS.TXT</i> list in each look folder.</p>
 </section><section id="ch13" class="chap"><h1><span class="tab">MORE</span>More Apps &amp; Tools (pentax-kp-fw)</h1>
 <p class="lead">KPx's launcher, loader and camera mods come from the open-source project

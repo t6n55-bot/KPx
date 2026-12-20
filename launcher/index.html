@@ -12,8 +12,8 @@
   html[data-theme="midnight"] { --hi: #00f0ff; }
   /* mixed: one colour per tab, as in the launcher (looks blue, info pink, mods mint, settings yellow) */
   html[data-theme="mixed"][data-tab="0"] { --hi: #008cff; }
-  html[data-theme="mixed"][data-tab="1"] { --hi: #ff91a4; }
-  html[data-theme="mixed"][data-tab="3"] { --hi: #ffd60a; }
+  html[data-theme="mixed"][data-tab="2"] { --hi: #ffd60a; }
+  html[data-theme="mixed"][data-tab="3"] { --hi: #ff91a4; }
   html { background: var(--bg); color: var(--fg); font: 500 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { margin: 0 auto; padding: 4vw 4vw 6vw; max-width: 1000px; }
   h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: .95; letter-spacing: -.04em; margin: 0 0 .3em; font-weight: 800; }
@@ -166,7 +166,7 @@ WebAssembly.instantiateStreaming(fetch("menu.wasm"), imports).catch(() =>
   sim.sim_init();
   seed(false);
   open();
-  setInterval(() => { if (sim.sim_tick()) show(); }, 200);   // the info tab's clock and key tester
+  setInterval(() => { if (sim.sim_tick()) show(); }, 200);   // the looks tab's Custom Image box, the board and key tester
 }).catch(e => { note.textContent = "The preview could not start in this browser: " + e; });
 
 // keyboard

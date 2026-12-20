@@ -266,7 +266,7 @@ def main(argv=None):
     (k / "LOOK.BIN").write_bytes(words_of(boot))
     (k / "FILMS" / "STOCK.LK").write_bytes(words_of(stock_words(stock_sectors)))
     (k / "FILMS" / "STOCK.TN").write_bytes(stock_tone)
-    # the launcher menu's Info tab (pentax-kp-fw menu.c load_films) reads the "<style>  -> <film>  (" lines
+    # the launcher menu's looks tab presets (pentax-kp-fw menu.c load_films) reads the "<style>  -> <film>  (" lines
     (k / "FILMS.TXT").write_text("\r\n".join(txt) + "\r\n")
     print(f"LOOK.BIN: {len(boot)} words (matrix window {lo:#x}..{hi:#x})")
 

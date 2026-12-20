@@ -80,7 +80,7 @@ Copy the **contents** of a folder to the root of the card.
    - With Rust (1.88 or newer) installed, three more `modern` looks are built (the web page leaves them stock).
 4. Insert the card, close the door, switch on as usual: the red DebugMode label shows, KPx runs in the
    background and applies the looks. Hold **GREEN + AF** for the KPx menu; a half-press closes it. Pick a Custom
-   Image preset, in the camera's menu or with OK on it in the KPx info tab, which lists which look sits on which
+   Image preset, in the camera's menu or with OK on it in the KPx looks tab, which lists which look sits on which
    preset. RAW files stay untouched.
 
    **Back to stock.** KPx starts from the card at every power-on (the looks and any mods you switched on), not
@@ -114,18 +114,17 @@ change the tab, DOWN goes to the entries, UP on the first entry goes back to the
 and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
-- **looks**: look set, strength, 3D LUTs.
-- **info**: the look of each Custom Image preset with a description, the board, a key tester. OK on a preset
-  switches the camera to that Custom Image at once; its box is filled while it is in use.
+- **looks**: look set, strength, 3D LUTs; below them the look of each Custom Image preset with a description. OK
+  on a preset switches the camera to that Custom Image at once.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start.
 - **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
-  the DebugMode label, USB.
+  the DebugMode label, USB; at the end the board and a key tester.
 
 A **crash** tab shows only after an error.
 
 Menu themes (settings tab, first entry): electric mint, baby pink, plasma blue, signal yellow, midnight and mixed (looks
-blue, info pink, mods mint, settings yellow). Each card you build gets the web page's theme, picked at random: mint,
+blue, mods mint, settings yellow, crash pink). Each card you build gets the web page's theme, picked at random: mint,
 pink, blue or mixed.
 
 **Apps** (mods tab, from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw)): Histogram, Tone curve
