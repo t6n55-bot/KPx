@@ -38,6 +38,8 @@ section.chap > h1 { font-size: 2.2rem; letter-spacing: -.02em; margin: 0 0 .5rem
 section.chap > h1 .tab { display: block; font-size: .75rem; letter-spacing: .2em; color: var(--hi); font-weight: 600;
                          margin-bottom: .4rem; }
 h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; padding-left: .6rem; border-left: 4px solid var(--hi); }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+.tag { font-weight: 500; font-size: .75em; color: var(--dim, #888); margin-left: .5rem; }
 .lead { color: #c8c8c8; font-size: 1.1rem; }
 table { border-collapse: collapse; width: 100%; margin: .6rem 0 1.2rem; font-size: .93rem; display: block;
         overflow-x: auto; }
@@ -91,7 +93,7 @@ ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem;
   <a class="logo" href="../">KP<em>x</em></a>
   <div class="ver">manual · v0.6 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
-  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">The Info Tab</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Settings &amp; USB</a></li><li><a href="#ch10">Film Guide</a></li><li><a href="#ch11">Troubleshooting</a></li><li><a href="#ch12">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch13">Appendix</a></li></ol>
+  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">The Info Tab</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Film Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li></ol>
 </nav>
 <main>
 <header class="top">
@@ -136,7 +138,7 @@ it can start KPx from the card. You set it once per camera and can switch it off
 <table><thead><tr><th>Area</th><th>What KPx adds</th><th>Chapter</th></tr></thead>
 <tr><td>Film simulations</td><td>Twelve Custom Image presets re-graded as film stocks: Kodak Gold, Portra, Ektar,
 Kodachrome, Vision3, Tri-X; Fuji Velvia, Provia, Pro 400H and more. Optional 3D LUT grading for a closer match.</td>
-<td><a href="#ch10">Film Guide</a></td></tr>
+<td><a href="#ch11">Film Guide</a></td></tr>
 <tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>modern</i>,
 <i>pentax kf</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %.</td>
 <td><a href="#ch06">Looks</a></td></tr>
@@ -151,7 +153,7 @@ range limit, movie bitrate and movie AF, zebra levels, AstroTracer half speed, U
 <td><a href="#ch08">Mods &amp; Apps</a></td></tr>
 <tr><td>More tools</td><td>Tethering with Prism Studio and an emulator of the camera, from the pentax-kp-fw
 project KPx is built on. Not on the KPx card.</td>
-<td><a href="#ch12">More Apps &amp; Tools</a></td></tr>
+<td><a href="#ch13">More Apps &amp; Tools</a></td></tr>
 <tr><td>Card builder</td><td>A web page that builds the card in your browser from the files you drop on it, or one
 command on your computer.</td><td><a href="#ch03">Installation</a></td></tr>
 </table>
@@ -213,7 +215,7 @@ screens.</b></li>
 <h2 id="ch02-usb">USB</h2>
 <p>While KPx runs, plugging in a USB cable switches the camera to a mode in which the connected computer can read and
 write the camera's memory. Do not connect it to a computer you do not trust. The mod <i>USB as stock</i> makes the
-camera a normal drive again (<a href="#ch09-usb">Settings tab</a>).</p>
+camera a normal drive again (<a href="#ch10-usb">Settings tab</a>).</p>
 
 <h2 id="ch02-before-you-start">Before you start</h2>
 <ul>
@@ -451,7 +453,7 @@ preset selects that Custom Image.</p>
 
 <h2 id="ch05-navigation">Moving around</h2>
 <p>The launcher opens with the tab bar selected. With <i>settings › Auto launch</i> on, it also opens by itself a few
-seconds after you switch the camera on (<a href="#ch09-entries">The settings tab</a>).</p>
+seconds after you switch the camera on (<a href="#ch10-entries">The settings tab</a>).</p>
 <table><thead><tr><th>Where</th><th>Button</th><th>Does</th></tr></thead>
 <tr><td rowspan="2">Tab bar</td><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the
 tab</td></tr>
@@ -539,7 +541,7 @@ Fuyuno (winter).</td><td>KP + KF firmware zips</td></tr>
 <tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
 </table>
-<p>Which look sits on which preset, set by set: <a href="#ch10">Film Guide</a>. On the camera:
+<p>Which look sits on which preset, set by set: <a href="#ch11">Film Guide</a>. On the camera:
 <i>info</i> tab.</p>
 
 <h2 id="ch06-luts">3D LUTs: two layers</h2>
@@ -603,7 +605,7 @@ the next power-on. They are sorted by topic: live view, focus &amp; af, astro, m
 </div>
 
 <h2 id="ch08-apps">Apps</h2>
-<p>The apps come from <a href="#ch12">pentax-kp-fw</a>. An app tagged <i>on/off</i> is an overlay: <span
+<p>The apps come from <a href="#ch13">pentax-kp-fw</a>. An app tagged <i>on/off</i> is an overlay: <span
 class="b">OK</span> starts it, it runs in the background beside the camera (start live view to see it) and its box is
 filled while it runs; <span class="b">OK</span> again stops it. One overlay runs at a time. An app tagged <i>run</i>
 takes the screen and comes back to the launcher when you leave it. Several overlays use the <span
@@ -617,83 +619,31 @@ class="b">RAW</span> (Fx) button as their trigger in live view.</p>
 </ul>
 </div>
 
-<table><thead><tr><th>App</th><th>Tag</th><th>What it does</th></tr></thead>
-<tr><td colspan="3" class="grp">live view</td></tr>
-<tr><td>Histogram</td><td>on/&#8288;off</td><td>A luminance histogram over live view.</td></tr>
-<tr><td>Tone curve</td><td>on/&#8288;off</td><td>The live view's tone curve as an overlay.</td></tr>
-<tr><td>Subject tracker</td><td>on/&#8288;off</td><td>Press <span class="b">RAW</span> in live view to lock onto a subject
-and track it.</td></tr>
-<tr><td colspan="3" class="grp">focus &amp; af</td></tr>
-<tr><td>Focus stack</td><td>on/&#8288;off</td><td>Focus bracketing: press <span class="b">RAW</span> to shoot a number of
-frames with small focus steps between them.</td></tr>
-<tr><td>Fine focus</td><td>run</td><td>Small, calibrated focus steps: <span class="b arrow" title="LEFT">◀</span> <span
-class="b">RIGHT</span> step, <span class="b">OK</span> sets zero. Made for focusing on stars.</td></tr>
-<tr><td>AF point H/V</td><td>on/&#8288;off</td><td>Remembers one viewfinder AF point for landscape and one for portrait
-orientation.</td></tr>
-<tr><td colspan="3" class="grp">astro</td></tr>
-<tr><td>Star FWHM</td><td>on/&#8288;off</td><td>A live readout of star size in live view, for focusing on stars.</td></tr>
-<tr><td>Star AF</td><td>on/&#8288;off</td><td>Press <span class="b">RAW</span> in live view: the focus sweeps and stops at
-the sharpest star.</td></tr>
-<tr><td>Astrotracer T3</td><td>on/&#8288;off</td><td>Star drift calibration on the stars themselves, without GPS (press
-<span class="b">RAW</span> in live view).</td></tr>
-<tr><td>Astro process</td><td>run</td><td>Astrophoto processing in six steps: sky, stars, colour cast, fringe,
-vignette.</td></tr>
-<tr><td colspan="3" class="grp">movie</td></tr>
-<tr><td>MJPEG video</td><td>on/&#8288;off</td><td>Motion-JPEG video up to 3K (2K, 2.5K, 3K), 1080p50/60, and slow motion
-from 720p100 to 360p200. <span class="b">RAW</span> starts and stops recording, <span class="b">GREEN</span> changes
-the mode.</td></tr>
-<tr><td colspan="3" class="grp">image</td></tr>
-<tr><td>Grad ND</td><td>run</td><td>Two shots blended with a tilted graduated ND filter.</td></tr>
-<tr><td colspan="3" class="grp">tools</td></tr>
-<tr><td>Fx while pressed</td><td>on/&#8288;off</td><td>While you hold <span class="b">RAW</span>/Fx, the camera uses the
-settings in <i>KPHB/FXHOLD.INI</i>; let go and it returns. The file holds two lines such as <i>key=raw</i>
-(or green, afmode, erase, light) and <i>preset=hdr</i> (or spot_meter, raw_plus, zebra, mono). Without it: RAW,
-spot metering.</td></tr>
-<tr><td>User box</td><td>run</td><td>Saves and loads eight banks of camera settings on the card.</td></tr>
-<tr><td>Doom</td><td>run</td><td>Shareware Doom: arrows move, <span class="b">AF</span> or the shutter fire, <span
-class="b">OK</span> enters, <span class="b">ERASE</span> goes back. <b>Not included:</b> put your own build of the game
-on the card as <i>KPHB/APPS/DOOM.KPH</i> and the shareware <i>DOOM1.WAD</i> as <i>KPHB/DOOM1.WAD</i> (see <a
-href="#ch12-apps">More Apps &amp; Tools</a>). Without them the entry says <i>failed</i>.</td></tr>
-<tr><td colspan="3" class="grp">settings tab</td></tr>
-<tr><td>USB connect</td><td>run</td><td>Tells the camera a USB cable is in (PTP without a cold boot); run again for
-"out".</td></tr>
+<table><thead><tr><th>Topic</th><th>Apps</th></tr></thead>
+<tr><td>live view</td><td><a href="#ch09-histogram">Histogram</a>, <a href="#ch09-tonecurve">Tone curve</a>, <a href="#ch09-tracker">Subject tracker</a></td></tr>
+<tr><td>focus &amp; af</td><td><a href="#ch09-focusstack">Focus stack</a>, <a href="#ch09-finefocus">Fine focus</a> (run), <a href="#ch09-afhv">AF point H/V</a></td></tr>
+<tr><td>astro</td><td><a href="#ch09-starfwhm">Star FWHM</a>, <a href="#ch09-staraf">Star AF</a>, <a href="#ch09-astro3">Astrotracer T3</a>, <a href="#ch09-astroproc">Astro process</a> (run)</td></tr>
+<tr><td>movie</td><td><a href="#ch09-mjpeg">MJPEG video</a></td></tr>
+<tr><td>image</td><td><a href="#ch09-gradnd">Grad ND</a> (run)</td></tr>
+<tr><td>tools</td><td><a href="#ch09-fxhold">Fx while pressed</a>, <a href="#ch09-userbox">User box</a> (run), <a href="#ch09-doom">Doom</a> (run, not included)</td></tr>
+<tr><td>settings tab</td><td>USB connect (run)</td></tr>
 </table>
+<p>Each app is described in <a href="#ch09">Mods</a>.</p>
 
 <h2 id="ch08-mods">Camera mods</h2>
 <p>A mod entry has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on
 or off, <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change the value. The tag lights up when you change
 the entry, as a reminder that it takes effect at the next power-on. The value shown is the one used when the mod is
 on.</p>
-<table><thead><tr><th>Mod</th><th>Range (default)</th><th>What it does</th></tr></thead>
-<tr><td colspan="3" class="grp">live view</td></tr>
-<tr><td>Zebra high</td><td>200–255 (235)</td><td>Zebra stripes in live view on highlights at or above this level
-(0–255).</td></tr>
-<tr><td>Zebra low</td><td>0–64 (16)</td><td>Zebra stripes in live view on shadows at or below this level
-(0–255).</td></tr>
-<tr><td colspan="3" class="grp">focus &amp; af</td></tr>
-<tr><td>AF.C Sensitivity</td><td>1:sticky, 2:calm, 3:stock, 4:fast, 5:snappy (5:snappy)</td><td>AF.C tracking in five
-steps, from sticky (holds through obstacles) to snappy (jumps to new subjects).</td></tr>
-<tr><td>LV AF speed</td><td>5000–12000 (9000)</td><td>Live view contrast AF speed with screw-drive lenses. Higher is
-faster, but may hunt.</td></tr>
-<tr><td>Eye AF (LV face)</td><td>right, left (right)</td><td>Live view face detection focuses on the right or the left
-eye. Off: the camera picks.</td></tr>
-<tr><td>Focus Limit pls</td><td>500–16000 (3000)</td><td>How far the AF may drive the lens, in motor pulses, so it
-does not hunt through the whole range.</td></tr>
-<tr><td colspan="3" class="grp">astro</td></tr>
-<tr><td>AstroTracer %</td><td>25–100 (50)</td><td>AstroTracer speed in % of the sky's motion. 50: half speed, sharp
-landscape and stars in one shot.</td></tr>
-<tr><td colspan="3" class="grp">movie</td></tr>
-<tr><td>Bitrate %</td><td>100–200 (150)</td><td>Movie bitrate in % of stock: more detail, bigger files. The card must
-keep up.</td></tr>
-<tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>How fast the AF moves the focus while a movie
-records.</td></tr>
-<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>How far the movie AF wobbles the focus to find its direction, in
-% of stock.</td></tr>
-<tr><td colspan="3" class="grp">image</td></tr>
-<tr><td>Crop 4:3 -&gt;</td><td>1.3x, 1.7x (1.7x)</td><td>The 4:3 crop setting becomes a 1.3x or 1.7x crop, as on the
-K-3 III.</td></tr>
+<table><thead><tr><th>Topic</th><th>Camera mods</th></tr></thead>
+<tr><td>live view</td><td><a href="#ch09-zebra">Zebra high, Zebra low</a></td></tr>
+<tr><td>focus &amp; af</td><td><a href="#ch09-afc">AF.C Sensitivity</a>, <a href="#ch09-lvaf">LV AF speed</a>, <a href="#ch09-eyeaf">Eye AF (LV face)</a>, <a href="#ch09-focuslimit">Focus Limit pls</a></td></tr>
+<tr><td>astro</td><td><a href="#ch09-astrotracer">AstroTracer %</a></td></tr>
+<tr><td>movie</td><td><a href="#ch09-bitrate">Bitrate %</a>, <a href="#ch09-movieaf">Movie AF speed, Movie AF wobble %</a></td></tr>
+<tr><td>image</td><td><a href="#ch09-crop">Crop 4:3 -&gt;</a></td></tr>
 </table>
-<p><i>USB as stock</i> is on the settings tab (<a href="#ch09-usb">Settings &amp; USB</a>).</p>
+<p>Each mod, with its range and default, is described in <a href="#ch09">Mods</a>.</p>
+<p><i>USB as stock</i> is on the settings tab (<a href="#ch10-usb">Settings &amp; USB</a>).</p>
 
 <h2 id="ch08-enable">Switching a mod on</h2>
 <ol class="steps">
@@ -711,10 +661,268 @@ oddly with some lenses. Try it with a lens you know, on a table, before you take
 <li>A higher movie bitrate needs a fast card. If recording stops early, lower it.</li>
 </ul>
 </div>
-</section><section id="ch09" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
+</section><section id="ch09" class="chap"><h1><span class="tab">MODS</span>Mods</h1>
+<p class="lead">Every app and camera mod in the mods tab, one by one: what it does, how to use it and what to watch out
+for. How the tab itself works, and how to switch a mod on, is in <a href="#ch08">Mods &amp; Apps</a>.</p>
+
+<div class="note">
+<p class="nt">BEFORE YOU START</p>
+<ul>
+<li><b>Apps</b> start at once. An <i>on/off</i> app is an overlay that runs beside the camera, mostly in live view;
+a <i>run</i> app takes the screen until you leave it.</li>
+<li><b>Camera mods</b> (tag <i>restart</i>) apply from the next power-on, and only with <i>settings › Mods at
+boot</i> on.</li>
+<li>Most of it is tested in the emulator, not all on a camera. Try one thing at a time. A start without the card is
+always stock.</li>
+<li>Several overlays use the <span class="b">RAW</span> (Fx) button as their trigger. Only one overlay runs at a
+time.</li>
+</ul>
+</div>
+
+<h2 id="ch09-liveview">Live view</h2>
+
+<h3 id="ch09-histogram">Histogram <span class="tag">app · on/off</span></h3>
+<p>A brightness histogram in the bottom left corner of live view, updated about ten times a second. The right-most
+bar turns <b>red</b> when more than 1 % of the picture is close to pure white: the highlights are clipping.</p>
+<ul>
+<li>Start it, then start live view. Outside live view it hides itself.</li>
+</ul>
+
+<h3 id="ch09-tonecurve">Tone curve <span class="tag">app · on/off</span></h3>
+<p>A small graph in the top right corner of live view: the tone curve the camera applies to the picture, against a
+straight diagonal for comparison. A curve above the diagonal brightens, an S shape adds contrast.</p>
+<ul>
+<li>Useful to see what a Custom Image, its contrast setting or a look does to the tones.</li>
+<li>Where the camera's curve cannot be read, it plots how the brightness of the picture is spread instead.</li>
+</ul>
+
+<h3 id="ch09-tracker">Subject tracker <span class="tag">app · on/off</span></h3>
+<p>Follows a subject in live view with a green box.</p>
+<ol class="steps">
+<li>Start it and start live view.</li>
+<li>Put the subject in the middle of the screen and press <span class="b">RAW</span>: the tracker takes that spot
+and follows it.</li>
+<li>Press <span class="b">RAW</span> again to start over from the middle.</li>
+</ol>
+<p>It shows where the subject is; it does not move the camera's AF point. It works best on a subject that stands out
+from its surroundings in brightness.</p>
+
+<h3 id="ch09-zebra">Zebra high and Zebra low <span class="tag">mods · restart</span></h3>
+<p>Set where the camera's own over- and underexposure warning in live view starts. Levels go from 0 (black) to 255
+(white).</p>
+<table><thead><tr><th>Mod</th><th>Range (default)</th><th>Stock camera</th><th>Effect</th></tr></thead>
+<tr><td>Zebra high</td><td>200–255 (235)</td><td>254</td><td>Highlights at or above the level blink red.</td></tr>
+<tr><td>Zebra low</td><td>0–64 (16)</td><td>off</td><td>Shadows at or below the level blink yellow.</td></tr>
+</table>
+<p>A lower <i>Zebra high</i> warns earlier, while there is still a little room before white.</p>
+
+<h2 id="ch09-focus">Focus &amp; AF</h2>
+
+<h3 id="ch09-focusstack">Focus stack <span class="tag">app · on/off</span></h3>
+<p>Focus bracketing for macro and landscape: a series of shots, each focused a little farther away, to combine
+later on a computer with focus stacking software.</p>
+<ol class="steps">
+<li>Put the camera on a tripod, start the app and live view.</li>
+<li>Focus on the nearest point of the subject.</li>
+<li>Press <span class="b">RAW</span>. The camera takes the shots, moving the focus a step farther after each, and
+then returns the focus to where it started.</li>
+</ol>
+<p>Without settings it takes 3 shots. A text file <i>KPHB/FOCSTACK.INI</i> on the card changes that, one setting
+per line:</p>
+<table><thead><tr><th>Line</th><th>Range (default)</th><th>Means</th></tr></thead>
+<tr><td><i>shots=3</i></td><td>2–30 (3)</td><td>Number of shots.</td></tr>
+<tr><td><i>step=50</i></td><td>10–250 (50)</td><td>Focus step between shots; larger steps cover more depth with
+fewer shots.</td></tr>
+<tr><td><i>delay_ms=1400</i></td><td>400–5000 (1400)</td><td>Wait after each shot, in milliseconds, for the exposure
+and the card. Raise it for long exposures.</td></tr>
+<tr><td><i>return_zero=1</i></td><td>0, 1 (1)</td><td>1: bring the focus back to the start afterwards.</td></tr>
+</table>
+
+<h3 id="ch09-finefocus">Fine focus <span class="tag">app · run</span></h3>
+<p>Moves the focus in small, repeatable steps, for focusing on stars or for macro where the focus ring is too
+coarse.</p>
+<table><thead><tr><th>Button</th><th>Does</th></tr></thead>
+<tr><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td><td>Step size: 10, 25, 50, 100 or 250.</td></tr>
+<tr><td><span class="b arrow" title="LEFT">◀</span></td><td>One step nearer.</td></tr>
+<tr><td><span class="b arrow" title="RIGHT">▶</span></td><td>One step farther.</td></tr>
+<tr><td><span class="b">OK</span></td><td>Back to where you started.</td></tr>
+<tr><td><span class="b">ERASE</span> or <span class="b">MENU</span></td><td>Back to the launcher.</td></tr>
+</table>
+<p>Start with large steps and finish with small ones. Needs an AF lens; the camera takes up the lens's play
+itself.</p>
+
+<h3 id="ch09-afhv">AF point H/V <span class="tag">app · on/off</span></h3>
+<p>Remembers the viewfinder AF point and AF area mode separately for three ways of holding the camera: level, upright
+with the grip up and upright with the grip down. Turn the camera and your AF point for that orientation comes back.</p>
+<ul>
+<li>Leave it running: it watches the orientation in the background, also while you shoot through the viewfinder.</li>
+<li>Choose the AF point as usual in each orientation; it is kept on the card (<i>KPHB/AFHV.BIN</i>) and survives a
+restart.</li>
+</ul>
+
+<h3 id="ch09-afc">AF.C Sensitivity <span class="tag">mod · restart</span></h3>
+<p>How AF.C reacts when something else comes between the camera and the subject, in five steps:
+<b>1 sticky</b> (holds on through obstacles), <b>2 calm</b>, <b>3 stock</b>, <b>4 fast</b>, <b>5 snappy</b> (jumps to
+a new subject at once). Default: 5. Sticky suits sport with players crossing, snappy suits subjects that change
+often.</p>
+
+<h3 id="ch09-lvaf">LV AF speed <span class="tag">mod · restart</span></h3>
+<p>The speed of the contrast AF in live view with screw-drive lenses (lenses driven by the camera's AF motor).
+Range 5000–12000, default 9000. Higher is faster, but the AF may overshoot and hunt; lower it again if it does.</p>
+
+<h3 id="ch09-eyeaf">Eye AF (LV face) <span class="tag">mod · restart</span></h3>
+<p>When live view face detection finds both eyes, it focuses on the <b>right</b> or the <b>left</b> one, as you
+choose. If that eye is not found, it takes the other. Off: the camera picks, as stock.</p>
+
+<h3 id="ch09-focuslimit">Focus Limit pls <span class="tag">mod · restart</span></h3>
+<p>Limits how far the AF may drive the lens in one go, in motor pulses (500–16000, default 3000). The AF then stays
+near the current distance instead of running through the whole range when it loses the subject. Too low, and a
+subject at a very different distance cannot be reached; raise it then.</p>
+
+<h2 id="ch09-astro">Astro</h2>
+
+<h3 id="ch09-starfwhm">Star FWHM <span class="tag">app · on/off</span></h3>
+<p>A focus aid for stars. In live view it finds the brightest star in the middle of the picture and shows its size
+(FWHM, in pixels), the best size so far and a sharpness bar. <b>The smaller the number, the sharper.</b></p>
+<ol class="steps">
+<li>Put a bright star in the middle of the picture and start live view.</li>
+<li>Turn the focus slowly until the number is as small as it gets, then come back to the best value.</li>
+</ol>
+
+<h3 id="ch09-staraf">Star AF <span class="tag">app · on/off</span></h3>
+<p>Focuses on a star by itself. It shows the star size like Star FWHM; press <span class="b">RAW</span> and it tries
+five focus positions around the current one, measures the star at each and drives the lens to the sharpest.</p>
+<ul>
+<li>Focus roughly on infinity first, and put a bright star in the middle.</li>
+<li>Needs an AF lens.</li>
+</ul>
+
+<h3 id="ch09-astro3">Astrotracer T3 <span class="tag">app · on/off</span></h3>
+<p>Measures how the stars drift across the sensor, from the stars themselves, without the GPS unit.</p>
+<ol class="steps">
+<li>On a tripod, put a bright star in the middle and start live view.</li>
+<li>Press <span class="b">RAW</span>. For three seconds it follows the star and measures its drift.</li>
+<li>It shows the drift and the longest exposure the sensor shift can follow, and writes the movement plan to
+<i>KPHB/ASTRO3.CSV</i>.</li>
+</ol>
+<p>It measures and plans; it is experimental and new on the KP.</p>
+
+<h3 id="ch09-astroproc">Astro process <span class="tag">app · run</span></h3>
+<p>Processes a night sky photo in the camera with six adjustments, each from 0 to 5:</p>
+<table><thead><tr><th>Adjustment</th><th>Does</th></tr></thead>
+<tr><td>Background darkness</td><td>Darkens the sky and takes out light pollution.</td></tr>
+<tr><td>Astro clarity</td><td>More local contrast in the stars and the Milky Way.</td></tr>
+<tr><td>Star brightness</td><td>Brightens the stars.</td></tr>
+<tr><td>Colour cast</td><td>Makes an orange or blue sky neutral.</td></tr>
+<tr><td>Fringe reduction</td><td>Removes purple fringes around stars.</td></tr>
+<tr><td>Shading</td><td>Brightens dark corners (vignetting).</td></tr>
+</table>
+<p>It reads <i>KPHB/ASTRO/IN.PPM</i> and writes <i>KPHB/ASTRO/OUT.PPM</i>. PPM is a simple uncompressed picture
+format: convert your photo to it on a computer (for example with GIMP, saved as 24-bit binary PPM) and put it on the
+card under that name.</p>
+
+<h3 id="ch09-astrotracer">AstroTracer % <span class="tag">mod · restart</span></h3>
+<p>The speed of the camera's AstroTracer, in % of the sky's motion (25–100, default 50). At 100 the stars stay points
+and the landscape blurs; at <b>50</b> both are a little soft, so one shot holds a sharp-looking landscape and stars.
+The AstroTracer itself works as usual (with the O-GPS1 unit).</p>
+
+<h2 id="ch09-movie">Movie</h2>
+
+<h3 id="ch09-mjpeg">MJPEG video <span class="tag">app · on/off</span></h3>
+<p>Records video as motion JPEG instead of the camera's own movie format, with modes the camera does not offer:
+higher resolutions and slow motion.</p>
+<table><thead><tr><th>Mode</th><th>Size</th><th>Frame rate</th></tr></thead>
+<tr><td>2K cinema</td><td>2000 × 1120</td><td>24p</td></tr>
+<tr><td>2K open gate (3:2)</td><td>2000 × 1328</td><td>30p</td></tr>
+<tr><td>2.5K scope</td><td>2560 × 1088</td><td>30p</td></tr>
+<tr><td>3K</td><td>2992 × 1680</td><td>7.5p</td></tr>
+<tr><td>1080p50</td><td>1920 × 1088</td><td>50p</td></tr>
+<tr><td>1080p60 scope</td><td>1920 × 800</td><td>60p</td></tr>
+<tr><td>Slow motion</td><td>1280 × 720 to 640 × 368</td><td>100, 150 or 200 fps, played back at 24 fps (4× to 8×
+slower)</td></tr>
+<tr><td>Benchmark</td><td>–</td><td>Measures how fast the camera and the card are.</td></tr>
+</table>
+<ol class="steps">
+<li>Start the app and live view.</li>
+<li><span class="b">GREEN</span> changes the mode. Leave live view and start it again so the sensor switches to the
+new mode.</li>
+<li><span class="b">RAW</span> starts and stops recording.</li>
+</ol>
+<ul>
+<li>Clips are saved as <i>KPHB/MJPEG/MJP_0001.AVI</i> and so on, which normal video players open.</li>
+<li>Slow motion records about three seconds into the camera's memory and then writes them to the card.</li>
+<li>Motion JPEG makes big files: use a fast card. Settings such as quality and slow-motion length can go in
+<i>KPHB/MJPEG.INI</i>.</li>
+</ul>
+
+<h3 id="ch09-bitrate">Bitrate % <span class="tag">mod · restart</span></h3>
+<p>The bitrate of the camera's own movies, in % of stock (100–200, default 150): more detail in fine textures and
+movement, and bigger files: 150 % is one and a half times the stock bitrate. If recording stops by itself, the card is too slow: lower the value.</p>
+
+<h3 id="ch09-movieaf">Movie AF speed and Movie AF wobble % <span class="tag">mods · restart</span></h3>
+<p>Tune the AF while a movie records.</p>
+<table><thead><tr><th>Mod</th><th>Range (default)</th><th>Stock camera</th><th>Effect</th></tr></thead>
+<tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>800</td><td>How fast the focus moves. Faster follows quicker,
+slower looks smoother.</td></tr>
+<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>100</td><td>How far the AF rocks the focus back and forth to
+find the direction. Less wobble is less visible in the video, but may find focus later.</td></tr>
+</table>
+
+<h2 id="ch09-image">Image</h2>
+
+<h3 id="ch09-gradnd">Grad ND <span class="tag">app · run</span></h3>
+<p>A graduated ND filter in software: two shots of the same scene, one exposed for the sky and one for the ground,
+blended along a horizon line.</p>
+<ol class="steps">
+<li>On a tripod, take one shot for the sky and one for the ground.</li>
+<li>Put them in <i>KPHB/GRADND/</i> as <i>SHOT1</i> and <i>SHOT2</i>: uncompressed DNG files
+(<i>SHOT1.DNG</i>, <i>SHOT2.DNG</i>) or PPM pictures (<i>SHOT1.PPM</i>, <i>SHOT2.PPM</i>).</li>
+<li>Run the app and set the horizon height (10–90 %), the transition (hard, medium or soft), the tilt (up to 30° each
+way) and which shot goes on top.</li>
+<li>The result is <i>KPHB/GRADND/OUT.DNG</i> (or <i>OUT.PPM</i>).</li>
+</ol>
+
+<h3 id="ch09-crop">Crop 4:3 -&gt; <span class="tag">mod · restart</span></h3>
+<p>The camera's 4:3 crop setting becomes a <b>1.3x</b> or <b>1.7x</b> crop instead, as on the K-3 III: a tighter
+field of view straight from the camera, for example for distant subjects.</p>
+
+<h2 id="ch09-tools">Tools</h2>
+
+<h3 id="ch09-fxhold">Fx while pressed <span class="tag">app · on/off</span></h3>
+<p>While you hold a button, the camera switches one setting; let go and it switches back. Without settings: hold
+<span class="b">RAW</span> for spot metering. A text file <i>KPHB/FXHOLD.INI</i> chooses the button and the setting:</p>
+<table><thead><tr><th>Line</th><th>Choices</th></tr></thead>
+<tr><td><i>key=raw</i></td><td>raw, green, afmode, erase, light</td></tr>
+<tr><td><i>preset=spot_meter</i></td><td>spot_meter, raw_plus, hdr, zebra, mono</td></tr>
+</table>
+<p>For example <i>key=green</i> and <i>preset=mono</i>: monochrome while you hold <span class="b">GREEN</span>,
+back to your setting when you let go.</p>
+
+<h3 id="ch09-userbox">User box <span class="tag">app · run</span></h3>
+<p>Eight banks of camera settings on the card, besides the camera's own USER modes. A bank holds the shooting
+settings of a USER mode, not the camera's system settings.</p>
+<table><thead><tr><th>Button</th><th>Does</th></tr></thead>
+<tr><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td><td>Choose a bank (1–8).</td></tr>
+<tr><td><span class="b arrow" title="RIGHT">▶</span></td><td>Save the current settings to the bank.</td></tr>
+<tr><td><span class="b">OK</span></td><td>Load the bank (or save, if it is empty).</td></tr>
+<tr><td><span class="b">ERASE</span> or <span class="b">MENU</span></td><td>Back to the launcher.</td></tr>
+</table>
+<p>The banks are files in <i>KPHB/USERBOX/</i>: copy them to keep them, or to move them to another card.</p>
+
+<h3 id="ch09-doom">Doom <span class="tag">app · run</span></h3>
+<p>Shareware Doom on the camera screen: arrows move, <span class="b">AF</span> or the shutter fire, <span
+class="b">OK</span> enters, <span class="b">ERASE</span> goes back. <b>Not included:</b> put your own build of the game
+on the card as <i>KPHB/APPS/DOOM.KPH</i> and the shareware <i>DOOM1.WAD</i> as <i>KPHB/DOOM1.WAD</i> (see <a
+href="#ch13-apps">More Apps &amp; Tools</a>). Without them the entry says <i>failed</i>.</p>
+
+<h2 id="ch09-settings-tab">In the settings tab</h2>
+<p><i>USB connect</i> (an app that tells the camera a USB cable is in, for a PTP connection without restarting; run it
+again for "out"), <i>USB as stock</i> and <i>DebugMode label</i> are on the settings tab: see <a
+href="#ch10">Settings &amp; USB</a>.</p>
+</section><section id="ch10" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
 <p class="lead">The settings tab holds the launcher's own settings. Every change is saved at once.</p>
 
-<h2 id="ch09-entries">The settings tab</h2>
+<h2 id="ch10-entries">The settings tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
 <tr><td>Theme</td><td>electric mint, baby pink, plasma blue, signal yellow, midnight, mixed</td><td>The colours of the
 launcher (<a href="#ch05-themes">Menu themes</a>). Works at once.</td></tr>
@@ -728,22 +936,22 @@ holding <span class="b">GREEN + AF</span>. Close it with a half-press as usual. 
 instead of PC DEBUG. After a restart, with <i>Mods at boot</i> on.</td></tr>
 </table>
 
-<h2 id="ch09-label">The DebugMode label</h2>
+<h2 id="ch10-label">The DebugMode label</h2>
 <p>The red label shows that the unlock is on. You can hide it with <i>DebugMode label</i> off and <i>Mods at boot</i>
 on. It comes back when you start without the card, and it is gone for good only when you switch the unlock off
 (<a href="#ch03-unlock-off">Switching the unlock off</a>).</p>
 
-<h2 id="ch09-usb">USB</h2>
+<h2 id="ch10-usb">USB</h2>
 <p>With the unlock on, the camera treats a USB cable as a debug connection: the screen shows <b>PC DEBUG</b>, and
 while KPx runs the connected computer can read and write the camera's memory. Do not connect it to a computer you do
 not trust.</p>
 <p>To copy photos over USB as usual, switch <i>USB as stock</i> on (with <i>Mods at boot</i> on) and restart. Or take
 the card out and use a card reader.</p>
-</section><section id="ch10" class="chap"><h1><span class="tab">FILM GUIDE</span>Film Guide</h1>
+</section><section id="ch11" class="chap"><h1><span class="tab">FILM GUIDE</span>Film Guide</h1>
 <p class="lead">What each look is, preset by preset and set by set, and which one to reach for. Looks marked
 <b>*</b> are 3D LUT looks: they need <i>looks › 3D LUTs</i> on, and show the camera's own look without it.</p>
 
-<h2 id="ch10-how-simulated">How film is simulated</h2>
+<h2 id="ch11-how-simulated">How film is simulated</h2>
 <p>A film look has two parts: how the film turns light into colour and density, and how that is printed or viewed.
 A colour negative (Portra, Gold, Ektar) is printed on a paper (Endura, Ektacolor, Crystal Archive), and the print is
 what you see. A slide film (Velvia, Provia, Kodachrome) is viewed directly. A cinema negative (Vision3, ETERNA) is
@@ -755,7 +963,7 @@ table cannot do.</p>
 <p>The Tri-X look is KPx's own: a simulated negative and print from datasheet values (Tri-X 400 in D-76, printed on
 grade 3 paper).</p>
 
-<h2 id="ch10-film">The film set (film)</h2>
+<h2 id="ch11-film">The film set (film)</h2>
 <p>The set the camera starts with.</p>
 <table><thead><tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr></thead>
 <tr><td>Bright</td><td>Kodak Gold 200 / Ektacolor Edge</td><td>Warm consumer colour negative: golden light, warm
@@ -786,7 +994,7 @@ negative on a cooler print: muted, cross-printed colour.</td></tr>
 <p>The LUTs on Natural, Vibrant and Cross Processing come from Photoshop's 3DLUTs folder: without it, these three stay
 stock.</p>
 
-<h2 id="ch10-modern">The modern set (modern)</h2>
+<h2 id="ch11-modern">The modern set (modern)</h2>
 <p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
 <table><thead><tr><th>Custom Image</th><th>Look</th><th>Character</th></tr></thead>
 <tr><td>Bright</td><td>Warm Gold *</td><td>A warm golden cast over everything.</td></tr>
@@ -808,7 +1016,7 @@ shifted, surreal tones.</td></tr>
 (<a href="#ch04">Building Looks on Your Computer</a>). From the web page these three presets stay stock. Most
 modern looks come from the Sigma project; Soft Punch, Clean Punch and the black and white are KPx's own.</p>
 
-<h2 id="ch10-kf">The special looks (pentax kf)</h2>
+<h2 id="ch11-kf">The special looks (pentax kf)</h2>
 <p>Pentax gave its later cameras extra Custom Image looks that the KP never received. The KF (2022) carries six of
 them: Satobi and Gold as regular looks, and four seasonal <i>special edition</i> looks that Pentax pairs with its
 Limited lenses. KPx reads all six from the KF 1.33 firmware file you supply and puts them on six of the KP's presets,
@@ -843,7 +1051,7 @@ and DA 20-40 Limited). With KPx they work with every lens.</li>
 </ul>
 </div>
 
-<h2 id="ch10-luts">The 3D LUT set (luts)</h2>
+<h2 id="ch11-luts">The 3D LUT set (luts)</h2>
 <p>Ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy. All are 3D LUT looks:
 switch <i>3D LUTs</i> on.</p>
 <table><thead><tr><th>Custom Image</th><th>LUT</th><th>Character</th></tr></thead>
@@ -865,7 +1073,7 @@ colour.</td></tr>
 print: muted, cross-printed colour.</td></tr>
 </table>
 
-<h2 id="ch10-pentax">The camera's own looks (pentax)</h2>
+<h2 id="ch11-pentax">The camera's own looks (pentax)</h2>
 <table><thead><tr><th>Custom Image</th><th>Character</th></tr></thead>
 <tr><td>Bright</td><td>The Pentax default: vivid, crisp and contrasty.</td></tr>
 <tr><td>Natural</td><td>Faithful colour, moderate contrast and saturation.</td></tr>
@@ -881,7 +1089,7 @@ print: muted, cross-printed colour.</td></tr>
 <tr><td>Cross Processing</td><td>Shifted, surprising colour; each shot can differ.</td></tr>
 </table>
 
-<h2 id="ch10-choosing">Choosing a look</h2>
+<h2 id="ch11-choosing">Choosing a look</h2>
 <table><thead><tr><th>You shoot</th><th>Try</th></tr></thead>
 <tr><td>People, portraits, weddings</td><td>Portrait (Portra 400) in <i>film</i>; Soft Punch in <i>modern</i></td></tr>
 <tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200); Radiant (Ektar 100) for more colour</td></tr>
@@ -895,15 +1103,15 @@ Green in <i>modern</i></td></tr>
 <tr><td>Editing later</td><td>The <i>pentax</i> set, Flat; or shoot RAW + JPEG</td></tr>
 </table>
 
-<h2 id="ch10-mono">Monochrome and the Filter Effect</h2>
+<h2 id="ch11-mono">Monochrome and the Filter Effect</h2>
 <p>The Monochrome looks are tone only and have no LUT. The camera's own <b>Filter Effect</b> (in the Custom Image
 settings of Monochrome) still sets which colours print dark: yellow and orange darken a blue sky a little, red a lot,
 as a coloured filter on black-and-white film would.</p>
-</section><section id="ch11" class="chap"><h1><span class="tab">HELP</span>Troubleshooting</h1>
+</section><section id="ch12" class="chap"><h1><span class="tab">HELP</span>Troubleshooting</h1>
 <p class="lead">Most problems come from files in the wrong place on the card, a camera setting, or the camera's
 firmware version.</p>
 
-<h2 id="ch11-problems">Problems and what to do</h2>
+<h2 id="ch12-problems">Problems and what to do</h2>
 <table><thead><tr><th>Problem</th><th>What to do</th></tr></thead>
 <tr><td>The camera did not switch itself off while unlocking it.</td><td>Check that both unlock files are at the top
 level of the card (not in a folder) and that the card door was open. Then try again.</td></tr>
@@ -933,10 +1141,10 @@ tab</a>). Restart the camera.</td></tr>
 <tr><td>The camera hangs and does not switch off.</td><td>Take the battery out, put it back, and start once without the
 card.</td></tr>
 <tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or switch <i>USB as stock</i> on
-(<a href="#ch09-usb">USB</a>).</td></tr>
+(<a href="#ch10-usb">USB</a>).</td></tr>
 </table>
 
-<h2 id="ch11-faq">Questions</h2>
+<h2 id="ch12-faq">Questions</h2>
 <p><b>Does KPx change my camera's firmware?</b> No. Nothing is flashed. The only thing the camera keeps is the unlock
 setting, which you can switch off.</p>
 <p><b>Can I use it with another firmware version?</b> No. Firmware 1.31 only. KPx checks the version at every
@@ -945,9 +1153,9 @@ start; on any other version, or on another camera, it loads nothing and the came
 <p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been unlocked once.</p>
 <p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
 settings.</p>
-<p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="#ch10">Film Guide</a>. The
+<p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="#ch11">Film Guide</a>. The
 card also has a <i>FILMS.TXT</i> list in each look folder.</p>
-</section><section id="ch12" class="chap"><h1><span class="tab">MORE</span>More Apps &amp; Tools (pentax-kp-fw)</h1>
+</section><section id="ch13" class="chap"><h1><span class="tab">MORE</span>More Apps &amp; Tools (pentax-kp-fw)</h1>
 <p class="lead">KPx's launcher, loader and camera mods come from the open-source project
 <a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0). That project has many more apps, a
 tethering app called Prism Studio and an emulator of the camera. Its apps are on the KPx card (<a
@@ -967,7 +1175,7 @@ Imaging.</li>
 </ul>
 </div>
 
-<h2 id="ch12-parts">The three parts</h2>
+<h2 id="ch13-parts">The three parts</h2>
 <table><thead><tr><th>Part</th><th>What it is</th></tr></thead>
 <tr><td>Zero-flash apps</td><td>Programs that load from the SD card into RAM on a stock camera: a launcher, live view
 tools, astro and focus helpers, MJPEG video and Doom. Nothing is flashed and the firmware is not modified. After
@@ -979,7 +1187,7 @@ library.</td></tr>
 shooting to the SD card and the USB link. You can try things there before the camera.</td></tr>
 </table>
 
-<h2 id="ch12-apps">Doom and Hello</h2>
+<h2 id="ch13-apps">Doom and Hello</h2>
 <p>All other apps are on the KPx card: <a href="#ch08-apps">Mods &amp; Apps</a>.</p>
 <table><thead><tr><th>App</th><th>Type</th><th>What it does</th></tr></thead>
 <tr><td>Doom</td><td>full screen</td><td>Shareware Doom: arrows move, <span class="b">AF</span> or the shutter fire,
@@ -997,7 +1205,7 @@ its data are not included (below).</td></tr>
 </ol>
 <p>The pentax-kp-fw card carries the same runtime mods (<i>MODS.INI</i>) as KPx's mods tab.</p>
 
-<h2 id="ch12-setup">Setting up the tools</h2>
+<h2 id="ch13-setup">Setting up the tools</h2>
 <p>The project's tools run on Linux. You need the official KP firmware 1.31 update file from Ricoh.</p>
 <ol class="steps">
 <li>Clone <a href="https://github.com/sinu0/pentax-kp-fw">github.com/sinu0/pentax-kp-fw</a>.</li>
@@ -1008,7 +1216,7 @@ it.</li>
 </ol>
 <p>Prism Studio needs Rust (<code>cargo</code>) to build.</p>
 
-<h2 id="ch12-camera">Using it on the camera</h2>
+<h2 id="ch13-camera">Using it on the camera</h2>
 <p>You need firmware 1.31, an SD card (FAT32 or exFAT) and a USB cable. Below, <i>SD</i> stands for the mounted
 card.</p>
 <p><b>Once per camera: turn on script mode.</b> This is the same step as KPx's <a href="#ch03-unlock">Unlocking
@@ -1030,7 +1238,7 @@ runtime mods).</li>
 <p>Without the card the camera starts stock. For Doom, the shareware <i>DOOM1.WAD</i> goes in <i>ext/dl/doom1.wad</i>
 and the game is built from doomgeneric (GPL-2.0); the project's README has the command.</p>
 
-<h2 id="ch12-studio">Prism Studio (tethered shooting)</h2>
+<h2 id="ch13-studio">Prism Studio (tethered shooting)</h2>
 <ol class="steps">
 <li>Boot the camera from the app card: its agent switches USB to PTP.</li>
 <li>Connect the camera with the USB cable.</li>
@@ -1040,7 +1248,7 @@ to let Studio release the shutter.</li>
 <p>The same link works from the command line: <code>./kp usb info</code>, with commands such as <i>ls</i>,
 <i>get</i>, <i>put</i>, <i>sync</i> and <i>do "press menu"</i>.</p>
 
-<h2 id="ch12-emulator">The emulator</h2>
+<h2 id="ch13-emulator">The emulator</h2>
 <table><thead><tr><th>Command</th><th>What it starts</th></tr></thead>
 <tr><td><code>./kp view</code></td><td>The emulated camera in the browser, <i>http://127.0.0.1:8765/</i></td></tr>
 <tr><td><code>./kp studio --emu</code></td><td>Prism Studio connected to the emulated camera</td></tr>
@@ -1054,7 +1262,7 @@ keys and <b>Enter</b> for the four-way controller and OK, <b>P</b> playback, <b>
 half-press, <b>S</b> shutter. Options: <code>--lens kaf</code> attaches a lens, <code>--dial M</code> sets the mode
 dial, <code>--sdcard DIR</code> uses a folder as the SD card.</p>
 
-<h2 id="ch12-safety">Safety</h2>
+<h2 id="ch13-safety">Safety</h2>
 <div class="note">
 <p class="nt">READ THIS</p>
 <ul>
@@ -1065,9 +1273,9 @@ dial, <code>--sdcard DIR</code> uses a folder as the SD card.</p>
 your own risk; KPx never does this.</li>
 </ul>
 </div>
-</section><section id="ch13" class="chap"><h1><span class="tab">APPENDIX</span>Appendix</h1>
+</section><section id="ch14" class="chap"><h1><span class="tab">APPENDIX</span>Appendix</h1>
 
-<h2 id="ch13-card-files">What is on the card</h2>
+<h2 id="ch14-card-files">What is on the card</h2>
 <p>After setup the top level of the card holds:</p>
 <table><thead><tr><th>Folder or file</th><th>What it is</th></tr></thead>
 <tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
@@ -1082,7 +1290,7 @@ auto launch on. Written by the launcher.</td></tr>
 <tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
 </table>
 
-<h2 id="ch13-still-open">Known limits</h2>
+<h2 id="ch14-still-open">Known limits</h2>
 <ul>
 <li>The camera can hang now and then; the cause is not yet found. Taking the battery out restarts it.</li>
 <li>The 3D LUT pass takes about 4.4 s per still. A faster pass is planned.</li>
@@ -1090,24 +1298,24 @@ auto launch on. Written by the launcher.</td></tr>
 <li>Most camera mods are not yet tried on a camera.</li>
 </ul>
 
-<h2 id="ch13-credits">Built on these projects</h2>
+<h2 id="ch14-credits">Built on these projects</h2>
 <ul>
 <li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
 data and the 3D LUT method. The colour films and their 3D LUTs come from its film pack (MIT License, Copyright (c)
 2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
 <a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
 <li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,
-with the KPx film and menu additions. Its other apps and tools: <a href="#ch12">More Apps &amp; Tools</a>. The licence text is in the card zip (<i>LICENSE-GPL-2.0.txt</i>).</li>
+with the KPx film and menu additions. Its other apps and tools: <a href="#ch13">More Apps &amp; Tools</a>. The licence text is in the card zip (<i>LICENSE-GPL-2.0.txt</i>).</li>
 <li><a href="https://github.com/hcarvalhoalves/pentax-rom">hcarvalhoalves/pentax-rom</a>: Pentax firmware tools.</li>
 </ul>
 <p>The special looks are read from the KF firmware file you supply. The Tri-X look, Soft Punch and Clean Punch are
 KPx's own.</p>
 
-<h2 id="ch13-trademarks">Trademarks</h2>
+<h2 id="ch14-trademarks">Trademarks</h2>
 <p>Camera, film, paper and software names in this manual are trademarks of their owners. They only say what a look
 imitates or which file you supply. No endorsement.</p>
 
-<h2 id="ch13-mit">MIT License (LUT method and code, shaunsingh/sigma-dp2m-cfw)</h2>
+<h2 id="ch14-mit">MIT License (LUT method and code, shaunsingh/sigma-dp2m-cfw)</h2>
 <p class="small">Copyright (c) 2026 Shaurya Singh</p>
 <p class="small">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction, including without
@@ -1121,7 +1329,7 @@ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABI
 CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.</p>
 
-<h2 id="ch13-disclaimer">Disclaimer</h2>
+<h2 id="ch14-disclaimer">Disclaimer</h2>
 <p>Independent research for interoperability and education. Not affiliated with or endorsed by any camera or
 software maker. Use at your own risk.</p>
 </section>

@@ -1,29 +1,266 @@
-<h1>Settings &amp; USB</h1>
-<p class="lead">The settings tab holds the launcher's own settings. Every change is saved at once.</p>
+<h1>Mods</h1>
+<p class="lead">Every app and camera mod in the mods tab, one by one: what it does, how to use it and what to watch out
+for. How the tab itself works, and how to switch a mod on, is in <a href="ch08.xhtml">Mods &amp; Apps</a>.</p>
 
-<h2 id="entries">The settings tab</h2>
+<div class="note">
+<p class="nt">BEFORE YOU START</p>
+<ul>
+<li><b>Apps</b> start at once. An <i>on/off</i> app is an overlay that runs beside the camera, mostly in live view;
+a <i>run</i> app takes the screen until you leave it.</li>
+<li><b>Camera mods</b> (tag <i>restart</i>) apply from the next power-on, and only with <i>settings › Mods at
+boot</i> on.</li>
+<li>Most of it is tested in the emulator, not all on a camera. Try one thing at a time. A start without the card is
+always stock.</li>
+<li>Several overlays use the <span class="b">RAW</span> (Fx) button as their trigger. Only one overlay runs at a
+time.</li>
+</ul>
+</div>
+
+<h2 id="liveview">Live view</h2>
+
+<h3 id="histogram">Histogram <span class="tag">app · on/off</span></h3>
+<p>A brightness histogram in the bottom left corner of live view, updated about ten times a second. The right-most
+bar turns <b>red</b> when more than 1 % of the picture is close to pure white: the highlights are clipping.</p>
+<ul>
+<li>Start it, then start live view. Outside live view it hides itself.</li>
+</ul>
+
+<h3 id="tonecurve">Tone curve <span class="tag">app · on/off</span></h3>
+<p>A small graph in the top right corner of live view: the tone curve the camera applies to the picture, against a
+straight diagonal for comparison. A curve above the diagonal brightens, an S shape adds contrast.</p>
+<ul>
+<li>Useful to see what a Custom Image, its contrast setting or a look does to the tones.</li>
+<li>Where the camera's curve cannot be read, it plots how the brightness of the picture is spread instead.</li>
+</ul>
+
+<h3 id="tracker">Subject tracker <span class="tag">app · on/off</span></h3>
+<p>Follows a subject in live view with a green box.</p>
+<ol class="steps">
+<li>Start it and start live view.</li>
+<li>Put the subject in the middle of the screen and press <span class="b">RAW</span>: the tracker takes that spot
+and follows it.</li>
+<li>Press <span class="b">RAW</span> again to start over from the middle.</li>
+</ol>
+<p>It shows where the subject is; it does not move the camera's AF point. It works best on a subject that stands out
+from its surroundings in brightness.</p>
+
+<h3 id="zebra">Zebra high and Zebra low <span class="tag">mods · restart</span></h3>
+<p>Set where the camera's own over- and underexposure warning in live view starts. Levels go from 0 (black) to 255
+(white).</p>
 <table>
-<tr><th>Entry</th><th>Values</th><th>What it does</th></tr>
-<tr><td>Theme</td><td>electric mint, baby pink, plasma blue, signal yellow, midnight, mixed</td><td>The colours of the
-launcher (<a href="ch05.xhtml#themes">Menu themes</a>). Works at once.</td></tr>
-<tr><td>Mods at boot</td><td>on / off (off)</td><td>Apply the camera mods (entries tagged <i>restart</i>) at power-on.
-Off: the camera starts stock. After a restart. Caution: most mods are untested on a camera.</td></tr>
-<tr><td>Auto launch</td><td>on / off (off)</td><td>Open the launcher by itself a few seconds after power-on, instead of
-holding <span class="b">GREEN + AF</span>. Close it with a half-press as usual. Takes effect at the next start.</td></tr>
-<tr><td>DebugMode label</td><td>on / off</td><td>The red DebugMode label on the screen. After a restart, with
-<i>Mods at boot</i> on.</td></tr>
-<tr><td>USB as stock</td><td>on / off (off)</td><td>With a USB cable in, the camera is a normal drive or PTP device
-instead of PC DEBUG. After a restart, with <i>Mods at boot</i> on.</td></tr>
+<tr><th>Mod</th><th>Range (default)</th><th>Stock camera</th><th>Effect</th></tr>
+<tr><td>Zebra high</td><td>200–255 (235)</td><td>254</td><td>Highlights at or above the level blink red.</td></tr>
+<tr><td>Zebra low</td><td>0–64 (16)</td><td>off</td><td>Shadows at or below the level blink yellow.</td></tr>
+</table>
+<p>A lower <i>Zebra high</i> warns earlier, while there is still a little room before white.</p>
+
+<h2 id="focus">Focus &amp; AF</h2>
+
+<h3 id="focusstack">Focus stack <span class="tag">app · on/off</span></h3>
+<p>Focus bracketing for macro and landscape: a series of shots, each focused a little farther away, to combine
+later on a computer with focus stacking software.</p>
+<ol class="steps">
+<li>Put the camera on a tripod, start the app and live view.</li>
+<li>Focus on the nearest point of the subject.</li>
+<li>Press <span class="b">RAW</span>. The camera takes the shots, moving the focus a step farther after each, and
+then returns the focus to where it started.</li>
+</ol>
+<p>Without settings it takes 3 shots. A text file <i>KPHB/FOCSTACK.INI</i> on the card changes that, one setting
+per line:</p>
+<table>
+<tr><th>Line</th><th>Range (default)</th><th>Means</th></tr>
+<tr><td><i>shots=3</i></td><td>2–30 (3)</td><td>Number of shots.</td></tr>
+<tr><td><i>step=50</i></td><td>10–250 (50)</td><td>Focus step between shots; larger steps cover more depth with
+fewer shots.</td></tr>
+<tr><td><i>delay_ms=1400</i></td><td>400–5000 (1400)</td><td>Wait after each shot, in milliseconds, for the exposure
+and the card. Raise it for long exposures.</td></tr>
+<tr><td><i>return_zero=1</i></td><td>0, 1 (1)</td><td>1: bring the focus back to the start afterwards.</td></tr>
 </table>
 
-<h2 id="label">The DebugMode label</h2>
-<p>The red label shows that the unlock is on. You can hide it with <i>DebugMode label</i> off and <i>Mods at boot</i>
-on. It comes back when you start without the card, and it is gone for good only when you switch the unlock off
-(<a href="ch03.xhtml#unlock-off">Switching the unlock off</a>).</p>
+<h3 id="finefocus">Fine focus <span class="tag">app · run</span></h3>
+<p>Moves the focus in small, repeatable steps, for focusing on stars or for macro where the focus ring is too
+coarse.</p>
+<table>
+<tr><th>Button</th><th>Does</th></tr>
+<tr><td><span class="b">UP</span> <span class="b">DOWN</span></td><td>Step size: 10, 25, 50, 100 or 250.</td></tr>
+<tr><td><span class="b">LEFT</span></td><td>One step nearer.</td></tr>
+<tr><td><span class="b">RIGHT</span></td><td>One step farther.</td></tr>
+<tr><td><span class="b">OK</span></td><td>Back to where you started.</td></tr>
+<tr><td><span class="b">ERASE</span> or <span class="b">MENU</span></td><td>Back to the launcher.</td></tr>
+</table>
+<p>Start with large steps and finish with small ones. Needs an AF lens; the camera takes up the lens's play
+itself.</p>
 
-<h2 id="usb">USB</h2>
-<p>With the unlock on, the camera treats a USB cable as a debug connection: the screen shows <b>PC DEBUG</b>, and
-while KPx runs the connected computer can read and write the camera's memory. Do not connect it to a computer you do
-not trust.</p>
-<p>To copy photos over USB as usual, switch <i>USB as stock</i> on (with <i>Mods at boot</i> on) and restart. Or take
-the card out and use a card reader.</p>
+<h3 id="afhv">AF point H/V <span class="tag">app · on/off</span></h3>
+<p>Remembers the viewfinder AF point and AF area mode separately for three ways of holding the camera: level, upright
+with the grip up and upright with the grip down. Turn the camera and your AF point for that orientation comes back.</p>
+<ul>
+<li>Leave it running: it watches the orientation in the background, also while you shoot through the viewfinder.</li>
+<li>Choose the AF point as usual in each orientation; it is kept on the card (<i>KPHB/AFHV.BIN</i>) and survives a
+restart.</li>
+</ul>
+
+<h3 id="afc">AF.C Sensitivity <span class="tag">mod · restart</span></h3>
+<p>How AF.C reacts when something else comes between the camera and the subject, in five steps:
+<b>1 sticky</b> (holds on through obstacles), <b>2 calm</b>, <b>3 stock</b>, <b>4 fast</b>, <b>5 snappy</b> (jumps to
+a new subject at once). Default: 5. Sticky suits sport with players crossing, snappy suits subjects that change
+often.</p>
+
+<h3 id="lvaf">LV AF speed <span class="tag">mod · restart</span></h3>
+<p>The speed of the contrast AF in live view with screw-drive lenses (lenses driven by the camera's AF motor).
+Range 5000–12000, default 9000. Higher is faster, but the AF may overshoot and hunt; lower it again if it does.</p>
+
+<h3 id="eyeaf">Eye AF (LV face) <span class="tag">mod · restart</span></h3>
+<p>When live view face detection finds both eyes, it focuses on the <b>right</b> or the <b>left</b> one, as you
+choose. If that eye is not found, it takes the other. Off: the camera picks, as stock.</p>
+
+<h3 id="focuslimit">Focus Limit pls <span class="tag">mod · restart</span></h3>
+<p>Limits how far the AF may drive the lens in one go, in motor pulses (500–16000, default 3000). The AF then stays
+near the current distance instead of running through the whole range when it loses the subject. Too low, and a
+subject at a very different distance cannot be reached; raise it then.</p>
+
+<h2 id="astro">Astro</h2>
+
+<h3 id="starfwhm">Star FWHM <span class="tag">app · on/off</span></h3>
+<p>A focus aid for stars. In live view it finds the brightest star in the middle of the picture and shows its size
+(FWHM, in pixels), the best size so far and a sharpness bar. <b>The smaller the number, the sharper.</b></p>
+<ol class="steps">
+<li>Put a bright star in the middle of the picture and start live view.</li>
+<li>Turn the focus slowly until the number is as small as it gets, then come back to the best value.</li>
+</ol>
+
+<h3 id="staraf">Star AF <span class="tag">app · on/off</span></h3>
+<p>Focuses on a star by itself. It shows the star size like Star FWHM; press <span class="b">RAW</span> and it tries
+five focus positions around the current one, measures the star at each and drives the lens to the sharpest.</p>
+<ul>
+<li>Focus roughly on infinity first, and put a bright star in the middle.</li>
+<li>Needs an AF lens.</li>
+</ul>
+
+<h3 id="astro3">Astrotracer T3 <span class="tag">app · on/off</span></h3>
+<p>Measures how the stars drift across the sensor, from the stars themselves, without the GPS unit.</p>
+<ol class="steps">
+<li>On a tripod, put a bright star in the middle and start live view.</li>
+<li>Press <span class="b">RAW</span>. For three seconds it follows the star and measures its drift.</li>
+<li>It shows the drift and the longest exposure the sensor shift can follow, and writes the movement plan to
+<i>KPHB/ASTRO3.CSV</i>.</li>
+</ol>
+<p>It measures and plans; it is experimental and new on the KP.</p>
+
+<h3 id="astroproc">Astro process <span class="tag">app · run</span></h3>
+<p>Processes a night sky photo in the camera with six adjustments, each from 0 to 5:</p>
+<table>
+<tr><th>Adjustment</th><th>Does</th></tr>
+<tr><td>Background darkness</td><td>Darkens the sky and takes out light pollution.</td></tr>
+<tr><td>Astro clarity</td><td>More local contrast in the stars and the Milky Way.</td></tr>
+<tr><td>Star brightness</td><td>Brightens the stars.</td></tr>
+<tr><td>Colour cast</td><td>Makes an orange or blue sky neutral.</td></tr>
+<tr><td>Fringe reduction</td><td>Removes purple fringes around stars.</td></tr>
+<tr><td>Shading</td><td>Brightens dark corners (vignetting).</td></tr>
+</table>
+<p>It reads <i>KPHB/ASTRO/IN.PPM</i> and writes <i>KPHB/ASTRO/OUT.PPM</i>. PPM is a simple uncompressed picture
+format: convert your photo to it on a computer (for example with GIMP, saved as 24-bit binary PPM) and put it on the
+card under that name.</p>
+
+<h3 id="astrotracer">AstroTracer % <span class="tag">mod · restart</span></h3>
+<p>The speed of the camera's AstroTracer, in % of the sky's motion (25–100, default 50). At 100 the stars stay points
+and the landscape blurs; at <b>50</b> both are a little soft, so one shot holds a sharp-looking landscape and stars.
+The AstroTracer itself works as usual (with the O-GPS1 unit).</p>
+
+<h2 id="movie">Movie</h2>
+
+<h3 id="mjpeg">MJPEG video <span class="tag">app · on/off</span></h3>
+<p>Records video as motion JPEG instead of the camera's own movie format, with modes the camera does not offer:
+higher resolutions and slow motion.</p>
+<table>
+<tr><th>Mode</th><th>Size</th><th>Frame rate</th></tr>
+<tr><td>2K cinema</td><td>2000 × 1120</td><td>24p</td></tr>
+<tr><td>2K open gate (3:2)</td><td>2000 × 1328</td><td>30p</td></tr>
+<tr><td>2.5K scope</td><td>2560 × 1088</td><td>30p</td></tr>
+<tr><td>3K</td><td>2992 × 1680</td><td>7.5p</td></tr>
+<tr><td>1080p50</td><td>1920 × 1088</td><td>50p</td></tr>
+<tr><td>1080p60 scope</td><td>1920 × 800</td><td>60p</td></tr>
+<tr><td>Slow motion</td><td>1280 × 720 to 640 × 368</td><td>100, 150 or 200 fps, played back at 24 fps (4× to 8×
+slower)</td></tr>
+<tr><td>Benchmark</td><td>–</td><td>Measures how fast the camera and the card are.</td></tr>
+</table>
+<ol class="steps">
+<li>Start the app and live view.</li>
+<li><span class="b">GREEN</span> changes the mode. Leave live view and start it again so the sensor switches to the
+new mode.</li>
+<li><span class="b">RAW</span> starts and stops recording.</li>
+</ol>
+<ul>
+<li>Clips are saved as <i>KPHB/MJPEG/MJP_0001.AVI</i> and so on, which normal video players open.</li>
+<li>Slow motion records about three seconds into the camera's memory and then writes them to the card.</li>
+<li>Motion JPEG makes big files: use a fast card. Settings such as quality and slow-motion length can go in
+<i>KPHB/MJPEG.INI</i>.</li>
+</ul>
+
+<h3 id="bitrate">Bitrate % <span class="tag">mod · restart</span></h3>
+<p>The bitrate of the camera's own movies, in % of stock (100–200, default 150): more detail in fine textures and
+movement, and bigger files: 150 % is one and a half times the stock bitrate. If recording stops by itself, the card is too slow: lower the value.</p>
+
+<h3 id="movieaf">Movie AF speed and Movie AF wobble % <span class="tag">mods · restart</span></h3>
+<p>Tune the AF while a movie records.</p>
+<table>
+<tr><th>Mod</th><th>Range (default)</th><th>Stock camera</th><th>Effect</th></tr>
+<tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>800</td><td>How fast the focus moves. Faster follows quicker,
+slower looks smoother.</td></tr>
+<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>100</td><td>How far the AF rocks the focus back and forth to
+find the direction. Less wobble is less visible in the video, but may find focus later.</td></tr>
+</table>
+
+<h2 id="image">Image</h2>
+
+<h3 id="gradnd">Grad ND <span class="tag">app · run</span></h3>
+<p>A graduated ND filter in software: two shots of the same scene, one exposed for the sky and one for the ground,
+blended along a horizon line.</p>
+<ol class="steps">
+<li>On a tripod, take one shot for the sky and one for the ground.</li>
+<li>Put them in <i>KPHB/GRADND/</i> as <i>SHOT1</i> and <i>SHOT2</i>: uncompressed DNG files
+(<i>SHOT1.DNG</i>, <i>SHOT2.DNG</i>) or PPM pictures (<i>SHOT1.PPM</i>, <i>SHOT2.PPM</i>).</li>
+<li>Run the app and set the horizon height (10–90 %), the transition (hard, medium or soft), the tilt (up to 30° each
+way) and which shot goes on top.</li>
+<li>The result is <i>KPHB/GRADND/OUT.DNG</i> (or <i>OUT.PPM</i>).</li>
+</ol>
+
+<h3 id="crop">Crop 4:3 -&gt; <span class="tag">mod · restart</span></h3>
+<p>The camera's 4:3 crop setting becomes a <b>1.3x</b> or <b>1.7x</b> crop instead, as on the K-3 III: a tighter
+field of view straight from the camera, for example for distant subjects.</p>
+
+<h2 id="tools">Tools</h2>
+
+<h3 id="fxhold">Fx while pressed <span class="tag">app · on/off</span></h3>
+<p>While you hold a button, the camera switches one setting; let go and it switches back. Without settings: hold
+<span class="b">RAW</span> for spot metering. A text file <i>KPHB/FXHOLD.INI</i> chooses the button and the setting:</p>
+<table>
+<tr><th>Line</th><th>Choices</th></tr>
+<tr><td><i>key=raw</i></td><td>raw, green, afmode, erase, light</td></tr>
+<tr><td><i>preset=spot_meter</i></td><td>spot_meter, raw_plus, hdr, zebra, mono</td></tr>
+</table>
+<p>For example <i>key=green</i> and <i>preset=mono</i>: monochrome while you hold <span class="b">GREEN</span>,
+back to your setting when you let go.</p>
+
+<h3 id="userbox">User box <span class="tag">app · run</span></h3>
+<p>Eight banks of camera settings on the card, besides the camera's own USER modes. A bank holds the shooting
+settings of a USER mode, not the camera's system settings.</p>
+<table>
+<tr><th>Button</th><th>Does</th></tr>
+<tr><td><span class="b">UP</span> <span class="b">DOWN</span></td><td>Choose a bank (1–8).</td></tr>
+<tr><td><span class="b">RIGHT</span></td><td>Save the current settings to the bank.</td></tr>
+<tr><td><span class="b">OK</span></td><td>Load the bank (or save, if it is empty).</td></tr>
+<tr><td><span class="b">ERASE</span> or <span class="b">MENU</span></td><td>Back to the launcher.</td></tr>
+</table>
+<p>The banks are files in <i>KPHB/USERBOX/</i>: copy them to keep them, or to move them to another card.</p>
+
+<h3 id="doom">Doom <span class="tag">app · run</span></h3>
+<p>Shareware Doom on the camera screen: arrows move, <span class="b">AF</span> or the shutter fire, <span
+class="b">OK</span> enters, <span class="b">ERASE</span> goes back. <b>Not included:</b> put your own build of the game
+on the card as <i>KPHB/APPS/DOOM.KPH</i> and the shareware <i>DOOM1.WAD</i> as <i>KPHB/DOOM1.WAD</i> (see <a
+href="ch13.xhtml#apps">More Apps &amp; Tools</a>). Without them the entry says <i>failed</i>.</p>
+
+<h2 id="settings-tab">In the settings tab</h2>
+<p><i>USB connect</i> (an app that tells the camera a USB cable is in, for a PTP connection without restarting; run it
+again for "out"), <i>USB as stock</i> and <i>DebugMode label</i> are on the settings tab: see <a
+href="ch10.xhtml">Settings &amp; USB</a>.</p>

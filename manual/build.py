@@ -29,10 +29,10 @@ TITLE = "KPx: mods and film simulations for the Pentax KP"
 SUB = "Mods and film simulations for the Pentax KP"
 PDF_NAME, EPUB_NAME = "KPx-Manual.pdf", "KPx-Manual.epub"
 MINT = "#3CF5C8"
-CH = ["about"] + [f"ch{i:02d}" for i in range(1, 14)]
+CH = ["about"] + [f"ch{i:02d}" for i in range(1, 15)]
 TABS = ["INTRO", "INSTALL", "LAUNCHER", "LOOKS", "MODS", "FILM GUIDE", "HELP", "MORE", "APPENDIX"]
 TAB_OF = {"ch01": 0, "ch02": 0, "ch03": 1, "ch04": 1, "ch05": 2, "ch06": 3, "ch07": 3, "ch08": 4, "ch09": 4,
-          "ch10": 5, "ch11": 6, "ch12": 7, "ch13": 8}
+          "ch10": 4, "ch11": 5, "ch12": 6, "ch13": 7, "ch14": 8}
 ARROWS = (("LEFT", "◀"), ("RIGHT", "▶"), ("UP", "▲"), ("DOWN", "▼"))
 esc = lambda t: html.escape(t, quote=True)
 
@@ -85,6 +85,8 @@ BASE_CSS = """
 body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; line-height: 1.45; }
 h1 { font-size: 1.6em; margin: 0 0 .4em; }
 h2 { font-size: 1.1em; margin: 1.4em 0 .5em; }
+h3 { font-size: 1em; margin: 1.2em 0 .4em; }
+.tag { font-weight: normal; font-size: .8em; color: #666; margin-left: .4em; }
 .lead { color: #555; }
 table { border-collapse: collapse; width: 100%; margin: .4em 0 1em; }
 th { text-align: left; }
@@ -241,6 +243,8 @@ section.chap > h1 {{ string-set: chap content(text); font-size: 17pt; margin: 0 
 .lead {{ margin-bottom: 5mm; }}
 h2 {{ font-size: 10pt; border-left: 1.6mm solid {MINT}; background: #ececec; padding: 1.4mm 2mm; margin: 6mm 0 2.5mm;
       break-after: avoid; }}
+h3 {{ font-size: 9pt; margin: 4.5mm 0 1.5mm; break-after: avoid; }}
+.tag {{ font-weight: normal; font-size: 7pt; color: #666; letter-spacing: .03em; margin-left: 1.5mm; }}
 th {{ background: #000; color: #fff; padding: 1mm 1.4mm; }}
 td {{ border-bottom: .4pt solid #bbb; padding: 1mm 1.4mm; }}
 table {{ font-size: 7.8pt; }}
@@ -341,6 +345,8 @@ section.chap > h1 { font-size: 2.2rem; letter-spacing: -.02em; margin: 0 0 .5rem
 section.chap > h1 .tab { display: block; font-size: .75rem; letter-spacing: .2em; color: var(--hi); font-weight: 600;
                          margin-bottom: .4rem; }
 h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; padding-left: .6rem; border-left: 4px solid var(--hi); }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+.tag { font-weight: 500; font-size: .75em; color: var(--dim, #888); margin-left: .5rem; }
 .lead { color: #c8c8c8; font-size: 1.1rem; }
 table { border-collapse: collapse; width: 100%; margin: .6rem 0 1.2rem; font-size: .93rem; display: block;
         overflow-x: auto; }

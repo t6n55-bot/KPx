@@ -1,121 +1,49 @@
-<h1>More Apps &amp; Tools (pentax-kp-fw)</h1>
-<p class="lead">KPx's launcher, loader and camera mods come from the open-source project
-<a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0). That project has many more apps, a
-tethering app called Prism Studio and an emulator of the camera. Its apps are on the KPx card (<a
-href="ch08.xhtml#apps">Mods &amp; Apps</a>); this chapter summarises the rest from the project's README. It is a
-separate project with its own card and its own tools.</p>
+<h1>Troubleshooting</h1>
+<p class="lead">Most problems come from files in the wrong place on the card, a camera setting, or the camera's
+firmware version.</p>
 
-<div class="note">
-<p class="nt">NOT PART OF THE KPx CARD</p>
-<ul>
-<li>The KPx card has the same apps as the pentax-kp-fw card, except Hello. Doom is in the KPx launcher, but you add
-its two files yourself (below). Prism Studio and the
-emulator run on your computer, with that project's tools (Linux).</li>
-<li>Its launcher opens with <span class="b">GREEN</span> + <span class="b">INFO</span>; the KPx launcher opens with
-<span class="b">GREEN</span> + <span class="b">AF</span>.</li>
-<li>It is just as unofficial and experimental, and also for firmware 1.31 only. It is not affiliated with Ricoh
-Imaging.</li>
-</ul>
-</div>
-
-<h2 id="parts">The three parts</h2>
+<h2 id="problems">Problems and what to do</h2>
 <table>
-<tr><th>Part</th><th>What it is</th></tr>
-<tr><td>Zero-flash apps</td><td>Programs that load from the SD card into RAM on a stock camera: a launcher, live view
-tools, astro and focus helpers, MJPEG video and Doom. Nothing is flashed and the firmware is not modified. After
-power-off the camera is stock again.</td></tr>
-<tr><td>Prism Studio</td><td>A web app for tethered shooting over USB, for the real camera and the emulator: live view
-with overlays, focus aids, exposure control, automations (focus stacking, HDR and others) and a photo
-library.</td></tr>
-<tr><td>Emulator</td><td>The KP's own firmware boots in an emulator on the computer, with the menus, live view,
-shooting to the SD card and the USB link. You can try things there before the camera.</td></tr>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>The camera did not switch itself off while unlocking it.</td><td>Check that both unlock files are at the top
+level of the card (not in a folder) and that the card door was open. Then try again.</td></tr>
+<tr><td>No red DebugMode label after unlocking.</td><td>The unlock did not take. Repeat <a
+href="ch03.xhtml#unlock">Unlocking the camera</a>.</td></tr>
+<tr><td>The unlock files are still on the card.</td><td>Delete <i>DEVELOP.MOD</i> and <i>00078380.581</i>: left on
+the card, they run the unlock again at every start.</td></tr>
+<tr><td><span class="b">GREEN</span> + <span class="b">AF</span> does nothing.</td><td>Check that the folders
+<i>KPHB</i> and <i>script</i> are at the top level of the card and the red label shows. Hold both buttons a moment,
+without touching the shutter button. Check that the camera has firmware 1.31: on any other version KPx does not
+start and the camera runs stock.</td></tr>
+<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image preset after changing the look set or strength. Keep
+Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
+LUTs</i> on.</td></tr>
+<tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
+again with the zip dropped on the web page, and copy the new <i>2-setup</i>.</td></tr>
+<tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
+support page, for the right camera and version.</td></tr>
+<tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
+<tr><td>Each shot takes about 4 s longer.</td><td>That is the 3D LUT pass. Switch <i>looks › 3D LUTs</i> off for
+speed.</td></tr>
+<tr><td>A mod does not work.</td><td>Switch <i>settings › Mods at boot</i> on and restart the camera.</td></tr>
+<tr><td>The camera behaves oddly after switching on a mod.</td><td>Switch the mod off in the launcher, or start once
+without the card: the camera is stock.</td></tr>
+<tr><td>The launcher opened on a blue screen.</td><td>KPx caught an error (<a href="ch05.xhtml#crash">The crash
+tab</a>). Restart the camera.</td></tr>
+<tr><td>The camera hangs and does not switch off.</td><td>Take the battery out, put it back, and start once without the
+card.</td></tr>
+<tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or switch <i>USB as stock</i> on
+(<a href="ch10.xhtml#usb">USB</a>).</td></tr>
 </table>
 
-<h2 id="apps">Doom and Hello</h2>
-<p>All other apps are on the KPx card: <a href="ch08.xhtml#apps">Mods &amp; Apps</a>.</p>
-<table>
-<tr><th>App</th><th>Type</th><th>What it does</th></tr>
-<tr><td>Doom</td><td>full screen</td><td>Shareware Doom: arrows move, <span class="b">AF</span> or the shutter fire,
-<span class="b">OK</span> enters, <span class="b">ERASE</span> goes back. Listed in the KPx launcher; the game and
-its data are not included (below).</td></tr>
-<tr><td>Hello</td><td>full screen</td><td>A screen colour test for developers (its own card).</td></tr>
-</table>
-<p><b>Doom on the KPx card.</b> The KPx card lists Doom but carries neither the game nor its data:</p>
-<ol class="steps">
-<li>Build the game with the pentax-kp-fw tools: clone <a href="https://github.com/ozkl/doomgeneric">doomgeneric</a>
-(GPL-2.0) into <i>ext/doomgeneric</i> and run <code>python mods/assets/kphb/doom/build_doom.py</code>. It makes
-<i>mods/assets/kphb/doom.kphb</i>.</li>
-<li>Copy it to the card as <i>KPHB/APPS/DOOM.KPH</i> (the 8.3 name: the camera opens no long names).</li>
-<li>Copy the shareware <i>DOOM1.WAD</i> to the card as <i>KPHB/DOOM1.WAD</i>.</li>
-</ol>
-<p>The pentax-kp-fw card carries the same runtime mods (<i>MODS.INI</i>) as KPx's mods tab.</p>
-
-<h2 id="setup">Setting up the tools</h2>
-<p>The project's tools run on Linux. You need the official KP firmware 1.31 update file from Ricoh.</p>
-<ol class="steps">
-<li>Clone <a href="https://github.com/sinu0/pentax-kp-fw">github.com/sinu0/pentax-kp-fw</a>.</li>
-<li>Put <i>kp_v131.zip</i> (or the <i>fwdc232b.bin</i> inside it) in its <i>download/</i> folder.</li>
-<li>Run <code>./kp setup</code>. It checks the host tools, unpacks the firmware and builds the emulator, and can be
-run again. It checks the firmware file's checksum, and if a tool is missing it prints the line that installs
-it.</li>
-</ol>
-<p>Prism Studio needs Rust (<code>cargo</code>) to build.</p>
-
-<h2 id="camera">Using it on the camera</h2>
-<p>You need firmware 1.31, an SD card (FAT32 or exFAT) and a USB cable. Below, <i>SD</i> stands for the mounted
-card.</p>
-<p><b>Once per camera: turn on script mode.</b> This is the same step as KPx's <a href="ch03.xhtml#unlock">Unlocking
-the camera</a>; a camera unlocked for KPx needs no second time.</p>
-<ol class="steps">
-<li>Make the card: <code>./kp card SD --enable-script-mode</code></li>
-<li>Remove the battery.</li>
-<li>Insert the card and leave the card door <b>open</b>.</li>
-<li>Set the power switch to ON.</li>
-<li>Insert the battery. The camera saves its script mode setting and switches off.</li>
-</ol>
-<p><b>Each time: the app card.</b></p>
-<ol class="steps">
-<li>Make the card: <code>./kp card SD --mode launcher --mods</code> (the launcher, the apps, the USB agent and the
-runtime mods).</li>
-<li>Put the card in and switch the camera on normally.</li>
-<li>Hold <span class="b">GREEN</span> + <span class="b">INFO</span> to open the launcher.</li>
-</ol>
-<p>Without the card the camera starts stock. For Doom, the shareware <i>DOOM1.WAD</i> goes in <i>ext/dl/doom1.wad</i>
-and the game is built from doomgeneric (GPL-2.0); the project's README has the command.</p>
-
-<h2 id="studio">Prism Studio (tethered shooting)</h2>
-<ol class="steps">
-<li>Boot the camera from the app card: its agent switches USB to PTP.</li>
-<li>Connect the camera with the USB cable.</li>
-<li>Run <code>./kp studio</code> and open <i>http://127.0.0.1:8732/</i> in a browser. Add <code>--allow-shoot</code>
-to let Studio release the shutter.</li>
-</ol>
-<p>The same link works from the command line: <code>./kp usb info</code>, with commands such as <i>ls</i>,
-<i>get</i>, <i>put</i>, <i>sync</i> and <i>do "press menu"</i>.</p>
-
-<h2 id="emulator">The emulator</h2>
-<table>
-<tr><th>Command</th><th>What it starts</th></tr>
-<tr><td><code>./kp view</code></td><td>The emulated camera in the browser, <i>http://127.0.0.1:8765/</i></td></tr>
-<tr><td><code>./kp studio --emu</code></td><td>Prism Studio connected to the emulated camera</td></tr>
-<tr><td><code>./kp studio --demo</code></td><td>Prism Studio without any camera</td></tr>
-<tr><td><code>./kp test quick</code></td><td>Boot, launcher, agent, patcher and every mod on and off, about 1
-minute</td></tr>
-<tr><td><code>./kp test qemu</code></td><td>The whole emulator test suite, about 5 minutes</td></tr>
-</table>
-<p>In <code>./kp view</code>, click the camera's buttons or use the keyboard: <b>M</b> MENU, <b>I</b> INFO, the arrow
-keys and <b>Enter</b> for the four-way controller and OK, <b>P</b> playback, <b>L</b> live view, <b>Space</b>
-half-press, <b>S</b> shutter. Options: <code>--lens kaf</code> attaches a lens, <code>--dial M</code> sets the mode
-dial, <code>--sdcard DIR</code> uses a folder as the SD card.</p>
-
-<h2 id="safety">Safety</h2>
-<div class="note">
-<p class="nt">READ THIS</p>
-<ul>
-<li>Nothing in these tools flashes the camera. A hang is cured by removing the battery.</li>
-<li>With script mode on, the camera's developer menus can be reached. <b>Do not press OK on Development Menu5
-<i>LENS CPU FWUP</i>: it flashes the lens CPU.</b></li>
-<li>The project also documents firmware mods that build a modified update file. Flashing one is left to you, at
-your own risk; KPx never does this.</li>
-</ul>
-</div>
+<h2 id="faq">Questions</h2>
+<p><b>Does KPx change my camera's firmware?</b> No. Nothing is flashed. The only thing the camera keeps is the unlock
+setting, which you can switch off.</p>
+<p><b>Can I use it with another firmware version?</b> No. Firmware 1.31 only. KPx checks the version at every
+start; on any other version, or on another camera, it loads nothing and the camera starts stock.</p>
+<p><b>Does it change my RAW files?</b> No. Looks act on JPEGs only.</p>
+<p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been unlocked once.</p>
+<p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
+settings.</p>
+<p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="ch11.xhtml">Film Guide</a>. The
+card also has a <i>FILMS.TXT</i> list in each look folder.</p>

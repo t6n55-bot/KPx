@@ -1,60 +1,121 @@
-<h1>Appendix</h1>
+<h1>More Apps &amp; Tools (pentax-kp-fw)</h1>
+<p class="lead">KPx's launcher, loader and camera mods come from the open-source project
+<a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0). That project has many more apps, a
+tethering app called Prism Studio and an emulator of the camera. Its apps are on the KPx card (<a
+href="ch08.xhtml#apps">Mods &amp; Apps</a>); this chapter summarises the rest from the project's README. It is a
+separate project with its own card and its own tools.</p>
 
-<h2 id="card-files">What is on the card</h2>
-<p>After setup the top level of the card holds:</p>
+<div class="note">
+<p class="nt">NOT PART OF THE KPx CARD</p>
+<ul>
+<li>The KPx card has the same apps as the pentax-kp-fw card, except Hello. Doom is in the KPx launcher, but you add
+its two files yourself (below). Prism Studio and the
+emulator run on your computer, with that project's tools (Linux).</li>
+<li>Its launcher opens with <span class="b">GREEN</span> + <span class="b">INFO</span>; the KPx launcher opens with
+<span class="b">GREEN</span> + <span class="b">AF</span>.</li>
+<li>It is just as unofficial and experimental, and also for firmware 1.31 only. It is not affiliated with Ricoh
+Imaging.</li>
+</ul>
+</div>
+
+<h2 id="parts">The three parts</h2>
 <table>
-<tr><th>Folder or file</th><th>What it is</th></tr>
-<tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
-<tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
-<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
-<tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>ADOBE/</i></td><td>The <i>modern</i>, <i>pentax kf</i> and <i>luts</i>
-sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
-<tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i>,
-<i>AUTO.ON</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods, mods at boot off,
-auto launch on. Written by the launcher.</td></tr>
-<tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
-<tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
+<tr><th>Part</th><th>What it is</th></tr>
+<tr><td>Zero-flash apps</td><td>Programs that load from the SD card into RAM on a stock camera: a launcher, live view
+tools, astro and focus helpers, MJPEG video and Doom. Nothing is flashed and the firmware is not modified. After
+power-off the camera is stock again.</td></tr>
+<tr><td>Prism Studio</td><td>A web app for tethered shooting over USB, for the real camera and the emulator: live view
+with overlays, focus aids, exposure control, automations (focus stacking, HDR and others) and a photo
+library.</td></tr>
+<tr><td>Emulator</td><td>The KP's own firmware boots in an emulator on the computer, with the menus, live view,
+shooting to the SD card and the USB link. You can try things there before the camera.</td></tr>
 </table>
 
-<h2 id="still-open">Known limits</h2>
+<h2 id="apps">Doom and Hello</h2>
+<p>All other apps are on the KPx card: <a href="ch08.xhtml#apps">Mods &amp; Apps</a>.</p>
+<table>
+<tr><th>App</th><th>Type</th><th>What it does</th></tr>
+<tr><td>Doom</td><td>full screen</td><td>Shareware Doom: arrows move, <span class="b">AF</span> or the shutter fire,
+<span class="b">OK</span> enters, <span class="b">ERASE</span> goes back. Listed in the KPx launcher; the game and
+its data are not included (below).</td></tr>
+<tr><td>Hello</td><td>full screen</td><td>A screen colour test for developers (its own card).</td></tr>
+</table>
+<p><b>Doom on the KPx card.</b> The KPx card lists Doom but carries neither the game nor its data:</p>
+<ol class="steps">
+<li>Build the game with the pentax-kp-fw tools: clone <a href="https://github.com/ozkl/doomgeneric">doomgeneric</a>
+(GPL-2.0) into <i>ext/doomgeneric</i> and run <code>python mods/assets/kphb/doom/build_doom.py</code>. It makes
+<i>mods/assets/kphb/doom.kphb</i>.</li>
+<li>Copy it to the card as <i>KPHB/APPS/DOOM.KPH</i> (the 8.3 name: the camera opens no long names).</li>
+<li>Copy the shareware <i>DOOM1.WAD</i> to the card as <i>KPHB/DOOM1.WAD</i>.</li>
+</ol>
+<p>The pentax-kp-fw card carries the same runtime mods (<i>MODS.INI</i>) as KPx's mods tab.</p>
+
+<h2 id="setup">Setting up the tools</h2>
+<p>The project's tools run on Linux. You need the official KP firmware 1.31 update file from Ricoh.</p>
+<ol class="steps">
+<li>Clone <a href="https://github.com/sinu0/pentax-kp-fw">github.com/sinu0/pentax-kp-fw</a>.</li>
+<li>Put <i>kp_v131.zip</i> (or the <i>fwdc232b.bin</i> inside it) in its <i>download/</i> folder.</li>
+<li>Run <code>./kp setup</code>. It checks the host tools, unpacks the firmware and builds the emulator, and can be
+run again. It checks the firmware file's checksum, and if a tool is missing it prints the line that installs
+it.</li>
+</ol>
+<p>Prism Studio needs Rust (<code>cargo</code>) to build.</p>
+
+<h2 id="camera">Using it on the camera</h2>
+<p>You need firmware 1.31, an SD card (FAT32 or exFAT) and a USB cable. Below, <i>SD</i> stands for the mounted
+card.</p>
+<p><b>Once per camera: turn on script mode.</b> This is the same step as KPx's <a href="ch03.xhtml#unlock">Unlocking
+the camera</a>; a camera unlocked for KPx needs no second time.</p>
+<ol class="steps">
+<li>Make the card: <code>./kp card SD --enable-script-mode</code></li>
+<li>Remove the battery.</li>
+<li>Insert the card and leave the card door <b>open</b>.</li>
+<li>Set the power switch to ON.</li>
+<li>Insert the battery. The camera saves its script mode setting and switches off.</li>
+</ol>
+<p><b>Each time: the app card.</b></p>
+<ol class="steps">
+<li>Make the card: <code>./kp card SD --mode launcher --mods</code> (the launcher, the apps, the USB agent and the
+runtime mods).</li>
+<li>Put the card in and switch the camera on normally.</li>
+<li>Hold <span class="b">GREEN</span> + <span class="b">INFO</span> to open the launcher.</li>
+</ol>
+<p>Without the card the camera starts stock. For Doom, the shareware <i>DOOM1.WAD</i> goes in <i>ext/dl/doom1.wad</i>
+and the game is built from doomgeneric (GPL-2.0); the project's README has the command.</p>
+
+<h2 id="studio">Prism Studio (tethered shooting)</h2>
+<ol class="steps">
+<li>Boot the camera from the app card: its agent switches USB to PTP.</li>
+<li>Connect the camera with the USB cable.</li>
+<li>Run <code>./kp studio</code> and open <i>http://127.0.0.1:8732/</i> in a browser. Add <code>--allow-shoot</code>
+to let Studio release the shutter.</li>
+</ol>
+<p>The same link works from the command line: <code>./kp usb info</code>, with commands such as <i>ls</i>,
+<i>get</i>, <i>put</i>, <i>sync</i> and <i>do "press menu"</i>.</p>
+
+<h2 id="emulator">The emulator</h2>
+<table>
+<tr><th>Command</th><th>What it starts</th></tr>
+<tr><td><code>./kp view</code></td><td>The emulated camera in the browser, <i>http://127.0.0.1:8765/</i></td></tr>
+<tr><td><code>./kp studio --emu</code></td><td>Prism Studio connected to the emulated camera</td></tr>
+<tr><td><code>./kp studio --demo</code></td><td>Prism Studio without any camera</td></tr>
+<tr><td><code>./kp test quick</code></td><td>Boot, launcher, agent, patcher and every mod on and off, about 1
+minute</td></tr>
+<tr><td><code>./kp test qemu</code></td><td>The whole emulator test suite, about 5 minutes</td></tr>
+</table>
+<p>In <code>./kp view</code>, click the camera's buttons or use the keyboard: <b>M</b> MENU, <b>I</b> INFO, the arrow
+keys and <b>Enter</b> for the four-way controller and OK, <b>P</b> playback, <b>L</b> live view, <b>Space</b>
+half-press, <b>S</b> shutter. Options: <code>--lens kaf</code> attaches a lens, <code>--dial M</code> sets the mode
+dial, <code>--sdcard DIR</code> uses a folder as the SD card.</p>
+
+<h2 id="safety">Safety</h2>
+<div class="note">
+<p class="nt">READ THIS</p>
 <ul>
-<li>The camera can hang now and then; the cause is not yet found. Taking the battery out restarts it.</li>
-<li>The 3D LUT pass takes about 4.4 s per still. A faster pass is planned.</li>
-<li>A comparison of each look with its film on the same scenes is still to come.</li>
-<li>Most camera mods are not yet tried on a camera.</li>
+<li>Nothing in these tools flashes the camera. A hang is cured by removing the battery.</li>
+<li>With script mode on, the camera's developer menus can be reached. <b>Do not press OK on Development Menu5
+<i>LENS CPU FWUP</i>: it flashes the lens CPU.</b></li>
+<li>The project also documents firmware mods that build a modified update file. Flashing one is left to you, at
+your own risk; KPx never does this.</li>
 </ul>
-
-<h2 id="credits">Built on these projects</h2>
-<ul>
-<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
-data and the 3D LUT method. The colour films and their 3D LUTs come from its film pack (MIT License, Copyright (c)
-2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
-<a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
-<li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,
-with the KPx film and menu additions. Its other apps and tools: <a href="ch12.xhtml">More Apps &amp; Tools</a>. The licence text is in the card zip (<i>LICENSE-GPL-2.0.txt</i>).</li>
-<li><a href="https://github.com/hcarvalhoalves/pentax-rom">hcarvalhoalves/pentax-rom</a>: Pentax firmware tools.</li>
-</ul>
-<p>The special looks are read from the KF firmware file you supply. The Tri-X look, Soft Punch and Clean Punch are
-KPx's own.</p>
-
-<h2 id="trademarks">Trademarks</h2>
-<p>Camera, film, paper and software names in this manual are trademarks of their owners. They only say what a look
-imitates or which file you supply. No endorsement.</p>
-
-<h2 id="mit">MIT License (LUT method and code, shaunsingh/sigma-dp2m-cfw)</h2>
-<p class="small">Copyright (c) 2026 Shaurya Singh</p>
-<p class="small">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
-associated documentation files (the "Software"), to deal in the Software without restriction, including without
-limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
-Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
-<p class="small">The above copyright notice and this permission notice shall be included in all copies or substantial
-portions of the Software.</p>
-<p class="small">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
-LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.</p>
-
-<h2 id="disclaimer">Disclaimer</h2>
-<p>Independent research for interoperability and education. Not affiliated with or endorsed by any camera or
-software maker. Use at your own risk.</p>
+</div>
