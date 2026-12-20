@@ -115,7 +115,7 @@ and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** close
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
 - **looks**: look set, strength, 3D LUTs; below them the look of each Custom Image preset with a description. OK
-  on a preset switches the camera to that Custom Image at once; a * in the theme's accent colour marks a 3D LUT look.
+  on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a 3D LUT look.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start.
 - **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
