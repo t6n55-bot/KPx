@@ -75,8 +75,8 @@ const themeSel = document.getElementById("theme") || document.createElement("sel
 const enc = new TextEncoder(), dec = new TextDecoder();
 let sim, mem, img = ctx.createImageData(720, 480);
 
-// As on the KPx page: one theme at random per visit (no yellow alone). The launcher gets it on the first visit and
-// after Reset; later visits keep the launcher's own saved theme, and the page follows the launcher when it changes.
+// As on the KPx page: one theme at random per visit (no yellow alone), on the page and in the launcher alike. A theme
+// picked during the visit changes both.
 const THEMES = ["mint", "pink", "blue", "mixed"];
 const pick = THEMES[Math.floor(Math.random() * THEMES.length)];
 document.documentElement.dataset.theme = pick;
@@ -121,10 +121,8 @@ function seed(fresh) {
   let kept = null;
   if (!fresh) try { kept = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { kept = null; }
   if (kept) { for (const p of KEPT) { if (p in kept) put(p, kept[p]); else del(p); } }
-  else {                                          // first visit or Reset: the page's theme, on both
-    put("C:\\KPHB\\THEME.CFG", pick + "\r\n");
-    document.documentElement.dataset.theme = pick;
-  }
+  put("C:\\KPHB\\THEME.CFG", pick + "\r\n");          // this visit's theme, in the launcher too
+  document.documentElement.dataset.theme = pick;
   shownTheme = null;
 }
 
