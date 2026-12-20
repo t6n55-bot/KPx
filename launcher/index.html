@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="mint">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,10 @@
   html[data-theme="blue"] { --hi: #008cff; }
   html[data-theme="yellow"] { --hi: #ffd60a; }
   html[data-theme="midnight"] { --hi: #00f0ff; }
+  /* mixed: one colour per tab, as in the launcher (looks blue, info pink, mods mint, settings yellow) */
+  html[data-theme="mixed"][data-tab="0"] { --hi: #008cff; }
+  html[data-theme="mixed"][data-tab="1"] { --hi: #ff91a4; }
+  html[data-theme="mixed"][data-tab="3"] { --hi: #ffd60a; }
   html { background: var(--bg); color: var(--fg); font: 500 17px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { margin: 0 auto; padding: 4vw 4vw 6vw; max-width: 1000px; }
   h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: .95; letter-spacing: -.04em; margin: 0 0 .3em; font-weight: 800; }
@@ -92,6 +96,13 @@ const themeSel = document.getElementById("theme") || document.createElement("sel
 const enc = new TextEncoder(), dec = new TextDecoder();
 let sim, mem, img = ctx.createImageData(720, 480);
 
+// As on the KPx page: one theme at random per visit (no yellow alone). The launcher gets it on the first visit and
+// after Reset; later visits keep the launcher's own saved theme, and the page follows the launcher when it changes.
+const THEMES = ["mint", "pink", "blue", "mixed"];
+const pick = THEMES[Math.floor(Math.random() * THEMES.length)];
+document.documentElement.dataset.theme = pick;
+let shownTheme = null;   // the launcher theme the page last followed
+
 const appNames = {};                              // C:\KPHB\APPS\X.KPHB -> its name, from APPS.INI
 let cur = "";
 for (const line of (CARD["C:\\KPHB\\APPS.INI"] || "").split(/\r?\n/)) {
@@ -122,7 +133,8 @@ function save() {
   try { localStorage.setItem(SAVE, JSON.stringify(kept)); } catch (e) { /* private mode: not kept */ }
   const t = (kept["C:\\KPHB\\THEME.CFG"] || "mint").trim();
   themeSel.value = t;
-  document.documentElement.dataset.theme = t;
+  if (shownTheme !== null && t !== shownTheme) document.documentElement.dataset.theme = t;   // changed: follow it
+  shownTheme = t;
 }
 
 function seed(fresh) {
@@ -130,10 +142,15 @@ function seed(fresh) {
   let kept = null;
   if (!fresh) try { kept = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { kept = null; }
   if (kept) { for (const p of KEPT) { if (p in kept) put(p, kept[p]); else del(p); } }
-  else put("C:\\KPHB\\THEME.CFG", "mint\r\n");
+  else {                                          // first visit or Reset: the page's theme, on both
+    put("C:\\KPHB\\THEME.CFG", pick + "\r\n");
+    document.documentElement.dataset.theme = pick;
+  }
+  shownTheme = null;
 }
 
 function show() {
+  document.documentElement.dataset.tab = sim.sim_tab();
   if (sim.sim_is_open()) {
     img.data.set(new Uint8Array(mem.buffer, sim.sim_frame(), 720 * 480 * 4));
     ctx.putImageData(img, 0, 0);
