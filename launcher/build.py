@@ -71,8 +71,8 @@ def main():
     card = {}
     with zipfile.ZipFile(ROOT / "web/kp-card.zip") as z:
         for name in ("APPS.INI", "MODS.OFF"):
-            card["C:\\KPHB\\" + name] = z.read("2-setup/KPHB/" + name).decode()
-        assert "2-setup/KPHB/PATCHER.KPH" in z.namelist()
+            card["C:\\KPHB\\" + name] = z.read("2-install/KPHB/" + name).decode()
+        assert "2-install/KPHB/PATCHER.KPH" in z.namelist()
     card["C:\\KPHB\\PATCHER.KPH"] = "(the mods' patcher: present on the card)"
     for path, text in LOOKS.items():
         card[path] = text.replace("\n", "\r\n")

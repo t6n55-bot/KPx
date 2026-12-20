@@ -107,7 +107,7 @@
         <summary>Show the steps</summary>
         <ol class="sub">
           <li>Build the files and download, then unzip <b>kp-card.zip</b>.
-          <li>Put a card in your computer and copy the files inside <b>1-unlock-once</b> (<i>00078380.581</i> and
+          <li>Put a card in your computer and copy the files inside <b>1-unlock</b> (<i>00078380.581</i> and
             <i>DEVELOP.MOD</i>) to the top level of the card, not into a folder.</li>
           <li>With the camera switched off, take the battery out.</li>
           <li>Put the card in and leave the card door <b>open</b>.</li>
@@ -118,7 +118,7 @@
         Next time you switch on, a red <b>DebugMode</b> label on the screen shows it worked. If the camera did not
         switch itself off, check that both files are at the top level of the card and that the door was open, then
         try again. To switch it off again: MENU, the <b>TEST MODE</b> tab, <b>DEBUG MODE DISABLE</b>, then switch off
-        and on (or see the card README).
+        and on (<a href="#uninstall">Uninstall</a>).
       </details></span></li>
   <li>Install
     <span class="small">Copy the built files to your card to allow running the launcher. Your firmware is not being flashed, fully reversible even without KPx installed.  
@@ -128,7 +128,7 @@
           <li>Put the card back in your computer (or use any other card).</li>
           <li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would
             run the unlock again at every start.</li>
-          <li>Copy everything inside <b>2-setup</b> (the folders <i>KPHB</i> and
+          <li>Copy everything inside <b>2-install</b> (the folders <i>KPHB</i> and
             <i>script</i>) to the top level of the card. Do not copy the folder yourself. Your photos in <i>DCIM</i> can stay.</li>
           <li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
           <li>In the camera's own menu, keep <b>Shadow Correction</b> on (D-Range Settings): the looks only reach
@@ -158,7 +158,7 @@
           <li><b>For now:</b> switch off and take the card out, or put in another card. The camera starts stock.</li>
           <li><b>To keep using this card without KPx:</b> delete the <i>KPHB</i> and <i>script</i> folders from it.</li>
           <li><b>For good:</b> also switch the unlock off (MENU, the <b>TEST MODE</b> tab, <b>DEBUG MODE
-            DISABLE</b>), then the red label is gone too.</li>
+            DISABLE</b>), then the red label is gone too (<a href="#uninstall">Uninstall</a>).</li>
         </ul>
       </details></span></li>
 </ol>
@@ -170,6 +170,16 @@
 </br>
 <p class="manual big"><a class="m" href="launcher/">Preview</a>
   <span class="small">Try a simluation of the menu in your browser.</span></p>
+</br>
+<p class="manual big" id="uninstall"><a class="m" href="manual/#ch03-uninstall">Uninstall</a>
+  <span class="small">If you want to uninstall KPx from your camera. Steps: MENU, turn the front dial to the
+    <b>TEST MODE</b> tab, choose <b>DEBUG MODE DISABLE</b>, select <i>Disable Debug Mode</i> and press OK. Do not
+    touch the other options in Test Mode! Switch the camera off and on again. The red DebugMode label and the TEST
+    MODE tab should be gone, and the launcher should not work anymore. From now on the camera ignores KPx on a card;
+    delete the <i>KPHB</i> and <i>script</i> folders from it. Nothing else needs undoing: the looks, the launcher and
+    the mods only ever changed the camera's working memory. Camera settings stay as they are, like any setting you
+    change: the Custom Image you picked, and what the apps <i>AF point H/V</i> (AF point, AF area) and <i>User
+    box</i> (a loaded settings bank) set. <i>Fx while pressed</i> puts its setting back when you let go.</span></p>
 
 <section id="disclaimer">
   <h2>FYI</h2>
@@ -188,7 +198,7 @@
     <li><b>What it does not undo:</b> the one-time unlock turns on the camera's script mode and debug mode, and the camera
       saves these two settings in its internal memory until you switch them off (a red "DebugMode" label shows meanwhile).
       To switch them off: MENU, front dial to the TEST MODE tab, DEBUG MODE DISABLE, <i>Disable Debug Mode</i>, OK, then
-      switch off and on; or boot once with the contents of <b>undo-unlock</b> on an empty card. With debug mode on, do
+      switch off and on; or boot once with the contents of <b>uninstall</b> on an empty card. With debug mode on, do
       not open the TEST MODE tab's test or adjustment screens. Camera settings you change stay changed, files written to
       the card stay, and a look is baked into the JPEGs you take with it.</li>
     <li>While the card's agent runs, plugging in USB lets the connected computer read and write the camera's memory. Do

@@ -237,9 +237,9 @@ only switch the camera on. To remove it again, see <a href="#ch03-uninstall">Uni
 <table><thead><tr><th>Step</th><th>What</th><th>How often</th></tr></thead>
 <tr><td>1. Build</td><td>Get <i>kp-card.zip</i> from the KPx web page, with the looks you want.</td><td>Once, and
 again for a new version</td></tr>
-<tr><td>2. Unlock</td><td>Switch on the camera's script mode with the files in <i>1-unlock-once</i>.</td><td>Once per
+<tr><td>2. Unlock</td><td>Switch on the camera's script mode with the files in <i>1-unlock</i>.</td><td>Once per
 camera</td></tr>
-<tr><td>3. Setup</td><td>Copy <i>2-setup</i> to the card.</td><td>Once per card</td></tr>
+<tr><td>3. Install</td><td>Copy <i>2-install</i> to the card.</td><td>Once per card</td></tr>
 </table>
 
 <h2 id="ch03-build">Building the card files</h2>
@@ -275,9 +275,9 @@ Theme</i>.</li>
 </div>
 <p>The zip holds:</p>
 <pre>kp-card.zip
-├── 1-unlock-once/   two files, step 2
-├── 2-setup/         KPHB/ and script/, step 3
-├── undo-unlock/     switches the unlock off again
+├── 1-unlock/    two files, step 2
+├── 2-install/   KPHB/ and script/, step 3
+├── uninstall/   switches the unlock off again (Uninstalling KPx)
 ├── README.txt
 ├── MANUAL.pdf
 └── LICENSE-GPL-2.0.txt</pre>
@@ -287,7 +287,7 @@ Theme</i>.</li>
 Pentax built into the camera, not a change to its firmware: the camera only keeps a setting. Check first that the
 camera has firmware 1.31.</p>
 <ol class="steps">
-<li>Put a card in your computer and copy the two files inside <i>1-unlock-once</i> (<i>00078380.581</i> and
+<li>Put a card in your computer and copy the two files inside <i>1-unlock</i> (<i>00078380.581</i> and
 <i>DEVELOP.MOD</i>) to the top level of the card, not into a folder.</li>
 <li>With the camera switched off, take the battery out.</li>
 <li>Put the card in and leave the card door <b>open</b>.</li>
@@ -304,7 +304,7 @@ unlock stays until you switch it off.</p>
 <li>Put the card back in your computer (or use any other card).</li>
 <li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would run the
 unlock again at every start.</li>
-<li>Unzip <i>kp-card.zip</i> and copy everything inside <i>2-setup</i> (the folders <i>KPHB</i> and <i>script</i>) to
+<li>Unzip <i>kp-card.zip</i> and copy everything inside <i>2-install</i> (the folders <i>KPHB</i> and <i>script</i>) to
 the top level of the card. Your photos in <i>DCIM</i> can stay.</li>
 <li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
 <li>In the camera's own menu keep <b>Shadow Correction</b> on (<i>D-Range Settings</i>): the looks only reach the JPEG
@@ -316,7 +316,7 @@ Hold <span class="b">GREEN</span> + <span class="b">+/-</span> to open the KPx m
 <div class="note">
 <p class="nt">TO UPDATE KPx</p>
 <ul>
-<li>Build a new zip and copy its <i>2-setup</i> over the old folders on the card. The unlock does not have to be
+<li>Build a new zip and copy its <i>2-install</i> over the old folders on the card. The unlock does not have to be
 repeated.</li>
 </ul>
 </div>
@@ -339,7 +339,7 @@ stock.</td></tr>
 <span class="b">OK</span>.</li>
 <li>Switch off and on. The red DebugMode label must be gone.</li>
 </ol>
-<p><b>Or with a card:</b> copy the contents of <i>undo-unlock</i> to the top level of an empty card and start the
+<p><b>Or with a card:</b> copy the contents of <i>uninstall</i> to the top level of an empty card and start the
 camera once with it, the same way as the unlock (steps 2 to 6 of <a href="#ch03-unlock">Unlocking the
 camera</a>). Then check that the red label is gone.</p>
 
@@ -347,7 +347,7 @@ camera</a>). Then check that the red label is gone.</p>
 <p>KPx itself is never stored in the camera: it is loaded from the card at each start and is gone when the camera is
 off. The one thing the camera keeps is the unlock (script mode and debug mode). To remove KPx completely:</p>
 <ol class="steps">
-<li><b>Switch the unlock off</b>, from the camera's menu or with the <i>undo-unlock</i> card
+<li><b>Switch the unlock off</b>, from the camera's menu or with the <i>uninstall</i> card
 (<a href="#ch03-unlock-off">Switching the unlock off</a>).</li>
 <li><b>Check it.</b> Switch off and on: the red DebugMode label is gone, the <b>TEST MODE</b> tab is gone, and
 <span class="b">GREEN</span> + <span class="b">+/-</span> does nothing. From now on the camera ignores KPx on a
@@ -355,9 +355,11 @@ card.</li>
 <li><b>Clean the card.</b> Delete the <i>KPHB</i> and <i>script</i> folders (and <i>DEVELOP.MOD</i> and
 <i>00078380.581</i>, if still there), or format the card in the camera. Your photos in <i>DCIM</i> can stay.</li>
 </ol>
-<p>Nothing else needs undoing: the mods only ever changed the camera's working memory. Photos you took keep their
-look, and camera settings you changed (such as the Custom Image you picked) stay as they are, as with any
-setting.</p>
+<p>Nothing else needs undoing: the looks, the launcher and the mods only ever changed the camera's working memory,
+which starts fresh at every power-on. Photos you took keep their look. Camera settings stay as they are, as with any
+setting you change: the Custom Image you picked, and what the apps <i>AF point H/V</i> (AF point, AF area) and
+<i>User box</i> (a loaded settings bank) set. <i>Fx while pressed</i> puts its setting back when you let go. Check
+those in the camera's menu if you used them.</p>
 </section><section id="ch04" class="chap"><h1><span class="tab">INSTALL</span>Building Looks on Your Computer</h1>
 <p class="lead">The web page is the easy way. The same build also runs as one command on your own computer, which adds
 three more <i>modern</i> looks and lets you convert your own LUTs.</p>
@@ -370,7 +372,7 @@ needed. In the KPx folder run:</p>
     --out /Volumes/CARD --kf fwdc245b.bin \
     --luts "/Applications/Adobe Photoshop 2027"</pre>
 <p>It takes a few seconds and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
-card files of <i>2-setup</i> first (<a href="#ch03-setup">Putting KPx on the card</a>).</p>
+card files of <i>2-install</i> first (<a href="#ch03-setup">Putting KPx on the card</a>).</p>
 <table><thead><tr><th>Option</th><th>What you supply</th><th>What it gives</th></tr></thead>
 <tr><td><code>--kp</code> (needed)</td><td>The Pentax KP firmware 1.31 update file, from Ricoh</td><td>The camera's own
 looks, the base of every set</td></tr>
@@ -1147,7 +1149,7 @@ start and the camera runs stock.</td></tr>
 Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
 LUTs</i> on.</td></tr>
 <tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
-again with the zip dropped on the web page, and copy the new <i>2-setup</i>.</td></tr>
+again with the zip dropped on the web page, and copy the new <i>2-install</i>.</td></tr>
 <tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
 support page, for the right camera and version.</td></tr>
 <tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>

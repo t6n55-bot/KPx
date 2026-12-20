@@ -52,14 +52,14 @@ THEMES = ("mint", "pink", "blue", "yellow", "mixed")   # the launcher's menu the
 
 def build(filmpack_path, card_zip_path, theme=""):
     """-> path of the finished zip: the card files, the menu theme (the page's, else one at random) and, with the KP firmware, the looks
-    built into 2-setup/KPHB (without it: the launcher alone, with the camera's own looks)"""
+    built into 2-install/KPHB (without it: the launcher alone, with the camera's own looks)"""
     work = Path("/work")
     shutil.rmtree(work, ignore_errors=True)
     card = work / "card"
     zipfile.ZipFile(card_zip_path).extractall(card)
     theme = theme if theme in THEMES else random.choice(THEMES)
-    (card / "2-setup/KPHB/THEME.CFG").write_bytes(theme.encode() + b"\r\n")
-    menu = hashlib.sha256((card / "2-setup/KPHB/MENU.KPH").read_bytes()).hexdigest()[:8]
+    (card / "2-install/KPHB/THEME.CFG").write_bytes(theme.encode() + b"\r\n")
+    menu = hashlib.sha256((card / "2-install/KPHB/MENU.KPH").read_bytes()).hexdigest()[:8]
     print(f"launcher {menu}, menu theme {theme}")   # shown in the page's log: says which card files were used
     if found["kp"]:
         _looks(work, card, filmpack_path)
@@ -75,7 +75,7 @@ def _looks(work, card, filmpack_path):
     (work / "sigma/data").mkdir(parents=True)
     shutil.copyfile(filmpack_path, work / "sigma/data/filmpack.bin")
     (work / "kp.bin").write_bytes(found["kp"])
-    argv = ["--kp", work / "kp.bin", "--sigma", work / "sigma", "--out", card / "2-setup"]
+    argv = ["--kp", work / "kp.bin", "--sigma", work / "sigma", "--out", card / "2-install"]
     if found["kf"]:
         (work / "kf.bin").write_bytes(found["kf"])
         argv += ["--kf", work / "kf.bin"]

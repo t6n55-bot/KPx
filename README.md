@@ -44,13 +44,13 @@ the same menu program as on the camera, with every tab, entry and theme.
 
 ## Install
 
-`2-setup/` holds film looks only if you built this zip on the KPx web page with the KP firmware zip dropped on
+`2-install/` holds film looks only if you built this zip on the KPx web page with the KP firmware zip dropped on
 it. Otherwise it holds the launcher and the camera's own looks; to add film looks, see step 3.
 Copy the **contents** of a folder to the root of the card.
 
-1. **Unlock, once per camera** (`1-unlock-once/`). This switches on the camera's own script mode, so that it can
+1. **Unlock, once per camera** (`1-unlock/`). This switches on the camera's own script mode, so that it can
    start KPx from the card. Check first that the camera has firmware 1.31 (set-up menu, the wrench tab).
-   1. Put a card in your computer and copy the two files inside `1-unlock-once/` (`00078380.581` and
+   1. Put a card in your computer and copy the two files inside `1-unlock/` (`00078380.581` and
       `DEVELOP.MOD`) to the top level of the card, not into a folder.
    2. With the camera switched off, take the battery out.
    3. Put the card in and leave the card door **open**.
@@ -61,12 +61,12 @@ Copy the **contents** of a folder to the root of the card.
    Next time you switch on, a red **DebugMode** label on the screen shows it worked. If the camera did not switch
    itself off, check that both files are at the top level of the card and that the door was open, then try again.
    The unlock stays until you switch it off (below).
-2. **Setup** (`2-setup/`). Put the card back in your computer and delete the two unlock files,
+2. **Install** (`2-install/`). Put the card back in your computer and delete the two unlock files,
    `DEVELOP.MOD` and `00078380.581` (left on the card, they run the unlock again at every start). Then copy
-   everything inside `2-setup/` (the folders `KPHB` and `script`) to the top level of the card. Photos in `DCIM`
+   everything inside `2-install/` (the folders `KPHB` and `script`) to the top level of the card. Photos in `DCIM`
    can stay. In the camera's own menu keep **Shadow Correction** on (D-Range Settings): the looks only
    reach the JPEG with it.
-3. **Film looks (optional).** Easiest: drop the KP firmware zip on the web page and copy the `2-setup/` of
+3. **Film looks (optional).** Easiest: drop the KP firmware zip on the web page and copy the `2-install/` of
    the zip it gives you. Or, with the KPx source, run in its folder
    (only Python 3 is needed):
 
@@ -96,7 +96,7 @@ KPx itself is never stored in the camera: it is loaded from the card at each sta
 is off. The one thing the camera keeps is the unlock (script mode and debug mode). To remove KPx completely:
 
 1. **Switch the unlock off.** MENU, turn the front dial to the **TEST MODE** tab, choose **DEBUG MODE DISABLE**
-   (only that line), select *Disable Debug Mode* and press OK. Or copy the contents of `undo-unlock/` to the top
+   (only that line), select *Disable Debug Mode* and press OK. Or copy the contents of `uninstall/` to the top
    level of an empty card and start the camera once with it, the same way as the unlock (battery out, card in,
    door open, switch ON, battery in; the camera switches itself off).
 2. **Check it.** Switch off and on: the red DebugMode label is gone, the TEST MODE tab is gone, and GREEN + +/-
@@ -104,8 +104,11 @@ is off. The one thing the camera keeps is the unlock (script mode and debug mode
 3. **Clean the card.** Delete the `KPHB` and `script` folders (and `DEVELOP.MOD` and `00078380.581`, if still
    there), or format the card in the camera. Your photos in `DCIM` can stay.
 
-Nothing else needs undoing: the mods only ever changed the camera's working memory. Photos you took keep their
-look, and camera settings you changed (such as the Custom Image you picked) stay as they are, as with any setting.
+Nothing else needs undoing: the looks, the launcher and the mods only ever changed the camera's working memory,
+which starts fresh at every power-on. Photos you took keep their look. Camera settings stay as they are, as with any
+setting you change: the Custom Image you picked, and what the apps *AF point H/V* (AF point, AF area) and *User box*
+(a loaded settings bank) set. *Fx while pressed* puts its setting back when you let go. Check those in the camera's
+menu if you used them.
 
 ## The launcher (KPx)
 
