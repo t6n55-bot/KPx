@@ -227,14 +227,14 @@ camera a normal drive again (<a href="#ch09-usb">Settings tab</a>).</p>
 software maker. No manufacturer's firmware or data is part of KPx: the looks are made from files you supply. Film,
 paper and camera names are trademarks of their owners and only say what a look imitates. No endorsement.</p>
 </section><section id="ch03" class="chap"><h1><span class="tab">INSTALL</span>Installation</h1>
-<p class="lead">Three steps: build the card files, prepare the camera once, and put KPx on the card. After that you
+<p class="lead">Three steps: build the card files, unlock the camera once, and put KPx on the card. After that you
 only switch the camera on.</p>
 
 <h2 id="ch03-overview">Overview</h2>
 <table><thead><tr><th>Step</th><th>What</th><th>How often</th></tr></thead>
 <tr><td>1. Build</td><td>Get <i>kp-card.zip</i> from the KPx web page, with the looks you want.</td><td>Once, and
 again for a new version</td></tr>
-<tr><td>2. Prepare</td><td>Switch on the camera's script mode with the files in <i>1-unlock-once</i>.</td><td>Once per
+<tr><td>2. Unlock</td><td>Switch on the camera's script mode with the files in <i>1-unlock-once</i>.</td><td>Once per
 camera</td></tr>
 <tr><td>3. Setup</td><td>Copy <i>2-setup</i> to the card.</td><td>Once per card</td></tr>
 </table>
@@ -279,7 +279,7 @@ Theme</i>.</li>
 ├── MANUAL.pdf
 └── LICENSE-GPL-2.0.txt</pre>
 
-<h2 id="ch03-unlock">Preparing the camera (once)</h2>
+<h2 id="ch03-unlock">Unlocking the camera (once)</h2>
 <p>This switches on the camera's own script mode, so that it can start KPx from the card. It is a debug feature
 Pentax built into the camera, not a change to its firmware: the camera only keeps a setting. Check first that the
 camera has firmware 1.31.</p>
@@ -337,7 +337,7 @@ stock.</td></tr>
 <li>Switch off and on. The red DebugMode label must be gone.</li>
 </ol>
 <p><b>Or with a card:</b> copy the contents of <i>undo-unlock</i> to the top level of an empty card and start the
-camera once with it, the same way as the unlock (steps 2 to 6 of <a href="#ch03-unlock">Preparing the
+camera once with it, the same way as the unlock (steps 2 to 6 of <a href="#ch03-unlock">Unlocking the
 camera</a>). Then check that the red label is gone.</p>
 </section><section id="ch04" class="chap"><h1><span class="tab">INSTALL</span>Building Looks on Your Computer</h1>
 <p class="lead">The web page is the easy way. The same build also runs as one command on your own computer, which adds
@@ -887,10 +887,10 @@ firmware version.</p>
 
 <h2 id="ch11-problems">Problems and what to do</h2>
 <table><thead><tr><th>Problem</th><th>What to do</th></tr></thead>
-<tr><td>The camera did not switch itself off while preparing it.</td><td>Check that both unlock files are at the top
+<tr><td>The camera did not switch itself off while unlocking it.</td><td>Check that both unlock files are at the top
 level of the card (not in a folder) and that the card door was open. Then try again.</td></tr>
-<tr><td>No red DebugMode label after preparing.</td><td>The unlock did not take. Repeat <a
-href="#ch03-unlock">Preparing the camera</a>.</td></tr>
+<tr><td>No red DebugMode label after unlocking.</td><td>The unlock did not take. Repeat <a
+href="#ch03-unlock">Unlocking the camera</a>.</td></tr>
 <tr><td>The unlock files are still on the card.</td><td>Delete <i>DEVELOP.MOD</i> and <i>00078380.581</i>: left on
 the card, they run the unlock again at every start.</td></tr>
 <tr><td><span class="b">GREEN</span> + <span class="b">AF</span> does nothing.</td><td>Check that the folders
@@ -924,7 +924,7 @@ setting, which you can switch off.</p>
 <p><b>Can I use it with another firmware version?</b> No. Firmware 1.31 only. KPx checks the version at every
 start; on any other version, or on another camera, it loads nothing and the camera starts stock.</p>
 <p><b>Does it change my RAW files?</b> No. Looks act on JPEGs only.</p>
-<p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been prepared once.</p>
+<p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been unlocked once.</p>
 <p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
 settings.</p>
 <p><b>Which look is on which preset?</b> The info tab on the camera, or the <a href="#ch10">Film Guide</a>. The
@@ -993,8 +993,8 @@ it.</li>
 <h2 id="ch12-camera">Using it on the camera</h2>
 <p>You need firmware 1.31, an SD card (FAT32 or exFAT) and a USB cable. Below, <i>SD</i> stands for the mounted
 card.</p>
-<p><b>Once per camera: turn on script mode.</b> This is the same step as KPx's <a href="#ch03-unlock">Preparing
-the camera</a>; a camera prepared for KPx needs no second time.</p>
+<p><b>Once per camera: turn on script mode.</b> This is the same step as KPx's <a href="#ch03-unlock">Unlocking
+the camera</a>; a camera unlocked for KPx needs no second time.</p>
 <ol class="steps">
 <li>Make the card: <code>./kp card SD --enable-script-mode</code></li>
 <li>Remove the battery.</li>

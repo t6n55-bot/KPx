@@ -49,7 +49,7 @@ the same menu program as on the camera, with every tab, entry and theme.
 it. Otherwise it holds the launcher and the camera's own looks; to add film looks, see step 3.
 Copy the **contents** of a folder to the root of the card.
 
-1. **Prepare, once per camera** (`1-unlock-once/`). This switches on the camera's own script mode, so that it can
+1. **Unlock, once per camera** (`1-unlock-once/`). This switches on the camera's own script mode, so that it can
    start KPx from the card. Check first that the camera has firmware 1.31 (set-up menu, the wrench tab).
    1. Put a card in your computer and copy the two files inside `1-unlock-once/` (`00078380.581` and
       `DEVELOP.MOD`) to the top level of the card, not into a folder.
