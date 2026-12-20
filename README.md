@@ -19,8 +19,7 @@ command. The download contains code only.
 the same menu program as on the camera, with every tab, entry and theme.
 
 <p>
-  <img src="images/launcher-mods.jpg" width="49%" alt="The KPx launcher on a Pentax KP, mods tab">
-  <img src="images/launcher-settings.jpg" width="49%" alt="The KPx launcher on a Pentax KP, settings tab">
+  <img src="images/launcher-mods.jpg" width="98%" alt="The KPx launcher on a Pentax KP, mods tab">
 </p>
 
 ## Read before you use it
