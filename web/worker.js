@@ -21,6 +21,9 @@ const ready = (async () => {
   py.FS.mkdirTree("/in");
   for (const t of TOOLS) py.FS.writeFile(`/kp/tools/${t}.py`, await bytes(`../tools/${t}.py`));
   py.FS.writeFile("/kp/tools/web_build.py", await bytes("build.py"));
+  // the card zip with them, at the same moment: build.py and the zip's folders must be of one version (a page left
+  // open across an update ran the old build.py on the new zip, 2026-12-20)
+  py.FS.writeFile("/in/kp-card.zip", await bytes("kp-card.zip"));
   py.runPython("import sys; sys.path.insert(0, '/kp/tools'); import web_build");
   return py;
 })();
@@ -44,7 +47,6 @@ onmessage = async ({ data }) => {
         postMessage({ log: "fetching film data" });
         py.FS.writeFile("/in/filmpack.bin", await bytes(SIGMA));
       }
-      py.FS.writeFile("/in/kp-card.zip", await bytes("kp-card.zip"));
       const out = wb.build("/in/filmpack.bin", "/in/kp-card.zip", data.theme || "");
       const zip = py.FS.readFile(out);
       postMessage({ zip: zip.buffer }, [zip.buffer]);

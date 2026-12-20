@@ -57,12 +57,13 @@ def build(filmpack_path, card_zip_path, theme=""):
     shutil.rmtree(work, ignore_errors=True)
     card = work / "card"
     zipfile.ZipFile(card_zip_path).extractall(card)
+    install = _install_dir(card)
     theme = theme if theme in THEMES else random.choice(THEMES)
-    (card / "2-install/KPHB/THEME.CFG").write_bytes(theme.encode() + b"\r\n")
-    menu = hashlib.sha256((card / "2-install/KPHB/MENU.KPH").read_bytes()).hexdigest()[:8]
+    (install / "KPHB/THEME.CFG").write_bytes(theme.encode() + b"\r\n")
+    menu = hashlib.sha256((install / "KPHB/MENU.KPH").read_bytes()).hexdigest()[:8]
     print(f"launcher {menu}, menu theme {theme}")   # shown in the page's log: says which card files were used
     if found["kp"]:
-        _looks(work, card, filmpack_path)
+        _looks(work, install, filmpack_path)
     out = work / "kp-card.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(card.rglob("*")):
@@ -71,11 +72,19 @@ def build(filmpack_path, card_zip_path, theme=""):
     return str(out)
 
 
-def _looks(work, card, filmpack_path):
+def _install_dir(card):
+    """The zip's folder with KPHB/ and script/: 2-install, or 2-setup in a zip from before 2026-12-20"""
+    for name in ("2-install", "2-setup"):
+        if (card / name / "KPHB").is_dir():
+            return card / name
+    raise FileNotFoundError("kp-card.zip has no 2-install/KPHB folder")
+
+
+def _looks(work, install, filmpack_path):
     (work / "sigma/data").mkdir(parents=True)
     shutil.copyfile(filmpack_path, work / "sigma/data/filmpack.bin")
     (work / "kp.bin").write_bytes(found["kp"])
-    argv = ["--kp", work / "kp.bin", "--sigma", work / "sigma", "--out", card / "2-install"]
+    argv = ["--kp", work / "kp.bin", "--sigma", work / "sigma", "--out", install]
     if found["kf"]:
         (work / "kf.bin").write_bytes(found["kf"])
         argv += ["--kf", work / "kf.bin"]
