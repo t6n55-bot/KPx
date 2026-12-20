@@ -8,9 +8,10 @@ for. How the tab itself works, and how to switch a mod on, is in <a href="ch08.x
 <li><b>Apps</b> start at once. An <i>on/off</i> app is an overlay that runs beside the camera, mostly in live view;
 a <i>run</i> app takes the screen until you leave it.</li>
 <li><b>Untested on a camera, drives the hardware:</b> Fine focus, Focus stack, Star AF, Astrotracer T3, MJPEG video and
-the mods LV AF speed, Focus Limit pls, Bitrate %, Movie AF speed, Movie AF wobble % and AstroTracer %. Starting one
-or switching it on first shows a red <i>untested! proceed with caution!</i> box: <i>cancel</i> is selected,
-RIGHT then OK goes ahead. Stopping or switching off needs no confirmation.</li>
+the mods LV AF speed, Focus limit pulses, Movie bitrate, Movie AF speed, Movie AF wobble and AstroTracer speed. Starting one
+or switching it on first shows a red <i>Untested! Proceed with caution! Switch off and/or pull battery if camera gets stuck.</i> box:
+<i>cancel</i> is selected, RIGHT then OK goes ahead. Stopping or switching off needs no confirmation, and neither does
+an overlay that cannot start because another one runs.</li>
 <li><b>Camera mods</b> (tag <i>restart</i>) apply from the next power-on, and only with <i>settings › Mods at
 boot</i> on.</li>
 <li>Most of it is tested in the emulator, not all on a camera. Try one thing at a time. A start without the card is
@@ -118,23 +119,23 @@ Range 5000–12000, default 9000. Higher is faster, but the AF may overshoot and
 <p>When live view face detection finds both eyes, it focuses on the <b>right</b> or the <b>left</b> one, as you
 choose. If that eye is not found, it takes the other. Off: the camera picks, as stock.</p>
 
-<h3 id="focuslimit">Focus Limit pls <span class="tag">mod · restart</span></h3>
+<h3 id="focuslimit">Focus limit pulses <span class="tag">mod · restart</span></h3>
 <p>Limits how far the AF may drive the lens in one go, in motor pulses (500–16000, default 3000). The AF then stays
 near the current distance instead of running through the whole range when it loses the subject. Too low, and a
 subject at a very different distance cannot be reached; raise it then.</p>
 
 <h2 id="astro">Astro</h2>
 
-<h3 id="starfwhm">Star FWHM <span class="tag">app · on/off</span></h3>
+<h3 id="starfwhm">Star full width half max <span class="tag">app · on/off</span></h3>
 <p>A focus aid for stars. In live view it finds the brightest star in the middle of the picture and shows its size
-(FWHM, in pixels), the best size so far and a sharpness bar. <b>The smaller the number, the sharper.</b></p>
+(FWHM: full width at half maximum, the width of the star where it is half as bright as its centre, in pixels), the best size so far and a sharpness bar. <b>The smaller the number, the sharper.</b></p>
 <ol class="steps">
 <li>Put a bright star in the middle of the picture and start live view.</li>
 <li>Turn the focus slowly until the number is as small as it gets, then come back to the best value.</li>
 </ol>
 
 <h3 id="staraf">Star AF <span class="tag">app · on/off</span></h3>
-<p>Focuses on a star by itself. It shows the star size like Star FWHM; press <span class="b">RAW</span> and it tries
+<p>Focuses on a star by itself. It shows the star size like Star full width half max; press <span class="b">RAW</span> and it tries
 five focus positions around the current one, measures the star at each and drives the lens to the sharpest.</p>
 <ul>
 <li>Focus roughly on infinity first, and put a bright star in the middle.</li>
@@ -166,7 +167,7 @@ five focus positions around the current one, measures the star at each and drive
 format: convert your photo to it on a computer (for example with GIMP, saved as 24-bit binary PPM) and put it on the
 card under that name.</p>
 
-<h3 id="astrotracer">AstroTracer % <span class="tag">mod · restart</span></h3>
+<h3 id="astrotracer">AstroTracer speed <span class="tag">mod · restart</span></h3>
 <p>The speed of the camera's AstroTracer, in % of the sky's motion (25–100, default 50). At 100 the stars stay points
 and the landscape blurs; at <b>50</b> both are a little soft, so one shot holds a sharp-looking landscape and stars.
 The AstroTracer itself works as usual (with the O-GPS1 unit).</p>
@@ -201,17 +202,17 @@ new mode.</li>
 <i>KPHB/MJPEG.INI</i>.</li>
 </ul>
 
-<h3 id="bitrate">Bitrate % <span class="tag">mod · restart</span></h3>
+<h3 id="bitrate">Movie bitrate <span class="tag">mod · restart</span></h3>
 <p>The bitrate of the camera's own movies, in % of stock (100–200, default 150): more detail in fine textures and
 movement, and bigger files: 150 % is one and a half times the stock bitrate. If recording stops by itself, the card is too slow: lower the value.</p>
 
-<h3 id="movieaf">Movie AF speed and Movie AF wobble % <span class="tag">mods · restart</span></h3>
+<h3 id="movieaf">Movie AF speed and Movie AF wobble <span class="tag">mods · restart</span></h3>
 <p>Tune the AF while a movie records.</p>
 <table>
 <tr><th>Mod</th><th>Range (default)</th><th>Stock camera</th><th>Effect</th></tr>
 <tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>800</td><td>How fast the focus moves. Faster follows quicker,
 slower looks smoother.</td></tr>
-<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>100</td><td>How far the AF rocks the focus back and forth to
+<tr><td>Movie AF wobble</td><td>25–150 (75)</td><td>100</td><td>How far the AF rocks the focus back and forth to
 find the direction. Less wobble is less visible in the video, but may find focus later.</td></tr>
 </table>
 
@@ -266,6 +267,6 @@ on the card as <i>KPHB/APPS/DOOM.KPH</i> and the shareware <i>DOOM1.WAD</i> as <
 href="ch13.xhtml#apps">More Apps &amp; Tools</a>). Without them the entry says <i>failed</i>.</p>
 
 <h2 id="settings-tab">In the settings tab</h2>
-<p><i>USB connect</i> (an app that tells the camera a USB cable is in, for a PTP connection without restarting; run it
-again for "out"), <i>USB as stock</i> and <i>DebugMode label</i> are on the settings tab: see <a
+<p><i>USB</i> (debug or stock at the next start; OK tells the camera a USB cable is in, for a PTP connection without
+restarting, and again for "out") and <i>DebugMode label</i> are on the settings tab: see <a
 href="ch10.xhtml">Settings &amp; USB</a>.</p>

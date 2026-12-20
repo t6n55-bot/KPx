@@ -149,7 +149,7 @@ an explanation line for every entry, six colour themes. Settings are saved at on
 stacking, fine focus, Star AF, star size, AstroTracer calibration, astro processing, MJPEG video up to 3K, grad ND,
 USER mode banks, Doom (your own files) and more.</td><td><a href="#ch08">Mods &amp; Apps</a></td></tr>
 <tr><td>Camera mods</td><td>1.3× / 1.7× crop, five-step AF.C sensitivity, LV AF speed, eye choice for face AF, AF
-range limit, movie bitrate and movie AF, zebra levels, AstroTracer half speed, USB as stock. All off by default.</td>
+range limit, movie bitrate and movie AF, zebra levels, AstroTracer half speed, USB as a normal drive. All off by default.</td>
 <td><a href="#ch08">Mods &amp; Apps</a></td></tr>
 <tr><td>More tools</td><td>Tethering with Prism Studio and an emulator of the camera, from the pentax-kp-fw
 project KPx is built on. Not on the KPx card.</td>
@@ -215,7 +215,7 @@ screens.</b></li>
 
 <h2 id="ch02-usb">USB</h2>
 <p>While KPx runs, plugging in a USB cable switches the camera to a mode in which the connected computer can read and
-write the camera's memory. Do not connect it to a computer you do not trust. The mod <i>USB as stock</i> makes the
+write the camera's memory. Do not connect it to a computer you do not trust. <i>Settings › USB › stock</i> makes the
 camera a normal drive again (<a href="#ch10-usb">Settings tab</a>).</p>
 
 <h2 id="ch02-before-you-start">Before you start</h2>
@@ -631,11 +631,11 @@ class="b">RAW</span> (Fx) button as their trigger in live view.</p>
 <table><thead><tr><th>Topic</th><th>Apps</th></tr></thead>
 <tr><td>live view</td><td><a href="#ch09-histogram">Histogram</a>, <a href="#ch09-tonecurve">Tone curve</a>, <a href="#ch09-tracker">Subject tracker</a></td></tr>
 <tr><td>focus &amp; af</td><td><a href="#ch09-focusstack">Focus stack</a>, <a href="#ch09-finefocus">Fine focus</a> (run), <a href="#ch09-afhv">AF point H/V</a></td></tr>
-<tr><td>astro</td><td><a href="#ch09-starfwhm">Star FWHM</a>, <a href="#ch09-staraf">Star AF</a>, <a href="#ch09-astro3">Astrotracer T3</a>, <a href="#ch09-astroproc">Astro process</a> (run)</td></tr>
+<tr><td>astro</td><td><a href="#ch09-starfwhm">Star full width half max</a>, <a href="#ch09-staraf">Star AF</a>, <a href="#ch09-astro3">Astrotracer T3</a>, <a href="#ch09-astroproc">Astro process</a> (run)</td></tr>
 <tr><td>movie</td><td><a href="#ch09-mjpeg">MJPEG video</a></td></tr>
 <tr><td>image</td><td><a href="#ch09-gradnd">Grad ND</a> (run)</td></tr>
 <tr><td>tools</td><td><a href="#ch09-fxhold">Fx while pressed</a>, <a href="#ch09-userbox">User box</a> (run), <a href="#ch09-doom">Doom</a> (run, not included)</td></tr>
-<tr><td>settings tab</td><td>USB connect (run)</td></tr>
+<tr><td>settings tab</td><td>USB: OK connects now (run)</td></tr>
 </table>
 <p>Each app is described in <a href="#ch09">Mods</a>.</p>
 
@@ -646,13 +646,13 @@ the entry, as a reminder that it takes effect at the next power-on. The value sh
 on.</p>
 <table><thead><tr><th>Topic</th><th>Camera mods</th></tr></thead>
 <tr><td>live view</td><td><a href="#ch09-zebra">Zebra high, Zebra low</a></td></tr>
-<tr><td>focus &amp; af</td><td><a href="#ch09-afc">AF.C Sensitivity</a>, <a href="#ch09-lvaf">LV AF speed</a>, <a href="#ch09-eyeaf">Eye AF (LV face)</a>, <a href="#ch09-focuslimit">Focus Limit pls</a></td></tr>
-<tr><td>astro</td><td><a href="#ch09-astrotracer">AstroTracer %</a></td></tr>
-<tr><td>movie</td><td><a href="#ch09-bitrate">Bitrate %</a>, <a href="#ch09-movieaf">Movie AF speed, Movie AF wobble %</a></td></tr>
+<tr><td>focus &amp; af</td><td><a href="#ch09-afc">AF.C Sensitivity</a>, <a href="#ch09-lvaf">LV AF speed</a>, <a href="#ch09-eyeaf">Eye AF (LV face)</a>, <a href="#ch09-focuslimit">Focus limit pulses</a></td></tr>
+<tr><td>astro</td><td><a href="#ch09-astrotracer">AstroTracer speed</a></td></tr>
+<tr><td>movie</td><td><a href="#ch09-bitrate">Movie bitrate</a>, <a href="#ch09-movieaf">Movie AF speed, Movie AF wobble</a></td></tr>
 <tr><td>image</td><td><a href="#ch09-crop">Crop 4:3 -&gt;</a></td></tr>
 </table>
 <p>Each mod, with its range and default, is described in <a href="#ch09">Mods</a>.</p>
-<p><i>USB as stock</i> is on the settings tab (<a href="#ch10-usb">Settings &amp; USB</a>).</p>
+<p>The <i>USB</i> row (stock or debug, and connect) is on the settings tab (<a href="#ch10-usb">Settings &amp; USB</a>).</p>
 
 <h2 id="ch08-enable">Switching a mod on</h2>
 <ol class="steps">
@@ -666,7 +666,7 @@ on.</p>
 <p class="nt">NOTES</p>
 <ul>
 <li>The apps and mods that drive the focus motor, the stabiliser or the movie encoder are untested on a camera.
-Before one starts, a red <i>untested! proceed with caution!</i> box asks: <i>cancel</i> or <i>ok</i> (LEFT/RIGHT,
+Before one starts, a red <i>Untested! Proceed with caution!</i> box asks: <i>cancel</i> or <i>ok</i> (LEFT/RIGHT,
 then OK; cancel is selected). The list is in <a href="#ch09">Mods</a>.</li>
 <li>A mod that drives the lens or the stabiliser (focus limit, AF speeds, AstroTracer) can make noises or behave
 oddly with some lenses. Try it with a lens you know, on a table, before you take it out.</li>
@@ -683,9 +683,10 @@ for. How the tab itself works, and how to switch a mod on, is in <a href="#ch08"
 <li><b>Apps</b> start at once. An <i>on/off</i> app is an overlay that runs beside the camera, mostly in live view;
 a <i>run</i> app takes the screen until you leave it.</li>
 <li><b>Untested on a camera, drives the hardware:</b> Fine focus, Focus stack, Star AF, Astrotracer T3, MJPEG video and
-the mods LV AF speed, Focus Limit pls, Bitrate %, Movie AF speed, Movie AF wobble % and AstroTracer %. Starting one
-or switching it on first shows a red <i>untested! proceed with caution!</i> box: <i>cancel</i> is selected,
-RIGHT then OK goes ahead. Stopping or switching off needs no confirmation.</li>
+the mods LV AF speed, Focus limit pulses, Movie bitrate, Movie AF speed, Movie AF wobble and AstroTracer speed. Starting one
+or switching it on first shows a red <i>Untested! Proceed with caution! Switch off and/or pull battery if camera gets stuck.</i> box:
+<i>cancel</i> is selected, RIGHT then OK goes ahead. Stopping or switching off needs no confirmation, and neither does
+an overlay that cannot start because another one runs.</li>
 <li><b>Camera mods</b> (tag <i>restart</i>) apply from the next power-on, and only with <i>settings › Mods at
 boot</i> on.</li>
 <li>Most of it is tested in the emulator, not all on a camera. Try one thing at a time. A start without the card is
@@ -790,23 +791,23 @@ Range 5000–12000, default 9000. Higher is faster, but the AF may overshoot and
 <p>When live view face detection finds both eyes, it focuses on the <b>right</b> or the <b>left</b> one, as you
 choose. If that eye is not found, it takes the other. Off: the camera picks, as stock.</p>
 
-<h3 id="ch09-focuslimit">Focus Limit pls <span class="tag">mod · restart</span></h3>
+<h3 id="ch09-focuslimit">Focus limit pulses <span class="tag">mod · restart</span></h3>
 <p>Limits how far the AF may drive the lens in one go, in motor pulses (500–16000, default 3000). The AF then stays
 near the current distance instead of running through the whole range when it loses the subject. Too low, and a
 subject at a very different distance cannot be reached; raise it then.</p>
 
 <h2 id="ch09-astro">Astro</h2>
 
-<h3 id="ch09-starfwhm">Star FWHM <span class="tag">app · on/off</span></h3>
+<h3 id="ch09-starfwhm">Star full width half max <span class="tag">app · on/off</span></h3>
 <p>A focus aid for stars. In live view it finds the brightest star in the middle of the picture and shows its size
-(FWHM, in pixels), the best size so far and a sharpness bar. <b>The smaller the number, the sharper.</b></p>
+(FWHM: full width at half maximum, the width of the star where it is half as bright as its centre, in pixels), the best size so far and a sharpness bar. <b>The smaller the number, the sharper.</b></p>
 <ol class="steps">
 <li>Put a bright star in the middle of the picture and start live view.</li>
 <li>Turn the focus slowly until the number is as small as it gets, then come back to the best value.</li>
 </ol>
 
 <h3 id="ch09-staraf">Star AF <span class="tag">app · on/off</span></h3>
-<p>Focuses on a star by itself. It shows the star size like Star FWHM; press <span class="b">RAW</span> and it tries
+<p>Focuses on a star by itself. It shows the star size like Star full width half max; press <span class="b">RAW</span> and it tries
 five focus positions around the current one, measures the star at each and drives the lens to the sharpest.</p>
 <ul>
 <li>Focus roughly on infinity first, and put a bright star in the middle.</li>
@@ -837,7 +838,7 @@ five focus positions around the current one, measures the star at each and drive
 format: convert your photo to it on a computer (for example with GIMP, saved as 24-bit binary PPM) and put it on the
 card under that name.</p>
 
-<h3 id="ch09-astrotracer">AstroTracer % <span class="tag">mod · restart</span></h3>
+<h3 id="ch09-astrotracer">AstroTracer speed <span class="tag">mod · restart</span></h3>
 <p>The speed of the camera's AstroTracer, in % of the sky's motion (25–100, default 50). At 100 the stars stay points
 and the landscape blurs; at <b>50</b> both are a little soft, so one shot holds a sharp-looking landscape and stars.
 The AstroTracer itself works as usual (with the O-GPS1 unit).</p>
@@ -871,16 +872,16 @@ new mode.</li>
 <i>KPHB/MJPEG.INI</i>.</li>
 </ul>
 
-<h3 id="ch09-bitrate">Bitrate % <span class="tag">mod · restart</span></h3>
+<h3 id="ch09-bitrate">Movie bitrate <span class="tag">mod · restart</span></h3>
 <p>The bitrate of the camera's own movies, in % of stock (100–200, default 150): more detail in fine textures and
 movement, and bigger files: 150 % is one and a half times the stock bitrate. If recording stops by itself, the card is too slow: lower the value.</p>
 
-<h3 id="ch09-movieaf">Movie AF speed and Movie AF wobble % <span class="tag">mods · restart</span></h3>
+<h3 id="ch09-movieaf">Movie AF speed and Movie AF wobble <span class="tag">mods · restart</span></h3>
 <p>Tune the AF while a movie records.</p>
 <table><thead><tr><th>Mod</th><th>Range (default)</th><th>Stock camera</th><th>Effect</th></tr></thead>
 <tr><td>Movie AF speed</td><td>400–2500 (1250)</td><td>800</td><td>How fast the focus moves. Faster follows quicker,
 slower looks smoother.</td></tr>
-<tr><td>Movie AF wobble %</td><td>25–150 (75)</td><td>100</td><td>How far the AF rocks the focus back and forth to
+<tr><td>Movie AF wobble</td><td>25–150 (75)</td><td>100</td><td>How far the AF rocks the focus back and forth to
 find the direction. Less wobble is less visible in the video, but may find focus later.</td></tr>
 </table>
 
@@ -933,8 +934,8 @@ on the card as <i>KPHB/APPS/DOOM.KPH</i> and the shareware <i>DOOM1.WAD</i> as <
 href="#ch13-apps">More Apps &amp; Tools</a>). Without them the entry says <i>failed</i>.</p>
 
 <h2 id="ch09-settings-tab">In the settings tab</h2>
-<p><i>USB connect</i> (an app that tells the camera a USB cable is in, for a PTP connection without restarting; run it
-again for "out"), <i>USB as stock</i> and <i>DebugMode label</i> are on the settings tab: see <a
+<p><i>USB</i> (debug or stock at the next start; OK tells the camera a USB cable is in, for a PTP connection without
+restarting, and again for "out") and <i>DebugMode label</i> are on the settings tab: see <a
 href="#ch10">Settings &amp; USB</a>.</p>
 </section><section id="ch10" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
 <p class="lead">The settings tab holds the launcher's own settings. Every change is saved at once.</p>
@@ -952,8 +953,9 @@ held with <span class="b">GREEN</span> to open the launcher. Works at once. Fx2 
 launcher, and the camera's own reaction to the button (its menu, say) may show first.</td></tr>
 <tr><td>DebugMode label</td><td>on / off</td><td>The red DebugMode label on the screen. After a restart, with
 <i>Mods at boot</i> on.</td></tr>
-<tr><td>USB as stock</td><td>on / off (off)</td><td>With a USB cable in, the camera is a normal drive or PTP device
-instead of PC DEBUG. After a restart, with <i>Mods at boot</i> on.</td></tr>
+<tr><td>USB</td><td>debug / stock (debug); OK: connect</td><td>LEFT/RIGHT: with a USB cable in, the camera is a
+debug connection (PC DEBUG) or, with <i>stock</i>, a normal drive or PTP device. After a restart, with <i>Mods at
+boot</i> on. OK starts a PTP connection now, without a restart (the former <i>USB connect</i>).</td></tr>
 <tr><td>KPx, board, uptime</td><td>to read</td><td>Version, board and uptime (<a href="#board">below</a>).</td></tr>
 <tr><td>Key tester</td><td>to read</td><td>Shows the buttons held (<a href="#keys">below</a>).</td></tr>
 </table>
@@ -976,7 +978,7 @@ on. It comes back when you start without the card, and it is gone for good only 
 <p>With the unlock on, the camera treats a USB cable as a debug connection: the screen shows <b>PC DEBUG</b>, and
 while KPx runs the connected computer can read and write the camera's memory. Do not connect it to a computer you do
 not trust.</p>
-<p>To copy photos over USB as usual, switch <i>USB as stock</i> on (with <i>Mods at boot</i> on) and restart. Or take
+<p>To copy photos over USB as usual, set <i>USB</i> to <i>stock</i> (with <i>Mods at boot</i> on) and restart. Or take
 the card out and use a card reader.</p>
 </section><section id="ch11" class="chap"><h1><span class="tab">FILM GUIDE</span>Film Guide</h1>
 <p class="lead">What each look is, preset by preset and set by set, and which one to reach for. Looks marked
@@ -1174,7 +1176,7 @@ without the card: the camera is stock.</td></tr>
 tab</a>). Restart the camera.</td></tr>
 <tr><td>The camera hangs and does not switch off.</td><td>Take the battery out, put it back, and start once without the
 card.</td></tr>
-<tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or switch <i>USB as stock</i> on
+<tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or set <i>settings › USB</i> to <i>stock</i>
 (<a href="#ch10-usb">USB</a>).</td></tr>
 </table>
 

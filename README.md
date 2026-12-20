@@ -122,7 +122,7 @@ the card at once. The bottom third of the screen explains the selected entry. Th
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start. What drives the focus motor, the stabiliser or the movie
   encoder (Fine focus, Focus stack, Star AF, Astrotracer T3, MJPEG video, the AF speed, focus limit, bitrate and
-  AstroTracer mods) is untested on a camera: a red *untested! proceed with caution!* box asks first (cancel / ok).
+  AstroTracer mods) is untested on a camera: a red *Untested! Proceed with caution!* box asks first (cancel / ok).
 - **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
   the hotkey (GREEN + AF, Fx1, Fx2, Fx3 or MENU), the DebugMode label, USB; at the end the board and a key tester.
 
@@ -133,9 +133,9 @@ blue, mods mint, settings yellow, crash pink). Each card you build gets the web 
 pink, blue or mixed.
 
 **Apps** (mods tab, from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw)): Histogram, Tone curve
-and Subject tracker for live view; Focus stack, Fine focus and AF point H/V; Star FWHM, Star AF, Astrotracer T3 and
-Astro process; MJPEG video (up to 3K, slow motion); Grad ND; Fx while pressed, User box and Doom; USB connect on the
-settings tab. Doom's files are not included: put your own build as `KPHB/APPS/DOOM.KPH` and the shareware
+and Subject tracker for live view; Focus stack, Fine focus and AF point H/V; Star full width half max, Star AF, Astrotracer T3 and
+Astro process; MJPEG video (up to 3K, slow motion); Grad ND; Fx while pressed, User box and Doom; on the settings
+tab, USB (stock or debug at the next start; OK connects now). Doom's files are not included: put your own build as `KPHB/APPS/DOOM.KPH` and the shareware
 `DOOM1.WAD` as `KPHB/DOOM1.WAD` on the card (manual, chapter 12). Apps tagged *on/off* are overlays: OK starts and stops them, one at a time, and they show in live view.
 Apps tagged *run* take the screen until you leave them. Most are tested in the emulator, not all on a camera; Focus
 stack, Fine focus, Star AF and Astrotracer T3 drive the focus motor or the stabiliser.
