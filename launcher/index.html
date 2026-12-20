@@ -57,7 +57,7 @@
   <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>The four-way controller: tabs on the tab bar, entries in the list, values with left/right.</td></tr>
   <tr><td><kbd>Enter</kbd></td><td>OK: run or switch the entry (on the tab bar: go into the list).</td></tr>
   <tr><td><kbd>I</kbd></td><td>INFO: the next tab.</td></tr>
-  <tr><td><kbd>Esc</kbd></td><td>MENU: close the launcher. <kbd>G</kbd> or <kbd>Enter</kbd> opens it again (GREEN + AF on the camera).</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>MENU: close the launcher. <kbd>G</kbd> or <kbd>Enter</kbd> opens it again (GREEN + +/- on the camera).</td></tr>
   <tr><td>Mouse</td><td>Click a tab, or an entry to select it. Click it again for OK; on its value, the left half steps down and the right half steps up. The wheel scrolls.</td></tr>
 </table>
 
@@ -65,7 +65,7 @@
 <script>
 "use strict";
 const SAVE = "kpx-launcher-card";                 // the files the menu writes, kept in localStorage
-const KEPT = ["THEME.CFG", "MODS.INI", "MODS.OFF", "STYLE.CFG", "LUT.OFF", "AUTO.ON"].map(n => "C:\\KPHB\\" + n);
+const KEPT = ["THEME.CFG", "MODS.INI", "MODS.OFF", "STYLE.CFG", "LUT.OFF", "AUTO.ON", "HOTKEY.CFG"].map(n => "C:\\KPHB\\" + n);
 const KEY = { up: 0, down: 1, left: 2, right: 3, ok: 4, info: 5 };       // sim_key
 const CAM = { 0: 3, 1: 4, 2: 1, 3: 2, 4: 0, 5: 5 };                     // sim_key -> KPHB_KEY_* (the key tester)
 const lcd = document.getElementById("lcd"), ctx = lcd.getContext("2d");
@@ -136,7 +136,7 @@ function show() {
     ctx.fillStyle = "#9a9a9a"; ctx.font = "600 30px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.fillText("The camera's screen", 360, 220);
     ctx.font = "500 22px system-ui, sans-serif";
-    ctx.fillText("GREEN + AF (G, or Enter) opens the KPx launcher", 360, 262);
+    ctx.fillText("GREEN + +/- (G, or Enter) opens the KPx launcher", 360, 262);
   }
 }
 
