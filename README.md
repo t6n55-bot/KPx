@@ -18,10 +18,6 @@ command. The download contains code only.
 **Try the launcher** in your browser: [t6n55-bot.github.io/KPx/launcher](https://t6n55-bot.github.io/KPx/launcher/),
 the same menu program as on the camera, with every tab, entry and theme.
 
-<p>
-  <img src="images/launcher-mods.jpg" width="98%" alt="The KPx launcher on a Pentax KP, mods tab">
-</p>
-
 ## Read before you use it
 
 - **Experimental, partly tested on one KP. It mostly works.** It has hung the camera: once it took pulling the
