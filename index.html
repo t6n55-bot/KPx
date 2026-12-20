@@ -56,7 +56,10 @@
   ol.steps span.small { display: block; font-size: .3em; letter-spacing: 0; font-weight: 500; line-height: 1.35; margin-top: .4em; max-width: 46em; }
   .manual { margin: 0; }
   .manual a.m { color: var(--hi); text-decoration: none; }
-  .manual span.small { display: block; font-size: .3em; letter-spacing: 0; font-weight: 500; line-height: 1.35; margin-top: .4em; max-width: 46em; }
+  .manual ol.sub { margin: .5em 0 .6em; padding-left: 1.4em; }
+  .manual ol.sub li { margin: 0 0 .25em; }
+  .manual details.more p { margin: .4em 0 0; }
+  .manual span.small, .manual div.small { display: block; font-size: .3em; letter-spacing: 0; font-weight: 500; line-height: 1.35; margin-top: .4em; max-width: 46em; }
   .manual span.small a { color: var(--fg); }
   #disclaimer { margin-top: 10vw; padding-top: 2em; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; color: #c8c8c8; max-width: 52em; }
   #disclaimer h2 { font-size: 2.2em; color: var(--fg); margin: 0 0 .6em; letter-spacing: -.02em; }
@@ -171,15 +174,22 @@
 <p class="manual big"><a class="m" href="launcher/">Preview</a>
   <span class="small">Try a simluation of the menu in your browser.</span></p>
 </br>
-<p class="manual big" id="uninstall"><a class="m" href="manual/#ch03-uninstall">Uninstall</a>
-  <span class="small">If you want to uninstall KPx from your camera. Steps: MENU, turn the front dial to the
-    <b>TEST MODE</b> tab, choose <b>DEBUG MODE DISABLE</b>, select <i>Disable Debug Mode</i> and press OK. Do not
-    touch the other options in Test Mode! Switch the camera off and on again. The red DebugMode label and the TEST
-    MODE tab should be gone, and the launcher should not work anymore. From now on the camera ignores KPx on a card;
-    delete the <i>KPHB</i> and <i>script</i> folders from it. Nothing else needs undoing: the looks, the launcher and
-    the mods only ever changed the camera's working memory. Camera settings stay as they are, like any setting you
-    change: the Custom Image you picked, and what the apps <i>AF point H/V</i> (AF point, AF area) and <i>User
-    box</i> (a loaded settings bank) set. <i>Fx while pressed</i> puts its setting back when you let go.</span></p>
+<div class="manual big" id="uninstall"><a class="m" href="manual/#ch03-uninstall">Uninstall</a>
+  <div class="small">If you want to uninstall KPx from your camera.
+    <details class="more">
+      <summary>Show the steps</summary>
+      <ol class="sub">
+        <li>MENU, turn the front dial to the <b>TEST MODE</b> tab, choose <b>DEBUG MODE DISABLE</b>, select <i>Disable
+          Debug Mode</i> and press OK. Do not touch the other options in Test Mode!</li>
+        <li>Switch the camera off and on again. The red DebugMode label and the TEST MODE tab should be gone, and the
+          launcher should not work anymore. From now on the camera ignores KPx on a card.</li>
+        <li>Delete the <i>KPHB</i> and <i>script</i> folders from the card.</li>
+      </ol>
+      <p>Nothing else needs undoing: the looks, the launcher and the mods only ever changed the camera's working memory.
+        Camera settings stay as they are, like any setting you change: the Custom Image you picked, and what the apps
+        <i>AF point H/V</i> (AF point, AF area) and <i>User box</i> (a loaded settings bank) set. <i>Fx while
+        pressed</i> puts its setting back when you let go.</p>
+    </details></div></div>
 
 <section id="disclaimer">
   <h2>FYI</h2>

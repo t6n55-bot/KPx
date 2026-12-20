@@ -120,7 +120,9 @@ the card at once. The bottom third of the screen explains the selected entry. Th
 - **looks**: look set, strength, 3D LUTs; below them the look of each Custom Image preset with a description. OK
   on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a 3D LUT look.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
-  app; entries tagged *restart* are camera mods, applied at the next start.
+  app; entries tagged *restart* are camera mods, applied at the next start. What drives the focus motor, the stabiliser or the movie
+  encoder (Fine focus, Focus stack, Star AF, Astrotracer T3, MJPEG video, the AF speed, focus limit, bitrate and
+  AstroTracer mods) is untested on a camera: a red *untested! proceed with caution!* box asks first (cancel / ok).
 - **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
   the hotkey (GREEN + AF, Fx1, Fx2, Fx3 or MENU), the DebugMode label, USB; at the end the board and a key tester.
 
