@@ -261,18 +261,20 @@ ol.steps > li::before {{ content: counter(st); position: absolute; left: -6mm; t
 .figs > .lcd:first-child {{ padding-left: 0; }} .figs > .lcd:last-child {{ padding-right: 0; }}
 .lcd img {{ border-radius: 1.6mm; }}
 .screen {{ font-size: 7pt; border-radius: 1.6mm; break-inside: avoid; }}
-section.cover {{ page: cover; background: #000; color: #fff; height: 210mm; padding: 22mm 14mm 0; box-sizing: border-box;
-  position: relative; }}
-.cover .top {{ letter-spacing: .25em; font-size: 7pt; color: #bbb; }}
-.cover .k {{ font-size: 78pt; font-weight: 800; letter-spacing: -3pt; line-height: 1; margin-top: 14mm; }}
+section.cover {{ page: cover; }}
+/* the cover: the e-reader cover's design at A5 */
+section.cover, div.cover {{ background: #000; color: #fff; width: 148mm; height: 210mm; position: relative; padding: 0;
+  box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }}
+.cover .k {{ position: absolute; left: 10.6mm; top: 25.9mm; font-size: 40.7mm; font-weight: 800; letter-spacing: -1.73mm;
+  line-height: 1; margin: 0; }}
 .cover .k i {{ color: {MINT}; }}
-.cover .sub {{ font-size: 14pt; line-height: 1.25; margin-top: 4mm; width: 118mm; }}
-.cover .rule {{ width: 32mm; border-top: 1.5pt solid {MINT}; margin: 10mm 0 5mm; }}
-.cover .man {{ font-weight: bold; letter-spacing: .18em; font-size: 10pt; }}
-.cover .fw {{ color: #bbb; letter-spacing: .08em; margin-top: 2mm; }}
-.cover .photo {{ position: absolute; left: 14mm; right: 14mm; bottom: 30mm; height: 62mm;
-  background: url('{(IMAGES / "launcher-mods.jpg").as_uri()}') center 72% / cover no-repeat; border-radius: 1.6mm; }}
-.cover .ed {{ position: absolute; left: 14mm; bottom: 18mm; font-weight: bold; letter-spacing: .2em; font-size: 7.5pt; }}
+.cover .sub {{ position: absolute; left: 11.3mm; top: 74mm; width: 123mm; font-size: 7.9mm; line-height: 1.15; margin: 0;
+  color: #fff; max-width: none; }}
+.cover .rule {{ position: absolute; left: 11.3mm; top: 101.1mm; width: 37mm; border-top: 1mm solid {MINT}; margin: 0; }}
+.cover .man {{ position: absolute; left: 11.3mm; top: 108.5mm; font-weight: bold; letter-spacing: .18em; font-size: 4.93mm; }}
+.cover .fw {{ position: absolute; left: 11.3mm; top: 116.5mm; font-size: 3.95mm; letter-spacing: .08em; color: #bbb;
+  margin: 0; }}
+.cover .ed {{ position: absolute; left: 11.3mm; bottom: 19mm; font-weight: bold; letter-spacing: .2em; font-size: 3.58mm; }}
 section.about {{ page: front; break-before: page; font-size: 8pt; }}
 section.about h1 {{ display: none; }}
 section.toc {{ page: front; break-before: page; }}
@@ -293,10 +295,9 @@ def build_pdf(out):
     chapters = []
     for n in CH[1:]:
         chapters.append(f'<section id="{n}" class="chap" style="page: tab{TAB_OF[n]}">{merged(n)}</section>')
-    cover = (f'<section class="cover"><div class="top">PENTAX KP · FIRMWARE 1.31</div>'
-             f'<div class="k">KP<i>x</i></div><div class="sub">{SUB}</div><div class="rule"></div>'
-             f'<div class="man">USER\'S MANUAL</div><div class="fw">For Pentax KP firmware 1.31 only</div>'
-             f'<div class="photo"></div><div class="ed">{EDITION.upper()} · KPx V{VERSION}</div></section>')
+    cover = (f'<section class="cover"><div class="k">KP<i>x</i></div><div class="sub">{SUB}</div><div class="rule"></div>'
+             f'<div class="man">USER\'S MANUAL</div><div class="fw">FOR PENTAX KP FIRMWARE 1.31 ONLY</div>'
+             f'<div class="ed">PRINT EDITION · {EDITION.upper()} · KPx V{VERSION}</div></section>')
     toc = "".join(f'<li><a href="#{n}">{esc(heads(n)[0])}</a></li>' for n in CH[1:])
     doc = (f'<html lang="en"><head><meta charset="utf-8"/><title>{esc(TITLE)}</title></head><body>{cover}'
            f'<section class="about">{merged("about")}</section>'

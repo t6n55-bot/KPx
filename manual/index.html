@@ -228,7 +228,7 @@ software maker. No manufacturer's firmware or data is part of KPx: the looks are
 paper and camera names are trademarks of their owners and only say what a look imitates. No endorsement.</p>
 </section><section id="ch03" class="chap"><h1><span class="tab">INSTALL</span>Installation</h1>
 <p class="lead">Three steps: build the card files, unlock the camera once, and put KPx on the card. After that you
-only switch the camera on.</p>
+only switch the camera on. To remove it again, see <a href="#ch03-uninstall">Uninstalling KPx</a>.</p>
 
 <h2 id="ch03-overview">Overview</h2>
 <table><thead><tr><th>Step</th><th>What</th><th>How often</th></tr></thead>
@@ -325,7 +325,7 @@ repeated.</li>
 <tr><td>Stock, for now</td><td>Switch off and take the card out, or put in another card. The camera starts
 stock.</td></tr>
 <tr><td>This card without KPx</td><td>Delete the <i>KPHB</i> and <i>script</i> folders from it.</td></tr>
-<tr><td>Stock for good</td><td>Also switch the unlock off (below). Then the red label is gone too.</td></tr>
+<tr><td>Stock for good</td><td>Uninstall KPx: switch the unlock off and clean the card (<a href="#ch03-uninstall">Uninstalling KPx</a>). Then the red label is gone too.</td></tr>
 </table>
 
 <h2 id="ch03-unlock-off">Switching the unlock off</h2>
@@ -339,6 +339,22 @@ stock.</td></tr>
 <p><b>Or with a card:</b> copy the contents of <i>undo-unlock</i> to the top level of an empty card and start the
 camera once with it, the same way as the unlock (steps 2 to 6 of <a href="#ch03-unlock">Unlocking the
 camera</a>). Then check that the red label is gone.</p>
+
+<h2 id="ch03-uninstall">Uninstalling KPx</h2>
+<p>KPx itself is never stored in the camera: it is loaded from the card at each start and is gone when the camera is
+off. The one thing the camera keeps is the unlock (script mode and debug mode). To remove KPx completely:</p>
+<ol class="steps">
+<li><b>Switch the unlock off</b>, from the camera's menu or with the <i>undo-unlock</i> card
+(<a href="#ch03-unlock-off">Switching the unlock off</a>).</li>
+<li><b>Check it.</b> Switch off and on: the red DebugMode label is gone, the <b>TEST MODE</b> tab is gone, and
+<span class="b">GREEN</span> + <span class="b">AF</span> does nothing. From now on the camera ignores KPx on a
+card.</li>
+<li><b>Clean the card.</b> Delete the <i>KPHB</i> and <i>script</i> folders (and <i>DEVELOP.MOD</i> and
+<i>00078380.581</i>, if still there), or format the card in the camera. Your photos in <i>DCIM</i> can stay.</li>
+</ol>
+<p>Nothing else needs undoing: the mods only ever changed the camera's working memory. Photos you took keep their
+look, and camera settings you changed (such as the Custom Image you picked) stay as they are, as with any
+setting.</p>
 </section><section id="ch04" class="chap"><h1><span class="tab">INSTALL</span>Building Looks on Your Computer</h1>
 <p class="lead">The web page is the easy way. The same build also runs as one command on your own computer, which adds
 three more <i>modern</i> looks and lets you convert your own LUTs.</p>
@@ -816,9 +832,11 @@ Bright, stronger reds and fewer blues, with more contrast for a sense of depth.<
 <div class="note">
 <p class="nt">HOW CLOSE THEY ARE</p>
 <ul>
-<li>KPx takes the colour of each look from the KF firmware. The tone curve is that of Bright for all six, which is
-the look Pentax describes them against. So the colours match, but the contrast of Katen and Harubeni or the high key
-of Fuyuno are milder than on a KF or K-3 Mark III.</li>
+<li>KPx takes the colour and the tone of each look from the KF firmware. Pentax gives every look its own default
+key and contrast: Fuyuno is brighter, Katen has the most contrast, Satobi and Harubeni a little more than standard,
+Kyushu is a touch darker and Gold stays neutral. KPx builds each tone curve from these values the way the camera
+does. Four of the looks also carry highlight and shadow fine-tuning, which the camera uses only while its
+highlight/shadow adjustment is switched on; that is off by default, and KPx leaves it out as well.</li>
 <li>On Pentax's own cameras the four seasonal looks work only with the paired Limited lenses (Katen: DA 15 and
 D FA 21 Limited; Kyushu: FA 43, DA 21, 40 and 70 Limited; Fuyuno: FA 31 and DA 35 Macro Limited; Harubeni: FA 77
 and DA 20-40 Limited). With KPx they work with every lens.</li>

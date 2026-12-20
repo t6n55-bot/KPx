@@ -87,11 +87,26 @@ Copy the **contents** of a folder to the root of the card.
    **Back to stock.** KPx starts from the card at every power-on (the looks and any mods you switched on), not
    only when you press GREEN + AF. Nothing of it is stored in the camera. For now: switch off and take the card
    out, or use another card. To keep using this card without KPx: delete its `KPHB` and `script` folders. For
-   good: also switch the unlock off (below), then the red label is gone too.
+   good: also switch the unlock off (below), then the red label is gone too ([Uninstall](#uninstall)).
 
-**Switching the unlock off again:** MENU, turn the front dial to the **TEST MODE** tab, choose **DEBUG MODE
-DISABLE** (only that line), select *Disable Debug Mode*, OK, then switch off and on. Or boot once with the
-contents of `undo-unlock/` on an empty card. The red label must be gone.
+**Switching the unlock off again:** see [Uninstall](#uninstall) below.
+
+## Uninstall
+
+KPx itself is never stored in the camera: it is loaded from the card at each start and is gone when the camera
+is off. The one thing the camera keeps is the unlock (script mode and debug mode). To remove KPx completely:
+
+1. **Switch the unlock off.** MENU, turn the front dial to the **TEST MODE** tab, choose **DEBUG MODE DISABLE**
+   (only that line), select *Disable Debug Mode* and press OK. Or copy the contents of `undo-unlock/` to the top
+   level of an empty card and start the camera once with it, the same way as the unlock (battery out, card in,
+   door open, switch ON, battery in; the camera switches itself off).
+2. **Check it.** Switch off and on: the red DebugMode label is gone, the TEST MODE tab is gone, and GREEN + AF
+   does nothing. From now on the camera ignores KPx on a card.
+3. **Clean the card.** Delete the `KPHB` and `script` folders (and `DEVELOP.MOD` and `00078380.581`, if still
+   there), or format the card in the camera. Your photos in `DCIM` can stay.
+
+Nothing else needs undoing: the mods only ever changed the camera's working memory. Photos you took keep their
+look, and camera settings you changed (such as the Custom Image you picked) stay as they are, as with any setting.
 
 ## The launcher (KPx)
 
