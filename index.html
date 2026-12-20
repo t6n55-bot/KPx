@@ -101,13 +101,13 @@
 
 <ol class="steps big">
   <li>Unlock
-    <span class="small">Only needs to be done once. This switches on the camera's built-in script mode, so that it can scripts like KPx from
-      the card. It is a debug feature built into the camera, not a change to its firmware: the camera only keeps
-      a setting, and you can switch it off again at any time. Check first that the camera has firmware 1.31 installed.
+    <span class="small">Only needs to be done once. This enables the built-in Debug Mode and activates the camera's script mode. This is needed to run script based mods like KPx.
+      Not a firmware patch and fully reversible. Make sure that the camera has firmware 1.31 installed.
       <details class="more">
         <summary>Show the steps</summary>
         <ol class="sub">
-          <li>Put a card in your computer and copy the two files inside <b>1-unlock-once</b> (<i>00078380.581</i> and
+          <li>Build the files and download, then unzip <b>kp-card.zip</b>.
+          <li>Put a card in your computer and copy the files inside <b>1-unlock-once</b> (<i>00078380.581</i> and
             <i>DEVELOP.MOD</i>) to the top level of the card, not into a folder.</li>
           <li>With the camera switched off, take the battery out.</li>
           <li>Put the card in and leave the card door <b>open</b>.</li>
@@ -121,14 +121,14 @@
         and on (or see the card README).
       </details></span></li>
   <li>Install
-    <span class="small">Copy the built files to your card to allow running the launcher. Your firmware is not being flashed.  
+    <span class="small">Copy the built files to your card to allow running the launcher. Your firmware is not being flashed, fully reversible even without KPx installed.  
       <details class="more">
         <summary>Show the steps</summary>
         <ol class="sub">
           <li>Put the card back in your computer (or use any other card).</li>
           <li>Delete the two unlock files, <i>DEVELOP.MOD</i> and <i>00078380.581</i>. Left on the card, they would
             run the unlock again at every start.</li>
-          <li>Unzip <b>kp-card.zip</b> and copy everything inside <b>2-setup</b> (the folders <i>KPHB</i> and
+          <li>Copy everything inside <b>2-setup</b> (the folders <i>KPHB</i> and
             <i>script</i>) to the top level of the card. Do not copy the folder yourself. Your photos in <i>DCIM</i> can stay.</li>
           <li>Eject the card, put it in the camera, close the card door and switch on as usual.</li>
           <li>In the camera's own menu, keep <b>Shadow Correction</b> on (D-Range Settings): the looks only reach
