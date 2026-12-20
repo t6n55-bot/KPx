@@ -32,12 +32,15 @@ ADOBE_LUTS = {0: "Kodak 5218 Kodak 2383", 1: "Kodak 5218 Kodak 2395", 2: "Fuji R
 
 
 # The six looks of the Pentax KF: colour matrices (Q2.13, rows 8192; the KP's list has the same format), read from the
-# user's own KF 1.33 firmware (--kf) at these addresses of its main image. preset id -> (look, address). KF's per-look
-# tone defaults are not located, so all sit on the curve of Bright, which is what Pentax describes them against. Hue
-# stage off, as for the camera's own presets.
+# user's own KF 1.33 firmware (--kf) at these addresses of its main image. preset id -> (look, address, tone). Tone =
+# the look's default (key, contrast) on the KF, -4..+4 as on the camera; the KF builds its curve from them exactly as
+# the KP does, so the KP's curve generator gives each look its own KF curve. (The KF's highlight/shadow defaults only
+# apply with the camera's highlight/shadow adjustment switched on, which is off by default.) Hue stage off, as for the
+# camera's own presets.
 KF_SHA256 = "1454bbe4b16d66df0e7673cf665920b36e7c11046a44edd3dc79164e9bf28b1f"
-KF_LOOKS = {1: ("Gold", 0x40a27d4e), 3: ("Katen (summer sky)", 0x40a27d18), 8: ("Harubeni (spring)", 0x40a27d06),
-            6: ("Kyushu (autumns)", 0x40a27d2a), 5: ("Fuyuno (winter)", 0x40a27d3c), 10: ("Satobi", 0x40a27cf4)}
+KF_LOOKS = {1: ("Gold", 0x40a27d4e, (0, 0)), 3: ("Katen (summer sky)", 0x40a27d18, (0, 4)),
+            8: ("Harubeni (spring)", 0x40a27d06, (0, 2)), 6: ("Kyushu (autumns)", 0x40a27d2a, (-1, 1)),
+            5: ("Fuyuno (winter)", 0x40a27d3c, (3, 4)), 10: ("Satobi", 0x40a27cf4, (0, 2))}
 
 
 # unpacking a KP / KF update file: decompress(file bytes)[0] is the main image
@@ -86,7 +89,7 @@ def kf_matrices(path):
     data = path.read_bytes()
     assert hashlib.sha256(data).hexdigest() == KF_SHA256, f"{path}: not the Pentax KF 1.33 update file"
     main = decompress(data)[0]
-    out = {pid: (name, struct.unpack_from("<9h", main, a - kf.RAM)) for pid, (name, a) in KF_LOOKS.items()}
+    out = {pid: (name, struct.unpack_from("<9h", main, a - kf.RAM)) for pid, (name, a, _) in KF_LOOKS.items()}
     assert all(sum(q[3 * r:3 * r + 3]) == 8192 for _, q in out.values() for r in range(3)), "KF matrices not found"
     return out
 
@@ -196,7 +199,7 @@ def main(argv=None):
     adobe_dir, main_bin = opt("--adobe", ADOBE), opt("--main", kf.MAIN)
     kf_fw = opt("--kf", None)
     img = main_bin.read_bytes()
-    curves = kpcurves.preset_curves(img)
+    curves = kpcurves.preset_curves(img, [t for _, _, t in KF_LOOKS.values()] if kf_fw else ())
     stock_tone = img[kf.TONE - kf.RAM:kf.TONE - kf.RAM + 2 * kf.N]
     T = struct.unpack(f"<{kf.N}H", stock_tone)
     nat = [T[min(c, kf.N - 1)] for c in curves[0][1]]
@@ -245,12 +248,11 @@ def main(argv=None):
 
     if kf_fw:
         s = Set(k / "KF", img, curves)
-        bright = [T[min(c, kf.N - 1)] for c in curves[1][1]]
         for pid, (name, q) in kf_matrices(kf_fw).items():
             s.matrix(pid, q)
             (s.dir / f"P{pid:02d}.LK").write_bytes(kf.words_of(kf.stock_words(s.stock_sectors)))
-            s.tone(pid, bright)
-            s.rows.append((pid, name, "KF 1.33 matrix"))
+            s.tone(pid, [T[min(c, kf.N - 1)] for c in curves[("sliders",) + KF_LOOKS[pid][2]][1]])
+            s.rows.append((pid, name, "KF 1.33 colour and tone"))
         s.finish("Pentax KF looks")
 
     for d in ("MODERN", "ADOBE", "KF"):

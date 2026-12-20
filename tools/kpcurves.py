@@ -43,9 +43,12 @@ def interpolate(t, x):
     return (t[i] + (d // 64 if d >= 0 else -(-d // 64))) & 0xFFFF
 
 
-def preset_curves(main):
+def preset_curves(main, extra=()):
+    """extra: more (tone slider 1, tone slider 2) pairs, each returned under the key ("sliders", s1, s2)"""
     c = Curves(main)
     out = {pid: [c.run(GENERATOR, *s)] * 4 for pid, s in SLIDERS.items()}
+    for s in extra:
+        out[("sliders",) + tuple(s)] = [c.run(GENERATOR, *s)] * 4
     out[REVERSAL_ID] = [c.run(REVERSAL)] * 4
     neutral = c.run(GENERATOR)
     r, g, b = ([interpolate(c.table(n), x) for x in neutral] for n in CROSS_RGB)
