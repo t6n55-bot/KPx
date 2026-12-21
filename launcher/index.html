@@ -22,7 +22,7 @@
   .small { color: var(--dim); font-size: .9em; }
   .cam { background: #1b1b1b; border-radius: 22px; padding: 18px; box-shadow: 0 0 0 1px #2c2c2c inset; }
   canvas { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; background: #000; border-radius: 4px;
-           cursor: pointer; outline: none; }
+           cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
   canvas:focus-visible { box-shadow: 0 0 0 3px var(--hi); }
   .pad { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 16px; }
   .dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px; }
@@ -128,6 +128,7 @@ function seed(fresh) {
 
 function show() {
   document.documentElement.dataset.tab = sim.sim_tab();
+  lcd.style.touchAction = sim.sim_is_open() ? "none" : "auto";   // open: a vertical drag scrolls the list
   if (sim.sim_is_open()) {
     img.data.set(new Uint8Array(mem.buffer, sim.sim_frame(), 720 * 480 * 4));
     ctx.putImageData(img, 0, 0);
@@ -219,6 +220,28 @@ lcd.addEventListener("wheel", e => {
     movedAt = now;
   }
 }, { passive: false });
+
+// Touch: dragging up/down on the screen moves through the list (one entry per TSTEP pixels of the canvas). While the
+// launcher is open the canvas takes the vertical drag; closed, or from outside the canvas, the page scrolls as usual.
+const TSTEP = 36;
+let tY = null, tMoved = false;
+function touchLock() { lcd.style.touchAction = sim && sim.sim_is_open() ? "none" : "auto"; }
+lcd.addEventListener("pointerdown", e => {
+  if (e.pointerType !== "touch") return;
+  touchLock(); tY = e.clientY; tMoved = false;
+});
+lcd.addEventListener("pointermove", e => {
+  if (e.pointerType !== "touch" || tY === null || !sim || !sim.sim_is_open()) return;
+  const scale = lcd.getBoundingClientRect().height / 480;
+  const d = (e.clientY - tY) / scale;
+  if (Math.abs(d) < TSTEP) return;
+  tMoved = true;
+  key(d < 0 ? KEY.down : KEY.up);                    // finger up = list moves on, as on a phone
+  tY = e.clientY;
+});
+for (const ev of ["pointerup", "pointercancel"]) lcd.addEventListener(ev, () => { tY = null; setTimeout(touchLock, 0); });
+// a drag is not a tap
+lcd.addEventListener("click", e => { if (tMoved) { e.stopImmediatePropagation(); tMoved = false; } }, true);
 
 // on-screen buttons
 for (const b of document.querySelectorAll("button[data-k]")) {
