@@ -20,8 +20,8 @@ the same menu program as on the camera, with every tab, entry and theme.
 
 ## Read before you use it
 
-- **Experimental, partly tested on one KP. It mostly works.** It has hung the camera: once it took pulling the
-  battery to restart it. Use at your own risk; no warranty.
+- **Experimental, partly tested on real KP.** If camera hangs: take out the
+  battery and reinsert to restart it. Use at your own risk; no warranty.
 - **Firmware 1.31 only, and KPx checks it.** At every start the loader first reads the version the firmware
   reports ("PENTAX KP Version 1.31"). On any other version, or on another camera, it stops before it does
   anything: nothing is loaded and the camera starts stock. If the KPx menu does not open, check the version in
@@ -30,7 +30,7 @@ the same menu program as on the camera, with every tab, entry and theme.
   Switch off, take the card out, and the camera runs stock code again.
 - **What it does not undo:**
   - The one-time unlock turns on the camera's script mode and debug mode. The camera **saves these two settings
-    in its internal memory** until you switch them off again (below). A red "DebugMode" label shows meanwhile.
+    in its internal memory** until you switch them off again (see below). A red "DebugMode" label shows meanwhile.
   - With debug mode on, the menu has a factory **TEST MODE** tab. Do not open its test or adjustment screens.
   - Camera settings you change stay changed, as usual.
   - Files written to the card stay, and a look is baked into the JPEGs you take with it.
