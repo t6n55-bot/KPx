@@ -250,6 +250,12 @@ the film and menu additions.
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
 | other `tools/*.py` | Modules used by `build_looks.py` and the web page. |
 
+**Menu text editor:** open `launcher/editor.html` (no server needed) to change the texts, order and sizes of the
+launcher menu in fields beside a preview. It changes nothing on the camera: `change list` gives the changes for the
+launcher's source, `APPS.INI` the file for the card (apps only). After a new `menu.wasm`, bring the addresses in
+`launcher/editor-data.mjs` up to date and run it; `node launcher/editor-check.mjs` compares the preview with the
+real launcher pixel by pixel.
+
 ## Safety
 
 - Nothing here flashes the camera; anything loaded from the SD card is gone when the card is removed.

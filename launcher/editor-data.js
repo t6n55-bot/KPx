@@ -1,0 +1,867 @@
+// made by launcher/editor-data.mjs from menu.wasm and card.js: do not edit
+const SCREEN = {"hotkeys":["GREEN + AF/AE-L","GREEN + Fx1 (RAW)","GREEN + Fx2 (ERASE)","GREEN + Fx3 (+/-)","GREEN + MENU"],"logo":{"x":16,"y":4,"w":96,"h":32,"bits":"00000000000000000000000000ff007fe0ffffc00000000000ff00ffc0fffff00000000000ff01ff80fffff80000000001fe07fe01fffff80000000001fe0ffe01fffffc0000000001fe0ffc01fffffe0000000001fe1ff801ff83fe0000000003fc7fe003fe03fc0000000003fcffc003fc03fc0000000003fdff8003fc03fc1fe3e3ff03ffff8003fc03fc0ff1e7fe07ffff0007f807f80ff1fff807ffff8007fc0ff807f8fff007ffff8007fffff807fcffe007ffffc007fffff003fc7fc00fffff800fffffe003fc7f800fffffc00fffffc001fe3f000fffffc00fffff8000ff1e000ffe7fe00ffffe00007f8f001ffc7fc01ff0000000ff1f001ff87fe01fe00000007f8f801ff03ff01fe0000000ffc7801fe03ff01fe0000001ffe3c03fc03ff03fc0000007ffe3c03fc03ff03fc000000ffff3e03fc01ff83fc000001ffff1f03fc01ff83fc000003ffff8f07f801ff87f800000ffe7f8f07f801ff87f800001ffc3fc787f800ffc7f800001ff83fe7c000000000000000000000000"},"font":"000000183c66666666663c180000000000000000000000000000000000000000000000181818181818001818000000000000006464640000000000000000000000000012167f3c2cfe6c685800000000000010103c7c707c1e167e7c1000000000000060d0d072186e0b0b0e000000000000003c7460307bcfce7e7f000000000000001818180000000000000000000000000c1818183030301818180c00000000003010181818081818181030000000000000185e3c3c5a100000000000000000000000181818fe181818000000000000000000000000000000181818300000000000000000003c3c000000000000000000000000000000000018180000000000000006040c0c0818103020604000000000003c7e66667e66667e3c00000000000000387818181818187e7e000000000000007c7e060e0c18307e7e000000000000007c7e063c1c06067e7c000000000000000c1c3c2c6c7e7e0c0c000000000000007c7c607c7e06067e7c000000000000003c7c607c7e66667e3c000000000000007e7e0c0c0c18183030000000000000003c7e667c2e66667e3c000000000000003c6c66667e16067c780000000000000000000018180000181800000000000000000000181800001818183000000000000000061e70703e060000000000000000000000fe0000fe0000000000000000000000e0780e0e7ce000000000000000003c7e060c181810101800000000000000003c66ded2b292dec0623e0000000000183c3c2c647e6646c3000000000000007c7e66667c66667e7c000000000000001e3e60606060603e1e000000000000007c7e66666666667e7c000000000000007e7e607c7e60607e7e000000000000007e7e607c7e60606060000000000000001e7e60606e66663e3e000000000000006666667e7e66666666000000000000007e7c18181818187c7e000000000000003c3c0c0c0c0c0c7c7800000000000000666c7c78786c6c666700000000000000606060606060607e7e00000000000000e6e6fefedadac2c2c200000000000000666676765e4e4e4e46000000000000003c7e66666666667e3c000000000000007c7e66667e78606060000000000000003c7e66666666667e3c060000000000007c7e66667c7c6e6667000000000000003c7e60703c0e067e7c000000000000007e7e1818181818181800000000000000666666666666667e3c00000000000000c6666666643c3c3c3800000000000000c3c3dbda5a7e6e666600000000000000e6663c3c183c3c66c600000000000000c7666c3c3818181818000000000000007e7e0e0c1830707e7e0000000000001c1810101010101010101c000000000000406020301018080c0406020000000038181818181818181818380000000000183c7c46000000000000000000000000000000000000000000000000ff000020301800000000000000000000000000000000003c6e067e66667e0000000000006060607c7e6666667e7c0000000000000000001e3e6060603e1e0000000000000606063e7e6666666e3e0000000000000000003c7e667e60763e0000000000001e18187e3818181818180000000000000000003e7e6666667e3e067e7c0000006060607c7e66666666660000000000001818007818181818187e00000000000018180038181818181818181878000000606060666c78786c66660000000000007030303030303030181e000000000000000000fefedadadadada0000000000000000007c7e66666666660000000000000000003c7e6666667e3c0000000000000000007c7e6666667e7c6060600000000000003e7e6666667e3e0606060000000000003e3a30303030300000000000000000003c64703c066e7c0000000000000030307e38303030181e00000000000000000066666666666e3e0000000000000000006666662c3c3c18000000000000000000c3c3da5a7e6e66000000000000000000663c3c183c6c66000000000000000000e666663c3c3c181830700000000000007e0e0c1830707e0000000000000e1818181870381818181e00000000001818181818181818181818180000000070181818180e181818187000000000000000000000725e00000000000000","themes":[{"id":"mint","name":"electric mint","c":[4278190080,4278848010,4281482511,4282799637,4286750503,4291360060,4294967295,4294967295,4294967295,4294967295],"star":4278900479},{"id":"pink","name":"baby pink","c":[4278190080,4278848010,4280886336,4281938777,4285226662,4288975359,4294967295,4294967295,4294967295,4294967295],"star":4294937600},{"id":"blue","name":"plasma blue","c":[4278190080,4278848010,4282393344,4285545728,4290734336,4294937600,4294967295,4294967295,4294967295,4294967295],"star":4278900479},{"id":"yellow","name":"signal yellow","c":[4278190080,4278848010,4278400320,4278471513,4278684582,4278900479,4294967295,4294967295,4294967295,4294967295],"star":4294937600},{"id":"midnight","name":"midnight","c":[4279372298,4279897871,4283049510,4287126110,4291335834,4294960872,4294963200,4292226047,4278252287,4285443679],"star":4292226047},{"id":"mixed","name":"mixed","c":[4278190080,4278848010,4281482511,4282799637,4286750503,4291360060,4294967295,4294967295,4294967295,4294967295],"star":4278900479}]};
+const DEFAULT = {
+ "format": "kpx-menu-texts",
+ "version": 1,
+ "menu": "51a47796de03dd87",
+ "layout": {
+  "tabSize": 2,
+  "sectionSize": 2,
+  "labelSize": 2,
+  "valueSize": 2,
+  "descSize": 2,
+  "rowPitch": 34,
+  "rows": 6,
+  "descPitch": 30,
+  "valueX": 480,
+  "filmX": 330,
+  "textCase": "lower"
+ },
+ "tabs": [
+  {
+   "id": "looks",
+   "name": "looks",
+   "desc": "Select sets of looks, strength and 3D LUTs. Press OK to activate. Looks are also loaded into camera's image presets. Looks marked with * need 3D LUTs enabled.",
+   "rows": [
+    {
+     "id": "lookset",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Look set",
+     "desc": "The selected set of looks to be applied to the Custom Images of camera.",
+     "value": {
+      "options": [
+       "film",
+       "modern",
+       "luts",
+       "pentax kf",
+       "pentax"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "strength",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Strength",
+     "desc": "How much of the look set replaces the camera's look, 0 to 100 %. Re-select Custom Image in camera menu to apply.",
+     "value": {
+      "number": "100%"
+     }
+    },
+    {
+     "id": "luts",
+     "type": "entry",
+     "kind": "setting",
+     "label": "3D LUTs",
+     "desc": "Apply advanced 3D LUT film grading to JPEGs, adds ca. 4 s per shot processing time. Not supported by all looks.",
+     "check": true,
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "sec:presets",
+     "type": "section",
+     "text": "custom image presets"
+    },
+    {
+     "id": "preset:Bright",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Bright",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Gold 200 / Ektacolor Edge",
+       "desc": "Warm consumer colour negative: golden light, warm skin, gentle contrast. The holiday snapshot.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "Warm Gold",
+       "desc": "A warm golden cast over everything.",
+       "lut": "with"
+      },
+      "luts": {
+       "film": "Kodak 5218 Kodak 2395",
+       "desc": "Tungsten movie negative on a softer, cooler cinema print.",
+       "lut": "only"
+      },
+      "kf": {
+       "film": "Gold",
+       "desc": "Pentax KF: warm golden tones, rich and bright.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "The Pentax default: vivid, crisp and contrasty."
+      }
+     }
+    },
+    {
+     "id": "preset:Natural",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Natural",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Kodak 5218 / Kodak 2383",
+       "desc": "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off.",
+       "lut": "only"
+      },
+      "modern": {
+       "film": "Rich",
+       "desc": "Deep, dense colour.",
+       "lut": "with"
+      },
+      "luts": {
+       "film": "Kodak 5218 Kodak 2383",
+       "desc": "Tungsten movie negative on a warm cinema print: rich and contrasty.",
+       "lut": "only"
+      },
+      "stock": {
+       "desc": "Faithful colour, moderate contrast and saturation."
+      }
+     }
+    },
+    {
+     "id": "preset:Portrait",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Portrait",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Portra 400 / Portra Endura",
+       "desc": "Portrait colour negative: true, warm skin tones, low contrast, soft highlights.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "Soft Punch",
+       "desc": "Gentle contrast with a little more colour. Kind to people.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Fuji REALA 500D Kodak 2393",
+       "desc": "Daylight movie negative on a gentle print: natural colour.",
+       "lut": "only"
+      },
+      "stock": {
+       "desc": "Soft, warm skin tones and gentle contrast."
+      }
+     }
+    },
+    {
+     "id": "preset:Landscape",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Landscape",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Velvia 100",
+       "desc": "Landscape slide film: deep, saturated greens and blues, strong contrast.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "Forest Green",
+       "desc": "Rich greens and earthy tones.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Fuji F125 Kodak 2393",
+       "desc": "Daylight negative on a neutral print: clean and natural.",
+       "lut": "only"
+      },
+      "kf": {
+       "film": "Katen",
+       "desc": "Pentax KF, summer sky: clear, deep blue skies.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "Vivid greens and blues, more contrast and sharpness."
+      }
+     }
+    },
+    {
+     "id": "preset:Vibrant",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Vibrant",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Fuji F125 / Kodak 2395",
+       "desc": "Daylight negative on a cooler, softer print.",
+       "lut": "only"
+      },
+      "modern": {
+       "film": "Sunset Red",
+       "desc": "Warm reds and oranges, glowing evening light.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Fuji F125 Kodak 2395",
+       "desc": "Daylight negative on a cooler, softer print.",
+       "lut": "only"
+      },
+      "stock": {
+       "desc": "Strong saturation, punchy colour."
+      }
+     }
+    },
+    {
+     "id": "preset:Radiant",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Radiant",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Ektar 100 / Supra Endura",
+       "desc": "Fine-grain colour negative, the most saturated: vivid and crisp.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "Teal & Orange",
+       "desc": "The blockbuster grade: cool teal shadows, warm orange skin.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "NightFromDay",
+       "desc": "Day for night: dark and blue, a night scene shot in daylight.",
+       "lut": "only"
+      },
+      "kf": {
+       "film": "Harubeni",
+       "desc": "Pentax KF, spring: soft pinks and fresh greens.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "Bright, rich colour with a deep sky."
+      }
+     }
+    },
+    {
+     "id": "preset:Muted",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Muted",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Pro 400H / Crystal Archive",
+       "desc": "Airy pastel colour, cool greens, soft contrast.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "Clean Punch",
+       "desc": "Crisp contrast and clean, saturated colour.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Fuji ETERNA 250D Fuji 3510",
+       "desc": "Low-saturation cinema negative: muted greens, quiet colour.",
+       "lut": "only"
+      },
+      "kf": {
+       "film": "Fuyuno",
+       "desc": "Pentax KF, winter: cool, clean, crisp whites.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "Low saturation, quiet tones."
+      }
+     }
+    },
+    {
+     "id": "preset:Flat",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Flat",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Provia 100F",
+       "desc": "Neutral slide film: accurate colour, clean contrast, clear skies.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "709 Look",
+       "desc": "Flat video-standard rendering, made for grading later.",
+       "lut": ""
+      },
+      "kf": {
+       "film": "Satobi",
+       "desc": "Pentax KF: calm, slightly faded, nostalgic colour.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "Low contrast and saturation: the most room for editing later."
+      }
+     }
+    },
+    {
+     "id": "preset:Bleach Bypass",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Bleach Bypass",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Vision3 500T / Kodak 2383",
+       "desc": "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "Cinema",
+       "desc": "Muted, filmic colour with soft contrast.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Candlelight",
+       "desc": "A warm orange glow, as by candlelight.",
+       "lut": "only"
+      },
+      "stock": {
+       "desc": "Desaturated, high contrast, gritty."
+      }
+     }
+    },
+    {
+     "id": "preset:Reversal Film",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Reversal Film",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Kodachrome 64",
+       "desc": "Classic slide film: rich reds, deep blues, dense shadows.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "FOV Classic Yellow",
+       "desc": "A warm, nostalgic yellow cast.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Kodak 5205 Fuji 3510",
+       "desc": "Daylight cinema negative on a cool print.",
+       "lut": "only"
+      },
+      "kf": {
+       "film": "Kyushu",
+       "desc": "Pentax KF, autumn: warm reds and golden leaves.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "The slide film look: saturated colour, deep shadows."
+      }
+     }
+    },
+    {
+     "id": "preset:Monochrome",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Monochrome",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Tri-X 400 / grade 3 paper",
+       "desc": "Classic black and white on grade 3 paper. The Filter Effect (yellow, orange, red) still works.",
+       "lut": ""
+      },
+      "modern": {
+       "film": "B&W, grade 4 punch",
+       "desc": "Black and white on grade 4 paper: hard, punchy contrast.",
+       "lut": ""
+      },
+      "stock": {
+       "desc": "Black and white. The camera menu sets filter effect and toning."
+      }
+     }
+    },
+    {
+     "id": "preset:Cross Processing",
+     "type": "entry",
+     "kind": "preset",
+     "label": "Cross Process",
+     "desc": "",
+     "looks": {
+      "film": {
+       "film": "Fuji ETERNA 250D / Kodak 2395",
+       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour.",
+       "lut": "only"
+      },
+      "modern": {
+       "film": "Sunset Red colours",
+       "desc": "Sunset red colours on cross-processing curves: shifted, surreal tones.",
+       "lut": ""
+      },
+      "luts": {
+       "film": "Fuji ETERNA 250D Kodak 2395",
+       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour.",
+       "lut": "only"
+      },
+      "stock": {
+       "desc": "Shifted, surprising colour; each shot can differ."
+      }
+     },
+     "longLabel": "Cross Processing"
+    }
+   ]
+  },
+  {
+   "id": "mods",
+   "name": "mods",
+   "desc": "Apps and camera mods by topic. Apps start at once; mods apply at the next start, with mods at boot on. Not fully tested on camera.",
+   "rows": [
+    {
+     "id": "sec:live",
+     "type": "section",
+     "text": "live view"
+    },
+    {
+     "id": "app:LVHIST",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Histogram",
+     "desc": "luminance histogram in live view"
+    },
+    {
+     "id": "app:TONECURV",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Tone curve",
+     "desc": "tone curve of the live view"
+    },
+    {
+     "id": "app:LVTRACK",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Subject tracker",
+     "desc": "live view: RAW locks onto a subject and tracks it"
+    },
+    {
+     "id": "mod:zebra_high",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Zebra high",
+     "desc": "Zebra stripes in live view on highlights at or above this level (0-255).",
+     "value": {
+      "number": "235"
+     }
+    },
+    {
+     "id": "mod:zebra_low",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Zebra low",
+     "desc": "Zebra stripes in live view on shadows at or below this level (0-255).",
+     "value": {
+      "number": "16"
+     }
+    },
+    {
+     "id": "sec:focus",
+     "type": "section",
+     "text": "focus & af"
+    },
+    {
+     "id": "app:FOCSTACK",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Focus stack",
+     "desc": "RAW shoots N frames, the focus steps between them",
+     "warn": true
+    },
+    {
+     "id": "app:FINEFOC",
+     "type": "entry",
+     "kind": "app",
+     "label": "Fine focus",
+     "desc": "astro: micro focus steps. left/right step, ok zero",
+     "warn": true
+    },
+    {
+     "id": "app:AFHV",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "AF point H/V",
+     "desc": "one viewfinder AF point for landscape, one for portrait"
+    },
+    {
+     "id": "mod:afc_sensitivity",
+     "type": "entry",
+     "kind": "mod",
+     "label": "AF.C Sensitivity",
+     "desc": "AF.C tracking in five steps, from sticky (holds through obstacles) to snappy (jumps to new subjects).",
+     "value": {
+      "options": [
+       "1:sticky",
+       "2:calm",
+       "3:stock",
+       "4:fast",
+       "5:snappy"
+      ],
+      "show": 4
+     }
+    },
+    {
+     "id": "mod:lv_af_speed",
+     "type": "entry",
+     "kind": "mod",
+     "label": "LV AF speed",
+     "desc": "Live view contrast AF speed with screw-drive lenses. Higher is faster, but may hunt.",
+     "value": {
+      "number": "9000"
+     }
+    },
+    {
+     "id": "mod:eye_af_side",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Eye AF (LV face)",
+     "desc": "Live view face detection focuses on the right or the left eye. Off: the camera picks.",
+     "value": {
+      "options": [
+       "right",
+       "left"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "mod:focus_limit_pulses",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Focus limit pulses",
+     "desc": "How far the AF may drive the lens, in motor pulses, so it does not hunt through the whole range.",
+     "value": {
+      "number": "3000"
+     }
+    },
+    {
+     "id": "sec:astro",
+     "type": "section",
+     "text": "astro"
+    },
+    {
+     "id": "app:STARFWHM",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Star full width half max",
+     "desc": "astro: star size in live view, for focusing"
+    },
+    {
+     "id": "app:STARAF",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Star AF",
+     "desc": "astro: RAW in live view sweeps focus to the sharpest star",
+     "warn": true
+    },
+    {
+     "id": "app:ASTRO3",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Astrotracer T3",
+     "desc": "astro: drift calibration on the stars, no GPS (RAW in LV)",
+     "warn": true
+    },
+    {
+     "id": "app:ASTROPRC",
+     "type": "entry",
+     "kind": "app",
+     "label": "Astro process",
+     "desc": "astro: sky, stars, colour cast, fringe, vignette in 6 steps"
+    },
+    {
+     "id": "mod:astrotracer_speed_pct",
+     "type": "entry",
+     "kind": "mod",
+     "label": "AstroTracer speed",
+     "desc": "AstroTracer speed in % of the sky's motion. 50: half speed, sharp landscape and stars in one shot.",
+     "value": {
+      "number": "50"
+     }
+    },
+    {
+     "id": "sec:movie",
+     "type": "section",
+     "text": "movie"
+    },
+    {
+     "id": "app:MJPEG",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "MJPEG video",
+     "desc": "2K-3K, 1080p50/60, slow motion to 360p200. RAW rec, GREEN mode",
+     "warn": true
+    },
+    {
+     "id": "mod:bitrate_factor_pct",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Movie bitrate",
+     "desc": "Movie bitrate in % of stock: more detail, bigger files. The card must keep up.",
+     "value": {
+      "number": "150"
+     }
+    },
+    {
+     "id": "mod:movie_af_speed",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Movie AF speed",
+     "desc": "How fast the AF moves the focus while a movie records.",
+     "value": {
+      "number": "1250"
+     }
+    },
+    {
+     "id": "mod:movie_af_wobble_pct",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Movie AF wobble",
+     "desc": "How far the movie AF wobbles the focus to find its direction, in % of stock.",
+     "value": {
+      "number": "75"
+     }
+    },
+    {
+     "id": "sec:image",
+     "type": "section",
+     "text": "image"
+    },
+    {
+     "id": "app:GRADND",
+     "type": "entry",
+     "kind": "app",
+     "label": "Grad ND",
+     "desc": "two shots blended with a tilted graduated ND"
+    },
+    {
+     "id": "mod:crop_43_mode",
+     "type": "entry",
+     "kind": "mod",
+     "label": "Crop 4:3 ->",
+     "desc": "The 4:3 crop setting becomes a 1.3x or 1.7x crop, as on the K-3 III.",
+     "value": {
+      "options": [
+       "1.3x",
+       "1.7x"
+      ],
+      "show": 1
+     }
+    },
+    {
+     "id": "sec:tools",
+     "type": "section",
+     "text": "tools"
+    },
+    {
+     "id": "app:FXHOLD",
+     "type": "entry",
+     "kind": "overlay",
+     "label": "Fx while pressed",
+     "desc": "hold RAW/Fx for the settings in FXHOLD.INI"
+    },
+    {
+     "id": "app:USERBOX",
+     "type": "entry",
+     "kind": "app",
+     "label": "User box",
+     "desc": "save / load 8 banks of camera settings on the card"
+    },
+    {
+     "id": "app:DOOM",
+     "type": "entry",
+     "kind": "app",
+     "label": "Doom",
+     "desc": "shareware Doom. needs your DOOM.KPH + DOOM1.WAD (manual)"
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "name": "settings",
+   "desc": "Theme and general settings, a key code displayer.",
+   "rows": [
+    {
+     "id": "theme",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Theme",
+     "desc": "The colours of this menu: electric mint, baby pink, plasma blue, signal yellow, midnight, or mixed: one colour per tab.",
+     "value": {
+      "options": [
+       "electric mint",
+       "baby pink",
+       "plasma blue",
+       "signal yellow",
+       "midnight",
+       "mixed"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "boot",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Mods at boot",
+     "desc": "Apply the mods (rows tagged restart) at power-on. Off: the camera starts stock. After a restart. Caution: most are untested on a camera!",
+     "check": false,
+     "value": {
+      "word": "off"
+     }
+    },
+    {
+     "id": "launch",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Auto launch",
+     "desc": "Open this menu by itself after power-on, instead of holding the hotkey. Half-press closes it as usual.",
+     "check": false,
+     "value": {
+      "word": "off"
+     }
+    },
+    {
+     "id": "hotkey",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Hotkey green +",
+     "desc": "The button held with GREEN to open this menu: AF/AE-L, Fx1 (RAW), Fx2 (ERASE), Fx3 (+/-) or MENU. Now {hotkey}. Works at once.",
+     "value": {
+      "options": [
+       "af/ae-l",
+       "fx1 (raw)",
+       "fx2 (erase)",
+       "fx3 (+/-)",
+       "menu"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "label",
+     "type": "entry",
+     "kind": "setting",
+     "label": "DebugMode label",
+     "desc": "The red DebugMode label on the screen. OK on/off; after a restart, with mods at boot on.",
+     "tag": "restart",
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "usb",
+     "type": "entry",
+     "kind": "setting",
+     "label": "USB",
+     "desc": "USB cable in: debug (PC DEBUG) or stock (drive, PTP). Left/right: after a restart. OK: connect now (PTP).",
+     "tag": "restart",
+     "value": {
+      "options": [
+       "debug",
+       "stock"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "sec:board",
+     "type": "section",
+     "text": "board & keys"
+    },
+    {
+     "id": "about",
+     "type": "entry",
+     "kind": "setting",
+     "label": "KPx v0.8, board, uptime",
+     "desc": "KPx v0.8. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "slant": true
+    },
+    {
+     "id": "keys",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Key tester",
+     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE and a half-press close the menu).",
+     "slant": true,
+     "dimDesc": true
+    }
+   ]
+  },
+  {
+   "id": "crash",
+   "name": "crash",
+   "desc": "The fault the script caught last. OK deletes CRASH.TXT.",
+   "rows": []
+  }
+ ],
+ "common": {
+  "version": "v0.8  fw 1.31",
+  "hint": "left/right: switch   down: select entry",
+  "on": "on",
+  "off": "off",
+  "tagOverlay": "on/off",
+  "tagApp": "run",
+  "tagMod": "restart",
+  "endOverlay": ". OK to start or stop.",
+  "endApp": ". OK runs it; it comes back here.",
+  "endMod": " OK on/off, left/right value. Applies after a restart.",
+  "endLutOnly": " A 3D LUT look.",
+  "endLutWith": " With a 3D LUT.",
+  "stock": "stock",
+  "stockDesc": "the camera's own. "
+ },
+ "dialog": {
+  "title": "Untested!",
+  "line1": "Proceed with caution!",
+  "line2": "Switch off and/or pull battery",
+  "line3": "if camera gets stuck.",
+  "cancel": "cancel",
+  "ok": "ok"
+ },
+ "messages": {
+  "restart": "saved: restart the camera to apply",
+  "bootoff": "saved, but mods at boot is off (settings)",
+  "lookset": "look set changed: re-select Custom Image",
+  "strength": "strength changed: re-select Custom Image",
+  "lutson": "3D LUTs on (now and after restart)",
+  "lutsoff": "3D LUTs off (now and after restart)",
+  "modson": "mods on after restart",
+  "modsoff": "mods off after restart",
+  "nopatcher": "saved, but no KPHB\\PATCHER.KPH on the card",
+  "onnopatcher": "on, but no KPHB\\PATCHER.KPH on the card",
+  "launchon": "auto launch on: opens after power-on",
+  "launchoff": "auto launch off",
+  "started": "started: ",
+  "stopping": "stopping: ",
+  "failed": "failed: ",
+  "another": "another overlay runs: ",
+  "powercycle": "power cycle first: ",
+  "back": "back from ",
+  "empty": "nothing here on this card",
+  "nocrash": "no crash caught",
+  "nocrashfile": "no CRASH.TXT on the card",
+  "crashdeleted": "CRASH.TXT deleted",
+  "cardmods": "could not write MODS.INI: card locked?",
+  "cardboot": "could not write MODS.OFF: card locked?",
+  "cardluts": "could not write LUT.OFF: card locked?",
+  "cardstyle": "could not write STYLE.CFG: card locked?",
+  "cardauto": "could not write AUTO.ON: card locked?",
+  "lutsoffvalue": "stock (luts off)",
+  "lutsoffdesc": "3D LUT look, shown with 3D LUTs on. Now stock: ",
+  "crashtitle": "KPHB caught an error",
+  "crashfirmware": "in firmware code (a mod may have caused it).",
+  "crashmodule": "in a KPHB module (one of our mods).",
+  "crashcont": "That task is stopped; the camera runs on. Power-cycle it soon.",
+  "crashsaved": "Saved to C:\\KPHB\\CRASH.TXT (and the Studio camera log)."
+ }
+};
