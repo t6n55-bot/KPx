@@ -52,7 +52,7 @@ Reversal Film  -> Kyushu (autumn)
 Radiant        -> Harubeni (spring)
 Flat           -> Satobi
 """,
-    "C:\\KPHB\\ADOBE\\FILMS.TXT": """3D LUTs
+    "C:\\KPHB\\LUTS\\FILMS.TXT": """3D LUTs
 Natural        -> Kodak 5218 Kodak 2383  (lut only)
 Bright         -> Kodak 5218 Kodak 2395  (lut only)
 Portrait       -> Fuji REALA 500D Kodak 2393  (lut only)

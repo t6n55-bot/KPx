@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPx menu text editor</title>
+<style>
+  :root {
+    --font: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --page: #0c0c0c; --panel: #111; --control: #161616; --hover: #262626; --press: #333;
+    --text: #d8d8d8; --second: #9a9a9a; --muted: #808080; --line: #2c2c2c; --line-hi: #6f6f6f;
+    --inv: #d8d8d8; --inv-text: #0c0c0c; --warn: #d9a514;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--page); color: var(--text); font: 13px/1.45 var(--font); letter-spacing: .02em; }
+  body { margin: 0 auto; padding: 16px; max-width: 1500px; }
+  h1, h2 { font-size: 1em; font-weight: normal; margin: 0; }
+  h1 { font-size: 15px; }
+  h2 { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+  a { color: inherit; }
+  .muted { color: var(--muted); }
+  .second { color: var(--second); }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; margin-bottom: 14px; }
+  header .muted { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 16px; align-items: start; }
+  .side { position: sticky; top: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; min-width: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; background: #000; cursor: pointer; touch-action: none; }
+  button, select, input, textarea { font: inherit; letter-spacing: inherit; color: var(--text); background: var(--control);
+    border: 1px solid var(--line); border-radius: 0; padding: 6px 9px; min-width: 0; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled), select:hover { background: var(--hover); }
+  button:active:not(:disabled) { background: var(--press); }
+  button:disabled { opacity: .35; cursor: default; }
+  button.main, .tabs button[aria-selected="true"] { background: var(--inv); color: var(--inv-text); border-color: var(--inv); }
+  :focus-visible { outline: 1px solid var(--text); outline-offset: 1px; }
+  input:focus, textarea:focus { border-color: var(--line-hi); }
+  textarea { display: block; width: 100%; resize: vertical; field-sizing: content; min-height: 2.9em; }
+  input[type="text"] { width: 100%; }
+  input[type="number"] { width: 84px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar label { display: flex; gap: 8px; align-items: center; color: var(--second); }
+  .tabs { margin-bottom: 14px; }
+  .field { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 2px 10px; align-items: start; margin: 7px 0; }
+  .field > label { color: var(--second); padding-top: 7px; overflow-wrap: anywhere; }
+  .field .under { grid-column: 2; display: flex; gap: 12px; color: var(--muted); min-height: 1.4em; font-size: 12px; }
+  .field .under .count { flex: 1; }
+  .over, .changed > label { color: var(--warn) !important; }
+  .reset { border: 0; background: none; padding: 0; color: var(--second); text-decoration: underline; font-size: 12px; }
+  .row { border: 1px solid var(--line); padding: 8px 12px; margin: 0 0 8px; background: var(--panel); }
+  .row.section { background: var(--hover); margin-top: 18px; }
+  .row.sel { border-color: var(--line-hi); }
+  .row.drop { box-shadow: 0 -3px 0 var(--text); }
+  .head { display: flex; gap: 6px; align-items: center; }
+  .head .name { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .head button, .head select { padding: 3px 8px; }
+  .grip { cursor: grab; padding: 3px 6px; color: var(--muted); user-select: none; }
+  .colour { display: flex; gap: 8px; align-items: center; }
+  .colour input[type="color"] { width: 48px; height: 30px; padding: 2px; cursor: pointer; }
+  .colour input[type="text"] { width: 100px; }
+  .options { display: flex; flex-wrap: wrap; gap: 6px; }
+  .options input { width: 150px; flex: 1 1 130px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0 20px; }
+  .grid2 .field { grid-template-columns: minmax(0, 1fr) 130px; }
+  .grid2 .field select, .grid2 .field input { width: 100%; }
+  #export { width: 100%; min-height: 220px; margin-top: 10px; field-sizing: fixed; white-space: pre; overflow: auto; }
+  #status { min-height: 1.45em; margin: 8px 0 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .side { display: contents; }                 /* only the preview stays in view */
+    .side .panel { margin: 0; }
+    .side .panel:first-child { position: sticky; top: 0; z-index: 1; padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>KPx menu text editor</h1>
+  <span class="muted">texts, order, sizes and themes of the launcher menu. Your changes stay in this browser.</span>
+  <a class="second" href="./">launcher preview</a>
+</header>
+<main>
+  <div class="side">
+    <section class="panel" aria-label="Preview">
+      <canvas id="lcd" width="720" height="480" title="Click an entry to go to its fields; wheel or drag to scroll"></canvas>
+      <div class="bar" style="margin-top:10px">
+        <label>theme <select id="theme" title="Colours of the preview only"></select></label>
+        <label>look set <select id="set" title="Which look set the preview and the film fields show"></select></label>
+      </div>
+    </section>
+    <section class="panel out" id="out">
+      <div class="bar">
+        <button id="undo" title="Take back the last change">undo</button>
+        <button id="redo" title="Make the change again">redo</button>
+        <button id="list" class="main" title="All changes as text, to hand on for the launcher's source">change list</button>
+        <button id="json" title="The whole menu as a file, to load here again later">save file</button>
+        <button id="load" title="Load a saved file">load file</button>
+        <button id="ini" title="APPS.INI for the card: names, descriptions and order of the apps">APPS.INI</button>
+        <button id="fresh" title="Back to the texts of the launcher">reset all</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="status" class="second" role="status"></p>
+      <div id="exportbox" hidden>
+        <textarea id="export" readonly spellcheck="false" aria-label="Exported text"></textarea>
+        <div class="bar" style="margin-top:8px"><button id="copy">copy</button><button id="download">download</button><button id="hide">close</button></div>
+      </div>
+    </section>
+  </div>
+  <div>
+    <div class="bar tabs" id="tabs" role="tablist"></div>
+    <div id="fields"></div>
+  </div>
+</main>
+<script src="card.js"></script>
+<script src="editor-data.js"></script>
+<script src="editor-render.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>
