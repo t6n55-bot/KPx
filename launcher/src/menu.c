@@ -1,7 +1,8 @@
 /*
  * KPx, the KPHB launcher menu (docs/launcher-menu-plan.md, phase 1): a resident task started by the zero-flash loader.
  *
- * Sleeps in 50 ms steps. GREEN + the hotkey button (settings: AF/AE-L by default, Fx1, Fx2, Fx3 = +/- or MENU) held 300 ms
+ * Sleeps in 50 ms steps. The hotkey (settings: AF mode + Fx3 (+/-) by default, no GREEN: in Hyper P/M the stock GUI
+ * resets the exposure on GREEN before the menu can pause it; or GREEN + AF/AE-L, Fx1, Fx2, Fx3 or MENU) held 300 ms
  * (not while the shutter is pressed) opens the menu: the stock
  * camera tasks are paused (api->camera_pause), the menu draws on its own OSD1 buffer, and closes with MENU, ERASE, a
  * half-press of the shutter (or the power switch) back to the camera. It opens with the tab bar focused: LEFT/RIGHT
@@ -498,17 +499,17 @@ static void ci_apply(void) {
     ci_pending = -1;
 }
 static char films[N_STYLES][52];
-static uint8_t film_lut_only[N_STYLES];   /* the look is a 3D LUT alone ("(Adobe ..."): stock with LUTs off */
+static uint8_t film_lut_only[N_STYLES];   /* the look is a 3D LUT alone ("(lut only"): stock with LUTs off */
 static uint8_t film_lut[N_STYLES];        /* the look adds a 3D LUT to its base ("(with 3D LUT)") */
 static int n_films;                       /* -1: no FILMS.TXT on the card */
 
 /* --- look set and strength (agent `style`; KPHB\STYLE.CFG = "<set> <pct>", no file = film 100) --- */
 #define STYLE_CFG "C:\\KPHB\\STYLE.CFG"
 #define STYLE_N   5
-static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "modern", "adobe", "kf"};
+static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "modern", "luts", "kf"};
 static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "modern", "luts", "pentax kf"};
 static const char *const STYLE_LIST[STYLE_N] = {0, "C:\\KPHB\\FILMS.TXT", "C:\\KPHB\\MODERN\\FILMS.TXT",
-                                                "C:\\KPHB\\ADOBE\\FILMS.TXT", "C:\\KPHB\\KF\\FILMS.TXT"};
+                                                "C:\\KPHB\\LUTS\\FILMS.TXT", "C:\\KPHB\\KF\\FILMS.TXT"};
 static uint8_t style_set = 1, style_pct = 100, style_have[STYLE_N];
 
 static void load_style(void) {
@@ -536,6 +537,7 @@ static void load_style(void) {
     while (*v && *v != ' ') v++;
     for (int i = 0; i < STYLE_N; i++)
         if (str_eq_n(b, STYLE_CFG_NAME[i], (uint32_t)(v - b))) style_set = (uint8_t)i;
+    if (str_eq_n(b, "adobe", (uint32_t)(v - b))) style_set = 3;   /* older cards: luts was called adobe */
     while (*v == ' ') v++;
     uint32_t n = 0;
     while (v[n] >= '0' && v[n] <= '9') n++;
@@ -755,19 +757,21 @@ static int set_mods(int on) {
 #define AUTO_DELAY_MS 2500u   /* after the menu task starts: the camera's own screen is up by then */
 static uint8_t auto_on;
 
-/* The hotkey: GREEN + a second button, chosen in settings (KPHB\HOTKEY.CFG: afael, fx1, fx2, fx3 or menu; no file
- * or an unknown word = afael, the AF/AE-L button). */
+/* The hotkey, chosen in settings (KPHB\HOTKEY.CFG: afmodeev, afael, fx1, fx2, fx3 or menu; no file or an unknown
+ * word = afmodeev). afmodeev = AF mode + Fx3 (+/-), no GREEN: in Hyper P/M the stock GUI resets Tv/Av on GREEN at once
+ * and the menu cannot take that back. The others are GREEN + a button. */
 #define HOTKEY_CFG "C:\\KPHB\\HOTKEY.CFG"
-enum { HK_AFAEL, HK_FX1, HK_FX2, HK_FX3, HK_MENU, N_HK };
-static const char *const HK_CFG[N_HK] = {"afael", "fx1", "fx2", "fx3", "menu"};
-static const char *const HK_NAME[N_HK] = {"af/ae-l", "fx1 (raw)", "fx2 (erase)", "fx3 (+/-)", "menu"};
-static const char *const HK_LONG[N_HK] = {"GREEN + AF/AE-L", "GREEN + Fx1 (RAW)", "GREEN + Fx2 (ERASE)", "GREEN + Fx3 (+/-)",
-                                          "GREEN + MENU"};
-static int hotkey = HK_AFAEL;
+enum { HK_AFMODEEV, HK_AFAEL, HK_FX1, HK_FX2, HK_FX3, HK_MENU, N_HK };
+static const char *const HK_CFG[N_HK] = {"afmodeev", "afael", "fx1", "fx2", "fx3", "menu"};
+static const char *const HK_NAME[N_HK] = {"af mode + +/-", "green+af/ae-l", "green+fx1", "green+fx2", "green+fx3",
+                                          "green+menu"};
+static const char *const HK_LONG[N_HK] = {"AF mode + Fx3 (+/-)", "GREEN + AF/AE-L", "GREEN + Fx1 (RAW)",
+                                          "GREEN + Fx2 (ERASE)", "GREEN + Fx3 (+/-)", "GREEN + MENU"};
+static int hotkey = HK_AFMODEEV;
 static void load_hotkey(void) {
     char b[16];
     uint32_t h = 0, size = 0, n = 0;
-    hotkey = HK_AFAEL;
+    hotkey = HK_AFMODEEV;
     if (!api->file_open(HOTKEY_CFG, KPHB_O_RDONLY, &h)) return;
     api->file_size(h, &size);
     if (size >= sizeof(b)) size = sizeof(b) - 1u;
@@ -786,8 +790,15 @@ static int set_hotkey(int i) {
     api->printf("[MENU] hotkey %s (%d)\n", HK_CFG[i], ok);
     return ok;
 }
-/* the chosen second button is down (AF/AE-L: also the AF mode buttons, as before) */
+/* the chosen hotkey is held (GREEN + AF/AE-L: also the AF mode buttons, as before) */
+static int hotkey_second(void);
 static int hotkey_down(void) {
+    if (hotkey == HK_AFMODEEV)
+        return (api->key_is_down(KPHB_KEY_AFMODE) || api->key_is_down(KPHB_KEY_AFMDSEL)) &&
+               api->key_is_down(KPHB_KEY_XVAVSET);
+    return api->key_is_down(KPHB_KEY_GREEN) && hotkey_second();
+}
+static int hotkey_second(void) {
     switch (hotkey) {
     case HK_AFAEL:
         return api->key_is_down(KPHB_KEY_AFSTART) || api->key_is_down(KPHB_KEY_AFMODE) || api->key_is_down(KPHB_KEY_AFMDSEL);
@@ -1144,12 +1155,12 @@ static int row_help(const row_t *rw, int max) {
         put_s(line, "Open this menu by itself after power-on, instead of holding the hotkey. Half-press closes it as usual.");
         break;
     case R_HOTKEY:
-        put_s(put_s(put_s(line, "The button held with GREEN to open this menu: AF/AE-L, Fx1 (RAW), Fx2 (ERASE), Fx3 "
-                                "(+/-) or MENU. Now "), HK_LONG[hotkey]), ". Works at once.");
+        put_s(put_s(put_s(line, "The buttons held to open this menu: AF mode + Fx3 (+/-), or GREEN + AF/AE-L, Fx1, Fx2, "
+                                "Fx3 or MENU (GREEN resets Hyper P/M). Now "), HK_LONG[hotkey]), ". Works at once.");
         break;
     case R_USB:
-        put_s(line, "USB cable in: debug (PC DEBUG) or stock (drive, PTP). Left/right: after a restart. "
-                    "OK: connect now (PTP).");
+        put_s(line, "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). "
+                    "OK to connect now via PTP.");
         break;
     case R_DEBUG:
         put_s(line, "The red DebugMode label on the screen. OK on/off; after a restart, with mods at boot on.");
@@ -1245,7 +1256,7 @@ static void draw_rows(int tab, int sel) {
             check_box(y, auto_on, auto_on ? c : off);
             setting(y, "Auto launch", auto_on ? "on" : "off", auto_on ? c : off);
             break;
-        case R_HOTKEY: setting(y, "Hotkey green +", HK_NAME[hotkey], c); break;
+        case R_HOTKEY: setting(y, "Hotkey", HK_NAME[hotkey], c); break;
         case R_USB:
             setting(y, "USB", mod_on[MOD_USB] ? "stock" : "debug", c);
             label(628, y + 8, "restart", on_sel ? C_DARK : mod_changed(MOD_USB) ? C_MARK : C_MUTED, 1);
@@ -1686,8 +1697,8 @@ void app_main(const kphb_api_t *a) {
     }
     for (;;) {
         api->sleep_ms(50);
-        /* GREEN + the chosen button (settings: AF/AE-L, Fx1, Fx2, Fx3 or MENU) is the hotkey */
-        int combo = api->key_is_down(KPHB_KEY_GREEN) && hotkey_down() &&
+        /* the hotkey from settings: AF mode + Fx3 (+/-), or GREEN + AF/AE-L, Fx1, Fx2, Fx3 or MENU */
+        int combo = hotkey_down() &&
                     !api->key_is_down(KPHB_KEY_SWS) && !api->key_is_down(KPHB_KEY_SWR);
         held = combo ? held + 50u : 0u;
         if (held >= HOLD_MS) {
