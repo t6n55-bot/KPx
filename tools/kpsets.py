@@ -2,7 +2,7 @@
 and special looks (from your own KF firmware file).
 
 Usage: python3 kpsets.py FILMDIR [--pack filmpack.bin] [--fp fp_profiles.bin] [--adobe LUTDIR] [--main main.bin] [--kf fwdc245b.bin]
-Writes FILMS/STOCK.MX, MODERN/, ADOBE/ and KF/ below FILMDIR/KPHB. The film files of kpfilms.py are not touched."""
+Writes FILMS/STOCK.MX, MODERN/, LUTS/ and KF/ below FILMDIR/KPHB. The film files of kpfilms.py are not touched."""
 import hashlib, struct, sys
 from pathlib import Path
 
@@ -177,7 +177,7 @@ class Set:
 
 
 def adobe_set(k, img, curves, adobe_dir, nat):
-    s = Set(k / "ADOBE", img, curves)
+    s = Set(k / "LUTS", img, curves)
     identity = [8192 if r == c else 0 for r in range(3) for c in range(3)]
     for pid, name in ADOBE_LUTS.items():
         blob = (adobe_dir / f"{name}.BIN").read_bytes()
@@ -255,7 +255,7 @@ def main(argv=None):
             s.rows.append((pid, name, "KF 1.33 colour and tone"))
         s.finish("Pentax KF looks")
 
-    for d in ("MODERN", "ADOBE", "KF"):
+    for d in ("MODERN", "LUTS", "KF"):
         if (k / d / "FILMS.TXT").exists():
             print((k / d / "FILMS.TXT").read_text(), end="")
 

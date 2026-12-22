@@ -83,12 +83,12 @@ Copy the **contents** of a folder to the root of the card.
      for the 3D LUTs.
    - With Rust (1.88 or newer) installed, three more `modern` looks are built (the web page leaves them stock).
 4. Insert the card, close the door, switch on as usual: the red DebugMode label shows, KPx runs in the
-   background and applies the looks. Hold **GREEN + AF** for the KPx menu; a half-press closes it. Pick a Custom
+   background and applies the looks. Hold **AF mode + +/-** for the KPx menu; a half-press closes it. Pick a Custom
    Image preset, in the camera's menu or with OK on it in the KPx looks tab, which lists which look sits on which
    preset. RAW files stay untouched.
 
    **Back to stock.** KPx starts from the card at every power-on (the looks and any mods you switched on), not
-   only when you press GREEN + AF. Nothing of it is stored in the camera. For now: switch off and take the card
+   only when you press AF mode + +/-. Nothing of it is stored in the camera. For now: switch off and take the card
    out, or use another card. To keep using this card without KPx: delete its `KPHB` and `script` folders. For
    good: also switch the unlock off (below), then the red label is gone too ([Uninstall](#uninstall)).
 
@@ -103,7 +103,7 @@ is off. The one thing the camera keeps is the unlock (script mode and debug mode
    (only that line), select *Disable Debug Mode* and press OK. Or copy the contents of `uninstall/` to the top
    level of an empty card and start the camera once with it, the same way as the unlock (battery out, card in,
    door open, switch ON, battery in; the camera switches itself off).
-2. **Check it.** Switch off and on: the red DebugMode label is gone, the TEST MODE tab is gone, and GREEN + AF
+2. **Check it.** Switch off and on: the red DebugMode label is gone, the TEST MODE tab is gone, and AF mode + +/-
    does nothing. From now on the camera ignores KPx on a card.
 3. **Clean the card.** Delete the `KPHB` and `script` folders (and `DEVELOP.MOD` and `00078380.581`, if still
    there), or format the card in the camera. Your photos in `DCIM` can stay.
@@ -116,7 +116,7 @@ menu if you used them.
 
 ## The launcher (KPx)
 
-The launcher is called **KPx**. Hold **GREEN + AF** (the AF/AE-L button) to open it; settings › hotkey can change the second button to Fx1, Fx2, Fx3 (+/-) or MENU. It opens with the tab bar selected: **LEFT/RIGHT**
+The launcher is called **KPx**. Hold **AF mode + +/-** to open it; settings › hotkey can change it to GREEN with AF/AE-L, Fx1, Fx2, Fx3 (+/-) or MENU (in Hyper P and M, GREEN resets the exposure). It opens with the tab bar selected: **LEFT/RIGHT**
 change the tab, DOWN goes to the entries, UP on the first entry goes back to the tab bar. On an entry, OK runs or toggles
 and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
@@ -128,7 +128,7 @@ the card at once. The bottom third of the screen explains the selected entry. Th
   encoder (Fine focus, Focus stack, Star AF, Astrotracer T3, MJPEG video, the AF speed, focus limit, bitrate and
   AstroTracer mods) is untested on a camera: a red *Untested! Proceed with caution!* box asks first (cancel / ok).
 - **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
-  the hotkey (GREEN + AF, Fx1, Fx2, Fx3 or MENU), the DebugMode label, USB; at the end the board and a key tester.
+  the hotkey (AF mode + +/-, or GREEN with AF/AE-L, Fx1, Fx2, Fx3 or MENU), the DebugMode label, USB; at the end the board and a key tester.
 
 A **crash** tab shows only after an error.
 

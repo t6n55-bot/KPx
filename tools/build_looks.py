@@ -122,7 +122,7 @@ def main(argv=None):
 
         card = a.out / "KPHB"
         card.mkdir(parents=True, exist_ok=True)
-        for name in ("FILMS", "MODERN", "ADOBE", "KF"):      # no stale looks from an earlier build
+        for name in ("FILMS", "MODERN", "LUTS", "KF"):      # no stale looks from an earlier build
             for old in (card / name).glob("*"):
                 if old.suffix in (".LK", ".TN", ".LUT", ".MX", ".BIN", ".TXT"):
                     old.unlink()
@@ -130,6 +130,16 @@ def main(argv=None):
                 (card / name).mkdir(exist_ok=True)
                 for f in (k / name).iterdir():
                     shutil.copyfile(f, card / name / f.name)
+        old = card / "ADOBE"                                  # older cards: the luts set was KPHB/ADOBE
+        if old.is_dir():
+            for f in old.glob("*"):
+                if f.suffix in (".LK", ".TN", ".LUT", ".MX", ".BIN", ".TXT"):
+                    f.unlink()
+            if not any(old.iterdir()):
+                old.rmdir()
+        cfg = card / "STYLE.CFG"                              # and STYLE.CFG said "adobe": keep the choice
+        if cfg.exists() and cfg.read_bytes().split()[:1] == [b"adobe"]:
+            cfg.write_bytes(cfg.read_bytes().replace(b"adobe", b"luts", 1))
         for name in ("LOOK.BIN", "FILMS.TXT"):
             shutil.copyfile(k / name, card / name)
         if not (card / "STYLE.CFG").exists():                 # keep the choice made in the camera's menu
