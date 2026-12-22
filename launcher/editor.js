@@ -521,14 +521,29 @@ function show(name, text, note) {
 $("list").addEventListener("click", () => { const c = changes(); show("kpx-menu-changes.md", c.text, c.count ? "All changes, to hand on for the launcher's source." : "No changes yet."); });
 $("json").addEventListener("click", () => show("kpx-menu-texts.json", JSON.stringify(model, null, 1) + "\n", "The whole menu. Download it, or copy it into a file; load file reads it again."));
 $("ini").addEventListener("click", () => { const a = appsIni(); show("APPS.INI", a.text, "For KPHB/APPS.INI on the card: apps only, works without a new launcher." + (a.notes.length ? " Note: " + a.notes.join("; ") + "." : "")); });
+/** menu.c and kpx_theme.h with these changes (and APPS.INI when apps changed), downloaded */
+$("menuc").addEventListener("click", () => {
+  const r = editorSource(model, DEFAULT, SOURCES, Source);
+  if (r.errors.length) return show("errors.txt", r.errors.join("\n") + "\n", "Nothing written: fix these first.");
+  const files = r.changed.map(n => [n, r.files[n]]);
+  // APPS.INI only when an app's name, description or place is not the card's
+  const places = m => JSON.stringify(m.tabs.map(t => t.rows.filter(x => x.type === "section" || inIni(x)).map(x => [x.id, x.type === "section" ? "" : x.label, x.desc])));
+  const apps = places(model) === places(DEFAULT) ? { notes: [] } : appsIni();
+  if (apps.text) files.push(["APPS.INI", apps.text]);
+  for (const [name, text] of files) save(name, text);
+  show("not-written.txt", [...r.left, ...apps.notes].join("\n"), (files.length ? `Downloaded ${files.map(f => f[0]).join(", ")}. ` : "No changes to write. ") +
+    (files.some(f => f[0] !== "APPS.INI") ? "Put .c and .h files into launcher/src, run python3 launcher/src/build.py and copy MENU.KPH into KPHB on the card." : "") +
+    (r.left.length || apps.notes.length ? " Listed below: what has to be changed by hand." : ""));
+});
+function save(name, text) {
+  const a = make("a", { href: URL.createObjectURL(new Blob([text])), download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 $("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(exported.text); } catch (e) { $("export").select(); document.execCommand("copy"); }
   $("status").textContent = "Copied.";
 });
-$("download").addEventListener("click", () => {
-  const a = make("a", { href: URL.createObjectURL(new Blob([exported.text])), download: exported.name });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
+$("download").addEventListener("click", () => save(exported.name, exported.text));
 $("hide").addEventListener("click", () => { $("exportbox").hidden = true; });
 $("load").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", async () => {

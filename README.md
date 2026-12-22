@@ -265,6 +265,12 @@ launcher's source, `APPS.INI` the file for the card (apps only). After a new `me
 `launcher/editor-data.mjs` up to date and run it; `node launcher/editor-check.mjs` compares the preview with the
 real launcher pixel by pixel.
 
+Its **menu.c** button writes these changes into the launcher's own source (`launcher/src/menu.c` and `kpx_theme.h`, and
+`APPS.INI` for the apps). Put the files in their places and run `python3 launcher/src/build.py` (needs LLVM's clang and
+lld); copy the `MENU.KPH` it makes to `KPHB/` on the card, keeping the old one. What the button cannot write (order of
+entries, film names, a few composed texts) it lists. `node launcher/editor-source-check.mjs` builds edited menus and
+compares them with the preview. A launcher built this way has not been tried on a camera yet.
+
 ## Safety
 
 - Nothing here flashes the camera; anything loaded from the SD card is gone when the card is removed.

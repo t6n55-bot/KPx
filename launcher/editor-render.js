@@ -98,7 +98,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     if (parseInt(lg.bits[(y * lg.w + x) >> 2], 16) << (x & 3) & 8) px[(lg.y + y) * W + lg.x + x] = th[C.head];
   let x = text(124, 14, "// " + tab.name, th[C.dim], 1);
   const right = view.flash ? 688 - 16 * view.flash.length : 672 - 8 * model.common.version.length;
-  if (view.flash) text(right, 6, view.flash, th[C.note], 2); else text(right, 14, model.common.version, th[C.dim], 1);
+  if (view.flash) text(right, 6, view.flash, th[C.note], 2); else text(right, 14, model.common.version, th[C.dim], 1, false);
   box(x + 12, 22, right - (view.flash ? 17 : 13), 22, th[C.line]);
   // tabs: the crash tab is there only when a crash was caught
   const tabs = model.tabs.filter(t => t.id !== "crash" || tab.id === "crash");
@@ -107,7 +107,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     const x0 = 8 + i * step, x1 = x0 + step - 6, on = t === tab, s = L.tabSize;
     if (on) box(x0, 44, x1, 81, th[C.bar]); else frame(x0, 44, x1, 81, 1, th[onBar ? C.dim : C.line], th[C.bg]);
     text(x0 + 8, 55, String(i + 1).padStart(2, "0"), th[on ? C.bg : C.faint], 1);
-    text(x0 + 30, 63 - 8 * s, t.name, th[on ? C.bg : C.dim], s, low, L.tabItalic);
+    text(x0 + 30, 63 - 8 * s, t.name, th[on ? C.bg : C.dim], s, false, L.tabItalic);   // as typed, as the camera does
   });
   if (onBar) box(8, 85, 711, 86, th[C.bar]);
   // the list's frame
