@@ -248,6 +248,7 @@ the film and menu additions.
 | `tools/build_looks.py` | Builds every look set from your own files (above). |
 | `tools/kplut.py` | `.cube` → KP 3D LUT. |
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
+| `launcher/src/` | Source of the launcher menu (`menu.c`, GPL-2.0) and of its preview build. |
 | other `tools/*.py` | Modules used by `build_looks.py` and the web page. |
 
 **Menu text editor:** open `launcher/editor.html` (no server needed) to change the texts, order and sizes of the
@@ -275,3 +276,5 @@ real launcher pixel by pixel.
 
 Independent research for interoperability and education. Not affiliated with or endorsed by any camera or software
 maker. Use at your own risk.
+
+Created and maintained with the help of agentic ai coding tools.
