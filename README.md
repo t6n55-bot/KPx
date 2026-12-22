@@ -277,3 +277,5 @@ the film and menu additions.
 
 Independent research for interoperability and education. Not affiliated with or endorsed by any camera or software
 maker. Use at your own risk.
+
+Created and maintained with the help of agentic ai coding tools.
