@@ -78,6 +78,9 @@ for (const [set, file] of Object.entries(SETS)) {
     looks[set][m[1].trim()] = { film, desc: hit ? hit[2] : "", lut: /\(lut only/.test(m[2]) ? "only" : /\(with 3D LUT/.test(m[2]) ? "with" : "" };
   }
 }
+// what the launcher adds to a 3D LUT look's description is part of the text here
+const LUT_END = { only: " A 3D LUT look.", with: str(269070) };
+for (const set in looks) for (const k of Object.values(looks[set])) k.desc += LUT_END[k.lut] || "";
 const presets = [...Array(12)].map((_, i) => {
   const name = ptr(271792 + i * 4), row = { id: "preset:" + name, type: "entry", kind: "preset", label: name, desc: "", looks: {} };
   if (name === "Cross Processing") { row.label = str(262768); row.longLabel = name; }
@@ -91,10 +94,18 @@ const T = {   // everything the code refers to directly
   usb: 264338, label: 263074, about: 263398, keys: 262908,
 };
 const entry = (id, label, desc, more) => ({ id, type: "entry", kind: "setting", label, desc, ...more });
+// colours as "#rrggbb" (the launcher's words hold red in the lowest byte); "mix": the theme of each tab (looks,
+// mods, settings, crash) of the theme "mixed"
+const rgb = v => "#" + [0, 8, 16].map(n => (v >>> n & 255).toString(16).padStart(2, "0")).join("");
+const themes = THEMES.map(t => ({ id: t.id, name: t.name, c: t.c.map(rgb), star: rgb(t.star),
+  ...(t.id === "mixed" ? { mix: [2, 0, 3, 1].map(i => THEMES[i].id) } : {}) }));
 const DEFAULT = {
+  themes,
   format: "kpx-menu-texts", version: 1, menu: sha,
   layout: { tabSize: 2, sectionSize: 2, labelSize: 2, valueSize: 2, descSize: 2, rowPitch: 34, rows: 6, descPitch: 30,
-            valueX: 480, filmX: 330, textCase: "lower" },
+            valueX: 480, filmX: 330, textCase: "lower",
+            tabItalic: false, sectionItalic: false, labelItalic: false, lookItalic: true, filmItalic: true,
+            valueItalic: false, descItalic: false },
   tabs: [
     { id: "looks", name: ptr(272320), desc: ptr(272336), rows: [
       entry("lookset", str(T.set), "The selected set of looks to be applied to the Custom Images of camera.",
@@ -121,7 +132,7 @@ const DEFAULT = {
     version: str(264646), hint: str(262201), on: str(263014), off: str(263308),
     tagOverlay: str(263289), tagApp: str(262969), tagMod: str(262540),
     endOverlay: str(267663), endApp: str(268414), endMod: " OK on/off, left/right value. Applies after a restart.",
-    endLutOnly: " A 3D LUT look.", endLutWith: str(269070), stock: str(263144), stockDesc: str(270535),
+    stock: str(263144), stockDesc: str(270535),
   },
   dialog: { title: str(270122), line1: str(270100), line2: str(262241), line3: str(268130), cancel: str(263067), ok: str(263129) },
   messages: Object.fromEntries([
@@ -134,7 +145,7 @@ const DEFAULT = {
     ["crashtitle", 262887], ["crashfirmware", 269403], ["crashmodule", 269550], ["crashcont", 267686], ["crashsaved", 269586],
   ].map(([k, a]) => [k, str(a)])),
 };
-const SCREEN = { hotkeys: [0, 1, 2, 3, 4, 5].map(i => ptr(262144 + i * 4)), logo: LOGO, font: FONT, themes: THEMES };
+const SCREEN = { hotkeys: [0, 1, 2, 3, 4, 5].map(i => ptr(262144 + i * 4)), logo: LOGO, font: FONT };
 
 fs.writeFileSync(HERE + "/editor-data.js", "// made by launcher/editor-data.mjs from menu.wasm and card.js: do not edit\n" +
   "const SCREEN = " + JSON.stringify(SCREEN) + ";\nconst DEFAULT = " + JSON.stringify(DEFAULT, null, 1) + ";\n");

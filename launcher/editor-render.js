@@ -3,7 +3,7 @@
 const RED = 0xff5050ff, W = 720, H = 480;
 // colours of a theme, by place
 const C = { bg: 0, panel: 1, line: 2, faint: 3, dim: 4, text: 5, bar: 6, head: 7, note: 8, pending: 9 };
-const MIXED = [2, 0, 3, 1];                       // theme "mixed": the theme of each tab
+const pixel = hex => (0xff000000 | parseInt(hex.slice(5), 16) << 16 | parseInt(hex.slice(3, 5), 16) << 8 | parseInt(hex.slice(1, 3), 16)) >>> 0;
 
 const glyphs = Uint8Array.from(SCREEN.font.match(/../g), h => parseInt(h, 16));
 
@@ -20,6 +20,9 @@ const SETIDS = ["film", "modern", "luts", "kf", "stock"];   // in the order of t
 /** the look of a preset row in a set; none: the camera's own */
 const lookOf = (row, set) => row.looks[set] && set !== "stock" ? row.looks[set] : null;
 
+/** an entry's name: its own setting, else as the launcher has it or as set for its kind */
+const nameItalic = (L, r) => r.italic ?? (r.kind === "preset" ? L.lookItalic : r.slant || L.labelItalic);
+
 /** the whole description of an entry, as the camera puts it together */
 function menuDesc(model, row, view) {
   const c = model.common;
@@ -29,7 +32,7 @@ function menuDesc(model, row, view) {
   if (row.kind === "preset") {
     const name = (row.longLabel || row.label) + ": ", k = lookOf(row, view.set);
     if (!k) return name + c.stockDesc + row.looks.stock.desc;
-    return name + k.film + ". " + k.desc + (k.lut === "only" ? c.endLutOnly : k.lut === "with" ? c.endLutWith : "");
+    return name + k.film + ". " + k.desc;
   }
   return menuFill(model, row.desc, view);
 }
@@ -65,8 +68,9 @@ const descPitch = (L, s) => s === L.descSize ? L.descPitch : 16 * s - 2;
 function menuDraw(model, view, px = new Uint32Array(W * H)) {
   const L = model.layout, G = menuGeometry(L), tab = model.tabs[view.tab];
   const tabNo = Math.max(0, DEFAULT.tabs.findIndex(t => t.id === tab.id));
-  const themeNo = view.theme === 5 ? MIXED[tabNo] : view.theme;
-  const th = SCREEN.themes[themeNo].c, star = SCREEN.themes[view.theme].star, low = L.textCase === "lower";
+  const theme = model.themes[view.theme] || model.themes[0];
+  const shown = theme.mix ? model.themes.find(t => t.id === theme.mix[tabNo] && !t.mix) || model.themes.find(t => !t.mix) : theme;
+  const th = shown.c.map(pixel), star = pixel(theme.star), low = L.textCase === "lower";
   const box = (x0, y0, x1, y1, c) => {            // both ends included
     for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) px.fill(c, y * W + Math.max(0, x0), y * W + Math.min(W - 1, x1) + 1);
   };
@@ -103,7 +107,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     const x0 = 8 + i * step, x1 = x0 + step - 6, on = t === tab, s = L.tabSize;
     if (on) box(x0, 44, x1, 81, th[C.bar]); else frame(x0, 44, x1, 81, 1, th[onBar ? C.dim : C.line], th[C.bg]);
     text(x0 + 8, 55, String(i + 1).padStart(2, "0"), th[on ? C.bg : C.faint], 1);
-    text(x0 + 30, 63 - 8 * s, t.name, th[on ? C.bg : C.dim], s);
+    text(x0 + 30, 63 - 8 * s, t.name, th[on ? C.bg : C.dim], s, low, L.tabItalic);
   });
   if (onBar) box(8, 85, 711, 86, th[C.bar]);
   // the list's frame
@@ -122,7 +126,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
   for (let i = top; i < Math.min(rows.length, top + L.rows); i++) {
     const r = rows[i], y = 95 + (i - top) * L.rowPitch;
     if (r.type === "section") {
-      const s = L.sectionSize, d = text(40, y + 1 + (tall - 16 * s) / 2, r.text, th[C.head], s);
+      const s = L.sectionSize, d = text(40, y + 1 + (tall - 16 * s) / 2, r.text, th[C.head], s, low, L.sectionItalic);
       if (d <= 675) box(d + 12, y + tall / 2, 687, y + tall / 2, th[C.line]);
       continue;
     }
@@ -139,14 +143,14 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
       if (check) box(72, y + mid + 4, 79, y + mid + 11, col);
     }
     const ly = y + (tall - 16 * ls) / 2, vy = y + (tall - 16 * vs) / 2;
-    text(100, ly, r.label, col, ls, low, r.kind === "preset" || r.slant);
+    text(100, ly, r.label, col, ls, low, nameItalic(L, r));
     if (r.kind === "preset") {
       let vx = L.filmX, room = Math.floor((688 - vx) / (8 * vs));
       let f = look ? look.film : model.common.stock;
-      if (look?.lut === "only") { vx = text(vx, vy, "*", on ? col : star, vs, low, true); room--; }
+      if (look?.lut === "only") { vx = text(vx, vy, "*", on ? col : star, vs, low, L.filmItalic); room--; }
       if (f.length > room) f = f.slice(0, room - 2) + "..";
-      text(vx, vy, f, col, vs, low, true);
-    } else if (r.value) text(L.valueX, vy, menuValue(model, r, view), col, vs);
+      text(vx, vy, f, col, vs, low, L.filmItalic);
+    } else if (r.value) text(L.valueX, vy, menuValue(model, r, view), col, vs, low, L.valueItalic);
     const tag = r.tag ? model.common.tagMod : { overlay: model.common.tagOverlay, app: model.common.tagApp, mod: model.common.tagMod }[r.kind];
     if (tag) text(628, y + mid, tag, th[on ? C.bg : C.faint], 1);
   }
@@ -159,8 +163,8 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
   const row = rows[view.sel], s = row?.descSize || L.descSize, pitch = descPitch(L, s), max = G.lines(s, pitch);
   const lines = menuWrap(row ? menuDesc(model, row, view) : tab.desc, G.perLine(s));
   const room = row ? (view.notice ? max - 1 : max) : max - 1;
-  lines.slice(0, room).forEach((l, i) => text(16, G.descY + i * pitch, l, th[row?.dimDesc ? C.dim : C.text], s));
-  if (!row) text(16, G.descY + Math.min(lines.length, room) * pitch, model.common.hint.replace(/^ +/, ""), th[C.dim], s);
+  lines.slice(0, room).forEach((l, i) => text(16, G.descY + i * pitch, l, th[row?.dimDesc ? C.dim : C.text], s, low, L.descItalic));
+  if (!row) text(16, G.descY + Math.min(lines.length, room) * pitch, model.common.hint.replace(/^ +/, ""), th[C.dim], s, low, L.descItalic);
   if (view.notice) text(16, 448, view.notice.text, { red: RED, note: th[C.pending], text: th[C.text] }[view.notice.tone || "note"], 2);
   // the question before an untested app
   if (view.dialog && row) {
@@ -180,6 +184,6 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
 function menuValue(model, row, view) {
   const v = row.value;
   if (row.id === "lookset") return v.options[SETIDS.indexOf(view.set)];
-  if (row.id === "theme") return v.options[view.theme];
+  if (row.id === "theme") return (model.themes[view.theme] || model.themes[0]).name;
   return v.options ? v.options[v.show] : v.word ? model.common[v.word] : v.number;
 }

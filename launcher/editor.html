@@ -25,7 +25,7 @@
   main { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 16px; align-items: start; }
   .side { position: sticky; top: 16px; }
   .panel { background: var(--panel); border: 1px solid var(--line); padding: 14px; margin-bottom: 14px; min-width: 0; }
-  canvas { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; background: #000; cursor: pointer; }
+  canvas { display: block; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; background: #000; cursor: pointer; touch-action: none; }
   button, select, input, textarea { font: inherit; letter-spacing: inherit; color: var(--text); background: var(--control);
     border: 1px solid var(--line); border-radius: 0; padding: 6px 9px; min-width: 0; }
   button { cursor: pointer; }
@@ -55,6 +55,9 @@
   .head .name { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .head button, .head select { padding: 3px 8px; }
   .grip { cursor: grab; padding: 3px 6px; color: var(--muted); user-select: none; }
+  .colour { display: flex; gap: 8px; align-items: center; }
+  .colour input[type="color"] { width: 48px; height: 30px; padding: 2px; cursor: pointer; }
+  .colour input[type="text"] { width: 100px; }
   .options { display: flex; flex-wrap: wrap; gap: 6px; }
   .options input { width: 150px; flex: 1 1 130px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0 20px; }
@@ -74,13 +77,13 @@
 <body>
 <header>
   <h1>KPx menu text editor</h1>
-  <span class="muted">texts, order and sizes of the launcher menu. Your changes stay in this browser.</span>
+  <span class="muted">texts, order, sizes and themes of the launcher menu. Your changes stay in this browser.</span>
   <a class="second" href="./">launcher preview</a>
 </header>
 <main>
   <div class="side">
     <section class="panel" aria-label="Preview">
-      <canvas id="lcd" width="720" height="480" title="Click an entry to go to its fields"></canvas>
+      <canvas id="lcd" width="720" height="480" title="Click an entry to go to its fields; wheel or drag to scroll"></canvas>
       <div class="bar" style="margin-top:10px">
         <label>theme <select id="theme" title="Colours of the preview only"></select></label>
         <label>look set <select id="set" title="Which look set the preview and the film fields show"></select></label>

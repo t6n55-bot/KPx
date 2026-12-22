@@ -6,9 +6,25 @@ const copyOf = o => JSON.parse(JSON.stringify(o));
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 let model = copyOf(DEFAULT), undo = [], redo = [], lastEdit = "", lastTime = 0;
-let page = "looks";                               // a tab's id, "texts" or "layout"
+let page = "looks";                               // a tab's id, "texts", "layout" or "themes"
 const view = { theme: 0, tab: 0, sel: -1, set: "film", notice: null, dialog: false, flash: "" };
 const refresh = [];                               // run after each change: counters and markers of the fields on the page
+
+/** files and kept changes from earlier editors: what they lack is filled in as the launcher has it */
+function upgrade(m) {
+  if (!m?.layout || !m.common || !Array.isArray(m.tabs)) return m;   // not ours: problem() says so
+  for (const k in DEFAULT.layout) m.layout[k] ??= DEFAULT.layout[k];
+  if (!m.themes) {                                // the names were the values of the theme setting
+    const names = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "theme")?.value?.options;
+    m.themes = copyOf(DEFAULT.themes).map((t, i) => ({ ...t, name: names?.[i] ?? t.name }));
+  }
+  // the 3D LUT endings were shared texts once: now each look's description holds its own
+  const ends = { only: m.common.endLutOnly, with: m.common.endLutWith };
+  for (const r of m.tabs.flatMap(t => t.rows || []))
+    for (const set in r.looks || {}) { const k = r.looks[set], end = ends[originalRow(r.id)?.looks?.[set]?.lut]; if (end !== undefined) k.desc += end; }
+  delete m.common.endLutOnly; delete m.common.endLutWith;
+  return m;
+}
 
 /** what is wrong with a loaded file ("" = fine): it must hold the same entries as the launcher */
 function problem(m) {
@@ -28,6 +44,9 @@ function problem(m) {
         for (const set in o.looks || {}) if (!text(r.looks[set].desc) || (o.looks[set].film && !text(r.looks[set].film))) return `the looks of ${r.id} are not complete`;
       }
     }
+    const colour = v => /^#[0-9a-f]{6}$/i.test(v);
+    for (const t of m.themes) if (!text(t.id) || !text(t.name) || !colour(t.star) || t.c.length !== DEFAULT.themes[0].c.length || !t.c.every(colour)) return "a theme is not complete";
+    if (!m.themes.some(t => !t.mix)) return "it has no theme";
     for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) if (!text(m[g][k])) return `the text ${k} is missing`;
     for (const k in DEFAULT.layout) if (typeof m.layout[k] !== typeof DEFAULT.layout[k]) return `the setting ${k} is missing`;
     for (const f of NUMBERS) if (!(m.layout[f.key] >= f.min && m.layout[f.key] <= f.max)) return `${f.label} is out of range`;
@@ -69,7 +88,29 @@ function look(tab, sel, more = {}) {              // what the preview shows
   draw();
 }
 const tabOf = id => model.tabs.findIndex(t => t.id === id);
+/** the wheel or a drag moves the selection as the camera's dial does, and the list scrolls with it */
+function roll(steps) {
+  const rows = model.tabs[view.tab].rows, at = rows.flatMap((r, i) => r.type === "entry" ? [i] : []);
+  if (!at.length || !steps) return;
+  const now = at.indexOf(view.sel);               // -1: the tab bar
+  look(view.tab, at[Math.max(0, Math.min(at.length - 1, now + steps))] ?? -1);
+}
+let turned = 0, grab = null, dragged_far = false;
+$("lcd").addEventListener("wheel", e => {
+  e.preventDefault();                             // the page stays
+  turned += e.deltaY * (e.deltaMode ? 16 : 1);
+  const n = Math.trunc(turned / 40);
+  turned -= n * 40; roll(n);
+}, { passive: false });
+$("lcd").addEventListener("pointerdown", e => { grab = e.clientY; dragged_far = false; $("lcd").setPointerCapture(e.pointerId); });
+$("lcd").addEventListener("pointermove", e => {
+  if (grab === null) return;
+  const step = model.layout.rowPitch * $("lcd").getBoundingClientRect().height / 480, n = Math.trunc((grab - e.clientY) / step);
+  if (n) { grab -= n * step; dragged_far = true; roll(n); }
+});
+for (const end of ["pointerup", "pointercancel"]) $("lcd").addEventListener(end, () => { grab = null; });
 $("lcd").addEventListener("click", e => {
+  if (dragged_far) return;
   const r = $("lcd").getBoundingClientRect(), x = (e.clientX - r.left) * 720 / r.width, y = (e.clientY - r.top) * 480 / r.height;
   const L = model.layout, tab = model.tabs[view.tab];
   if (y >= 44 && y < 82) {
@@ -127,6 +168,17 @@ function descInfo(row) {
   };
 }
 
+/** another look set in the preview; the film rows' fields go with it (only they are made anew: the focus stays) */
+function showSet(set) {
+  view.set = $("set").value = set;
+  const tab = model.tabs.find(t => t.id === page);
+  for (const box of tab ? document.querySelectorAll(".row") : []) {
+    const i = tab.rows.findIndex(r => r.id === box.dataset.id);
+    if (tab.rows[i]?.kind === "preset") box.replaceWith(rowBox(tab, tab.rows[i], i));
+  }
+  draw();
+}
+
 function rowBox(tab, row, i) {
   const t = tabOf(tab.id), section = row.type === "section", orig = originalRow(row.id);
   const at = () => model.tabs[t].rows.indexOf(row), show = more => look(t, section ? -1 : at(), more);
@@ -159,12 +211,13 @@ function rowBox(tab, row, i) {
       box.append(field({ label: "description", long: true, get: () => d.desc, set: v => { d.desc = v; }, orig: od.desc, show,
         info: () => { const [a, b] = linesInfo(row); return [`${a} / ${b} lines on screen, with name and film`, a > b]; } }));
     } else {
-      if (row.value?.options) {
+      if (row.id === "theme") box.append(make("p", { className: "muted", textContent: "Names and colours: the themes tab." }));
+      else if (row.value?.options) {
         const wrap = make("div", { className: "options" });
         row.value.options.forEach((v, n) => {
           const e = make("input", { type: "text", value: v, title: `Value ${n + 1}. In the launcher: ${orig.value.options[n]}` });
           e.setAttribute("aria-label", `${orig.label}, value ${n + 1}`);
-          const pick = () => { if (row.id === "theme") $("theme").value = view.theme = n; else if (row.id === "lookset") $("set").value = view.set = SETIDS[n]; else row.value.show = n; };
+          const pick = () => { if (row.id === "lookset") showSet(SETIDS[n]); else row.value.show = n; };
           e.addEventListener("focus", () => { pick(); show(); });
           e.addEventListener("input", () => change(row.id + n, () => { row.value.options[n] = e.value; }));
           const mark = () => {
@@ -184,6 +237,12 @@ function rowBox(tab, row, i) {
     sel.setAttribute("aria-label", "Font size of the description");
     sel.addEventListener("change", () => { show(); change("", () => { if (sel.value) row.descSize = +sel.value; else delete row.descSize; }); });
     box.append(make("div", { className: "field" }, make("label", { textContent: "text size" }), make("div", {}, sel)));
+    const it = make("select", { title: "Slant of this name only" });
+    [["", "as in sizes and style"], ["true", "italic"], ["false", "upright"]].forEach(([v, n]) => it.append(make("option", { value: v, textContent: n })));
+    it.value = String(row.italic ?? "");
+    it.setAttribute("aria-label", "Italic name");
+    it.addEventListener("change", () => { show(); change("", () => { if (it.value) row.italic = it.value === "true"; else delete row.italic; }); });
+    box.append(make("div", { className: "field" }, make("label", { textContent: "name style" }), make("div", {}, it)));
   }
   grip.addEventListener("pointerdown", () => { box.draggable = true; });
   grip.addEventListener("pointerup", () => { box.draggable = false; });
@@ -209,6 +268,8 @@ function move(tab, from, to, glyph) {
 }
 
 const SIZES = [["tabSize", "tab names"], ["sectionSize", "headings"], ["labelSize", "entry names"], ["valueSize", "values"], ["descSize", "descriptions"]];
+const ITALICS = [["tabItalic", "tab names"], ["sectionItalic", "headings"], ["lookItalic", "look names"], ["filmItalic", "films"],
+  ["labelItalic", "other names"], ["valueItalic", "values"], ["descItalic", "descriptions"]];
 const NUMBERS = [
   { key: "rowPitch", label: "row distance", min: 16, max: 60, title: "From one entry to the next, in pixels" },
   { key: "rows", label: "rows on screen", min: 1, max: 14, title: "Entries and headings visible at once" },
@@ -245,6 +306,11 @@ function layoutPage() {
   const c = make("select", { title: "The launcher writes everything in small letters" }, make("option", { value: "lower", textContent: "small letters" }), make("option", { value: "typed", textContent: "as typed" }));
   c.addEventListener("change", () => change("", () => { L().textCase = c.value; }));
   put("letters", c, "textCase");
+  for (const [key, label] of ITALICS) {
+    const e = make("select", { title: `Slant of the ${label}` }, make("option", { value: "false", textContent: "upright" }), make("option", { value: "true", textContent: "italic" }));
+    e.addEventListener("change", () => change("", () => { L()[key] = e.value === "true"; }));
+    put(label + ", style", e, key);
+  }
   const sum = make("p", { className: "second" });
   const f = () => {
     const l = L(), G = menuGeometry(l), n = G.lines(l.descSize, l.descPitch);
@@ -252,7 +318,7 @@ function layoutPage() {
     sum.classList.toggle("over", n < 2);
   };
   refresh.push(f); f();
-  return [make("section", { className: "panel" }, make("h2", { textContent: "sizes and distances" }), grid, sum,
+  return [make("section", { className: "panel" }, make("h2", { textContent: "sizes, style and distances" }), grid, sum,
     make("p", { className: "muted", textContent: "The camera's font has whole sizes only: 1, 2 or 3 times 8 x 16 pixels. Each description can also have its own size, at the entry." }))];
 }
 
@@ -260,7 +326,7 @@ function layoutPage() {
 const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "red" : /^(3D LUTs|theme|look set|mods o|started|saved|strength)/.test(s) ? "note" : "text";
 const NAMES = {
   common: { version: "version", hint: "hint on tab bar", on: "value on", off: "value off", tagOverlay: "tag on/off app", tagApp: "tag app", tagMod: "tag mod",
-    endOverlay: "end, on/off app", endApp: "end, app", endMod: "end, mod", endLutOnly: "end, LUT look", endLutWith: "end, with LUT", stock: "no look", stockDesc: "start, no look" },
+    endOverlay: "end, on/off app", endApp: "end, app", endMod: "end, mod", stock: "no look", stockDesc: "start, no look" },
   dialog: { title: "title", line1: "line 1", line2: "line 2", line3: "line 3", cancel: "left button", ok: "right button" },
 };
 function textsPage() {
@@ -268,9 +334,8 @@ function textsPage() {
     ...keys.map(k => field({ label: NAMES[g]?.[k] || "message", get: () => model[g][k], set: v => { model[g][k] = v; }, orig: DEFAULT[g][k], long: DEFAULT[g][k].length > 48, ...extra?.(k) })));
   const kind = k => ({ endOverlay: "overlay", tagOverlay: "overlay", endApp: "app", tagApp: "app", endMod: "mod", tagMod: "mod" })[k];
   const first = fn => { for (const [t, tab] of model.tabs.entries()) { const i = tab.rows.findIndex(fn); if (i >= 0) return [t, i]; } return [0, -1]; };
-  const lookSet = (set, lut) => { $("set").value = view.set = set; return first(r => r.kind === "preset" && (lut === undefined ? true : lookOf(r, set)?.lut === lut)); };
-  const showCommon = k => () => look(...(kind(k) ? first(r => r.kind === kind(k)) : k === "endLutOnly" ? lookSet("film", "only") : k === "endLutWith" ? lookSet("modern", "with")
-    : k.startsWith("stock") ? lookSet("stock") : k === "on" ? first(r => r.id === "luts") : k === "off" ? first(r => r.id === "boot") : [0, -1]));
+  const lookSet = set => { showSet(set); return first(r => r.kind === "preset"); };
+  const showCommon = k => () => look(...(kind(k) ? first(r => r.kind === kind(k)) : k.startsWith("stock") ? lookSet("stock") : k === "on" ? first(r => r.id === "luts") : k === "off" ? first(r => r.id === "boot") : [0, -1]));
   const all = Object.keys(DEFAULT.messages), hidden = all.filter(k => /^crash(?!deleted)|^empty|^lutsoff./.test(k));
   const warn = () => look(...first(r => r.warn), { dialog: true });
   const width = { title: 23, cancel: 16, ok: 16 };
@@ -283,9 +348,73 @@ function textsPage() {
   ];
 }
 
+const COLOURS = ["background", "list background", "frame lines", "numbers", "dim text", "text", "selection bar", "headings and logo", "note", "pending note"];
+
+/** the preview's theme choice follows the themes */
+function fillThemes() {
+  view.theme = Math.min(view.theme, model.themes.length - 1);
+  $("theme").replaceChildren(...model.themes.map((t, i) => make("option", { value: i, textContent: t.name })));
+  $("theme").value = view.theme;
+}
+function showTheme(i) { view.theme = i; $("theme").value = i; draw(); }
+
+function themeBox(theme, i) {
+  const t = () => model.themes[i] || theme /* just deleted: until build() */, was = DEFAULT.themes.find(o => o.id === theme.id), show = () => showTheme(i);
+  const box = make("section", { className: "panel theme" }, make("h2", { textContent: theme.mix ? "theme: one per tab" : "theme" }),
+    field({ label: "name", get: () => t().name, set: v => { t().name = v; $("theme").children[i].textContent = v; }, orig: was?.name, show,
+      info: () => chars(() => t().name, Math.floor((692 - model.layout.valueX) / size("valueSize")), "wider than the screen")() }));
+  const colour = (label, get, set, orig) => {
+    const pick = make("input", { type: "color" }), hex = make("input", { type: "text", maxLength: 7, spellcheck: false });
+    const reset = make("button", { type: "button", className: "reset", textContent: "original" });
+    const line = make("div", { className: "field" }, make("label", { textContent: label }), make("div", { className: "colour" }, pick, hex, reset));
+    pick.setAttribute("aria-label", `${theme.name}, ${label}`); hex.setAttribute("aria-label", `${theme.name}, ${label}, as #rrggbb`);
+    const write = v => { show(); change(`c${theme.id}${label}`, () => set(v.toLowerCase())); };
+    pick.addEventListener("input", () => write(pick.value));
+    hex.addEventListener("input", () => { if (/^#[0-9a-f]{6}$/i.test(hex.value)) write(hex.value); });
+    hex.addEventListener("blur", () => { hex.value = get(); });
+    for (const e of [pick, hex]) e.addEventListener("focus", show);
+    reset.addEventListener("click", () => { lastEdit = ""; write(orig); });
+    const update = () => {
+      pick.value = get(); if (document.activeElement !== hex) hex.value = get();
+      const own = orig !== undefined && get() !== orig;
+      reset.hidden = !own; line.classList.toggle("changed", own);
+    };
+    refresh.push(update); update();
+    box.append(line);
+  };
+  if (theme.mix) {
+    for (const [n, tab] of ["looks", "mods", "settings", "crash"].entries()) {
+      const e = make("select", {}, ...model.themes.filter(o => !o.mix).map(o => make("option", { value: o.id, textContent: o.name })));
+      e.value = theme.mix[n];
+      e.setAttribute("aria-label", `Theme of the ${tab} tab`);
+      e.addEventListener("change", () => { show(); change("", () => { t().mix[n] = e.value; }); });
+      box.append(make("div", { className: "field" }, make("label", { textContent: tab + " tab" }), make("div", {}, e)));
+    }
+    colour("star", () => t().star, v => { t().star = v; }, was?.star);
+  } else {
+    COLOURS.forEach((label, n) => colour(label, () => t().c[n], v => { t().c[n] = v; }, was?.c[n]));
+    colour("star", () => t().star, v => { t().star = v; }, was?.star);
+    const act = (text, title, fn, off) => { const b = make("button", { type: "button", textContent: text, title, disabled: off }); b.addEventListener("click", fn); return b; };
+    box.append(make("div", { className: "bar" },
+      act("copy theme", "A new theme with these colours", () => {
+        change("", () => model.themes.splice(i + 1, 0, { ...copyOf(t()), id: "new-" + Date.now().toString(36), name: t().name + " 2" }));
+        view.theme = i + 1; build(); draw();
+      }),
+      act("delete theme", "Take this theme out", () => {
+        change("", () => {
+          const gone = model.themes.splice(i, 1)[0].id, other = model.themes.find(o => !o.mix).id;
+          for (const o of model.themes) if (o.mix) o.mix = o.mix.map(id => id === gone ? other : id);
+        });
+        view.theme = 0; build(); draw();
+      }, model.themes.filter(o => !o.mix).length < 2)));
+  }
+  return box;
+}
+
 function build() {
   refresh.length = 0;
-  $("tabs").replaceChildren(...[...model.tabs.map(t => [t.id, t.name]), ["texts", "other texts"], ["layout", "sizes"]].map(([id, name]) => {
+  fillThemes();
+  $("tabs").replaceChildren(...[...model.tabs.map(t => [t.id, t.name]), ["texts", "other texts"], ["layout", "sizes and style"], ["themes", "themes"]].map(([id, name]) => {
     const b = make("button", { type: "button", textContent: name || id });
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", id === page);
     b.addEventListener("click", () => open(id));
@@ -294,6 +423,7 @@ function build() {
   const out = $("fields");
   if (page === "layout") { out.replaceChildren(...layoutPage()); return; }
   if (page === "texts") { out.replaceChildren(...textsPage()); return; }
+  if (page === "themes") { out.replaceChildren(...model.themes.map(themeBox)); return; }
   const t = tabOf(page), tab = model.tabs[t], orig = DEFAULT.tabs.find(o => o.id === page), show = () => look(t, -1);
   view.tab = t;
   const shift = d => { change("", () => { model.tabs.splice(t, 1); model.tabs.splice(t + d, 0, tab); }); build(); look(tabOf(page), -1); };
@@ -336,19 +466,31 @@ function changes() {
       p.value?.options?.forEach((v, i) => cmp(`${at}, value ${i + 1}`, v, r.value.options[i]));
       for (const s in p.looks || {}) { if (p.looks[s].film) cmp(`${at}, look set ${s}, film`, p.looks[s].film, r.looks[s].film); cmp(`${at}, look set ${s}, description`, p.looks[s].desc, r.looks[s].desc); breaks ||= r.looks[s].desc.includes("\n"); }
       if (r.descSize) sizes.push(`- ${at}, description: font size ${r.descSize}`);
+      if (r.italic !== undefined) sizes.push(`- ${at}, name: ${r.italic ? "italic" : "upright"}`);
       if (inIni(r) && (r.label.length > INI_NAME || r.desc.length > INI_DESC)) notes.push(`- ${at}: longer than the launcher reads from APPS.INI (name ${INI_NAME}, description ${INI_DESC} characters): make the buffers in menu.c longer`);
     }
   }
+  const themes = [], swatch = (where, a, b) => { if (a !== b) themes.push(`- ${where}: ${a} -> ${b}`); };
+  for (const t of model.themes) {
+    const o = DEFAULT.themes.find(x => x.id === t.id);
+    if (!o) { themes.push(`- new theme ${q(t.name)}: ${COLOURS.map((l, n) => `${l} ${t.c[n]}`).join(", ")}, star ${t.star}`); continue; }
+    swatch(`${o.id}, name`, q(o.name), q(t.name));
+    if (!t.mix) COLOURS.forEach((l, n) => swatch(`${o.id}, ${l}`, o.c[n], t.c[n]));
+    swatch(`${o.id}, star`, o.star, t.star);
+    t.mix?.forEach((id, n) => swatch(`${o.id}, ${["looks", "mods", "settings", "crash"][n]} tab`, o.mix[n], id));
+  }
+  for (const o of DEFAULT.themes) if (!model.themes.some(t => t.id === o.id)) themes.push(`- theme ${o.id} deleted`);
   const tabs = m => m.tabs.map(t => t.id).join(", ");
   if (tabs(model) !== tabs(DEFAULT)) order.unshift(`Tabs: ${tabs(model)}`);
   for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) { cmp(`${g}.${k}`, DEFAULT[g][k], model[g][k]); breaks ||= model[g][k].includes("\n"); }
   for (const k in DEFAULT.layout) if (model.layout[k] !== DEFAULT.layout[k]) sizes.push(`- ${k}: ${DEFAULT.layout[k]} -> ${model.layout[k]}`);
   for (const k in DEFAULT.messages) if (tone(DEFAULT.messages[k]) !== tone(model.messages[k])) notes.push(`- messages.${k}: menu.c picks the colour of a message by its first words; keep it ${{ red: "red", note: "white", text: "in the text colour" }[tone(DEFAULT.messages[k])]} there`);
+  if (texts.some(t => /look set \w+, description/.test(t))) notes.push("- A look's description holds its 3D LUT ending too: menu.c must no longer add one by itself.");
   if (breaks) notes.push("- Some texts have line breaks (\\n). The launcher only wraps at spaces today: its text wrapping in menu.c must learn \\n (APPS.INI has one line per description, so it needs a sign for it there).");
   const moved = order.filter(l => /^\n?Tab/.test(l)).length;
   const part = (h, l) => l.length ? `\n## ${h}\n\n${l.join("\n").replace(/^\n/, "")}\n` : "";
-  return { count: texts.length + sizes.length + moved,
-    text: `# KPx menu changes (menu.wasm ${DEFAULT.menu})\n` + part("Texts", texts) + part("Order", order) + part("Sizes", sizes) + part("Notes", notes) +
+  return { count: texts.length + sizes.length + moved + themes.length,
+    text: `# KPx menu changes (menu.wasm ${DEFAULT.menu})\n` + part("Texts", texts) + part("Order", order) + part("Sizes", sizes) + part("Themes", themes) + part("Notes", notes) +
       "\nEntries app:* are in APPS.INI (web/kp-card.zip), film names in the look tools (tools/), all else in menu.c.\n" };
 }
 /** APPS.INI with the names, descriptions and order from here; { text, notes } */
@@ -392,7 +534,7 @@ $("load").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", async () => {
   const f = $("file").files[0]; $("file").value = "";
   if (!f) return;
-  let m = null; try { m = JSON.parse(await f.text()); } catch (e) { /* problem() says so */ }
+  let m = null; try { m = upgrade(JSON.parse(await f.text())); } catch (e) { /* problem() says so */ }
   const bad = problem(m);
   if (bad) { $("status").textContent = `Not loaded: ${bad}.`; return; }
   change("", () => { model = m; }); view.sel = -1; build(); draw(); $("status").textContent = `Loaded ${f.name}.`;
@@ -404,9 +546,8 @@ $("fresh").addEventListener("click", () => {
 $("undo").addEventListener("click", () => step(undo, redo));
 $("redo").addEventListener("click", () => step(redo, undo));
 
-SCREEN.themes.forEach((t, i) => $("theme").append(make("option", { value: i, textContent: t.name })));
 SETIDS.forEach((s, i) => $("set").append(make("option", { value: s, textContent: originalRow("lookset").value.options[i] })));
 $("theme").addEventListener("change", () => { view.theme = +$("theme").value; draw(); });
-$("set").addEventListener("change", () => { view.set = $("set").value; if (page === "looks") build(); draw(); });
-try { const kept = JSON.parse(localStorage.getItem(SAVE)); if (kept && !problem(kept)) model = kept; } catch (e) { /* nothing kept */ }
+$("set").addEventListener("change", () => showSet($("set").value));
+try { const kept = upgrade(JSON.parse(localStorage.getItem(SAVE))); if (kept && !problem(kept)) model = kept; } catch (e) { /* nothing kept */ }
 build(); changed();
