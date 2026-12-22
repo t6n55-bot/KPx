@@ -157,7 +157,7 @@ def build_epub(out):
         '<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>'
         '</container>')
     (o / "style.css").write_text(EPUB_CSS)
-    for f in IMAGES.glob("launcher-*.jpg"):
+    for f in IMAGES.glob("launcher-*-mixed.png"):
         shutil.copy(f, o / "images" / f.name)
     # cover image: the cover page rendered to PDF, then to PNG
     cpdf = work / "cover.pdf"
@@ -186,8 +186,8 @@ def build_epub(out):
                 '<item id="css" href="style.css" media-type="text/css"/>',
                 '<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>',
                 '<item id="cover-img" href="images/cover.png" media-type="image/png" properties="cover-image"/>']
-    manifest += [f'<item id="img{k}" href="images/{f.name}" media-type="image/jpeg"/>'
-                 for k, f in enumerate(sorted((o / "images").glob("*.jpg")))]
+    manifest += [f'<item id="img{k}" href="images/{f.name}" media-type="image/png"/>'
+                 for k, f in enumerate(sorted((o / "images").glob("launcher-*.png")))]
     manifest += [f'<item id="{n}" href="{n}.xhtml" media-type="application/xhtml+xml"/>' for n in CH]
     spine = '<itemref idref="cover"/><itemref idref="nav"/>' + "".join(f'<itemref idref="{n}"/>' for n in CH)
     (o / "content.opf").write_text(

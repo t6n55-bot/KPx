@@ -15,6 +15,14 @@ command. The download contains code only.
 **Manual:** [read it online](https://t6n55-bot.github.io/KPx/manual/), or as [PDF](manual/KPx-Manual.pdf) and
 [EPUB](manual/KPx-Manual.epub): install, the launcher, every look and mod.
 
+| | |
+|---|---|
+| ![The looks tab, mixed theme](images/launcher-looks-mixed.png) | ![The mods tab, mixed theme](images/launcher-mods-mixed.png) |
+| ![The settings tab, mixed theme](images/launcher-settings-mixed.png) | ![The end of the modern look set, midnight theme](images/launcher-looks-modern-midnight.png) |
+
+The launcher's screens, rendered from its own code: looks, mods and settings in the mixed theme, and the end of the
+modern look set in midnight.
+
 **Try the launcher** in your browser: [t6n55-bot.github.io/KPx/launcher](https://t6n55-bot.github.io/KPx/launcher/),
 the same menu program as on the camera, with every tab, entry and theme.
 
