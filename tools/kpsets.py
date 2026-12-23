@@ -1,7 +1,7 @@
 """Look sets for the KP (fw 1.31) beside the film set of kpfilms.py: modern, 3D LUTs (from your own Photoshop LUTs)
 and special looks (from your own KF firmware file).
 
-Usage: python3 kpsets.py FILMDIR [--pack filmpack.bin] [--fp fp_profiles.bin] [--adobe LUTDIR] [--main main.bin] [--kf fwdc245b.bin]
+Usage: python3 kpsets.py FILMDIR [--pack filmpack.bin] [--fp fp_profiles.bin] [--lut-fits LUTDIR] [--main main.bin] [--kf fwdc245b.bin]
 Writes FILMS/STOCK.MX, MODERN/, LUTS/ and KF/ below FILMDIR/KPHB. The film files of kpfilms.py are not touched."""
 import hashlib, struct, sys
 from pathlib import Path
@@ -11,7 +11,7 @@ import kpfilms as kf
 
 HERE = Path(__file__).resolve().parent
 FP = HERE.parent / "data/fp_profiles.bin"
-ADOBE = HERE.parents[1] / "kp-mods/ext/films/lut-fits"   # kplut.py fit of Photoshop 3DLUTs, local only
+LUT_FITS = HERE.parents[1] / "kp-mods/ext/films/lut-fits"   # kplut.py fit of Photoshop 3DLUTs, local only
 TEAL_CMCM = [1092, 59, -127, 257, 392, 375, -17, -43, 1084]   # sigma-dp2m-cfw m5 DP2Q_TEAL_ORANGE_CMCM_Q10
 FP_NAMES = ["Powder Blue", "Warm Gold", "Rich", "Calm", "709 Look"]
 QUATTRO = ["FOV Classic Yellow", "Cinema", "Sunset Red", "Forest Green"]
@@ -26,9 +26,9 @@ MODERN = {0: ("Rich", 0.20, 1.0), 1: ("Warm Gold", 0.20, 1.0), 2: ("Soft Punch",
 MODERN_MONO = dict(kf.MONO, name="B&W, grade 4 punch", paper_r=0.74, print_grey=0.76)
 
 # preset id -> Photoshop 3D LUT (the .BIN of kplut.py fit), on a Natural base so it looks as the LUT was meant
-ADOBE_LUTS = {0: "Kodak 5218 Kodak 2383", 1: "Kodak 5218 Kodak 2395", 2: "Fuji REALA 500D Kodak 2393",
-              3: "Fuji F125 Kodak 2393", 4: "Fuji F125 Kodak 2395", 5: "Fuji ETERNA 250D Fuji 3510",
-              6: "Kodak 5205 Fuji 3510", 7: "Candlelight", 8: "NightFromDay", 9: "Fuji ETERNA 250D Kodak 2395"}
+SET_LUTS = {0: "Kodak 5218 Kodak 2383", 1: "Kodak 5218 Kodak 2395", 2: "Fuji REALA 500D Kodak 2393",
+            3: "Fuji F125 Kodak 2393", 4: "Fuji F125 Kodak 2395", 5: "Fuji ETERNA 250D Fuji 3510",
+            6: "Kodak 5205 Fuji 3510", 7: "Candlelight", 8: "NightFromDay", 9: "Fuji ETERNA 250D Kodak 2395"}
 
 
 # The six looks of the Pentax KF: colour matrices (Q2.13, rows 8192; the KP's list has the same format), read from the
@@ -176,19 +176,19 @@ class Set:
         (self.dir / "FILMS.TXT").write_text(names_txt(title, sorted(self.rows)))
 
 
-def adobe_set(k, img, curves, adobe_dir, nat):
+def luts_set(k, img, curves, lut_dir, nat):
     s = Set(k / "LUTS", img, curves)
     identity = [8192 if r == c else 0 for r in range(3) for c in range(3)]
-    for pid, name in ADOBE_LUTS.items():
-        blob = (adobe_dir / f"{name}.BIN").read_bytes()
+    for pid, name in SET_LUTS.items():
+        blob = (lut_dir / f"{name}.BIN").read_bytes()
         assert len(blob) == 0x1040 and blob[:5] == b"D2ML\x01", name
         (s.dir / f"P{pid:02d}.LUT").write_bytes(blob)
         if pid != 9:                             # Cross Processing: own channel curves, shares Vibrant's matrix
             s.matrix(pid, identity)
             s.look(pid, None)
             s.tone(pid, nat)
-        s.rows.append((pid, name, "Adobe LUT"))
-    s.finish("Adobe Photoshop film LUTs")
+        s.rows.append((pid, name, "lut only"))
+    s.finish("Photoshop film LUTs")
 
 
 def main(argv=None):
@@ -196,7 +196,7 @@ def main(argv=None):
     opt = lambda k, d: Path(a[a.index(k) + 1]) if k in a else d
     k = Path(a[0]) / "KPHB"
     pack, fp_path = opt("--pack", kf.PACK), opt("--fp", FP)
-    adobe_dir, main_bin = opt("--adobe", ADOBE), opt("--main", kf.MAIN)
+    lut_dir, main_bin = opt("--lut-fits", LUT_FITS), opt("--main", kf.MAIN)
     kf_fw = opt("--kf", None)
     img = main_bin.read_bytes()
     curves = kpcurves.preset_curves(img, [t for _, _, t in KF_LOOKS.values()] if kf_fw else ())
@@ -243,8 +243,8 @@ def main(argv=None):
     s.rows.append((9, "Sunset Red colours", "its matrix is Vibrant's; own cross-processing curves"))
     s.finish("Modern looks")
 
-    if adobe_dir.is_dir():
-        adobe_set(k, img, curves, adobe_dir, nat)
+    if lut_dir.is_dir():
+        luts_set(k, img, curves, lut_dir, nat)
 
     if kf_fw:
         s = Set(k / "KF", img, curves)

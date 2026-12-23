@@ -7,7 +7,7 @@ sys.path.insert(0, "/kp/tools")
 import build_looks
 import kpsets
 
-CUBES = {name.lower(): name for name in build_looks.ADOBE}       # lower-case file name -> Photoshop's name
+CUBES = {name.lower(): name for name in build_looks.CUBE_FILES}  # lower-case file name -> Photoshop's name
 found = {"kp": None, "kf": None, "cubes": {}, "wrong": ""}
 
 
@@ -44,7 +44,7 @@ def add(path, name):
 
 def state():
     return {"kp": found["kp"] is not None, "kf": found["kf"] is not None,
-            "adobe": len(found["cubes"]), "adobe_all": len(CUBES), "wrong": found["wrong"]}
+            "luts": len(found["cubes"]), "luts_all": len(CUBES), "wrong": found["wrong"]}
 
 
 THEMES = ("mint", "pink", "blue", "yellow", "mixed")   # the launcher's menu theme (menu.c THEMES[].cfg), one at random per card

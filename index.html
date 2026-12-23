@@ -84,7 +84,7 @@
     <a href="https://github.com/shaunsingh/sigma-dp2m-cfw" target="_blank" rel="noopener">Sigma Merrill Custom Firmware</a></span></li>
   <li id="f-kf"><b>Special looks</b><span id="s-kf">add the
     <a href="https://www.ricoh-imaging.co.jp/english/support/digital/kf.html" target="_blank" rel="noopener">KF firmware 1.33 zip</a> · needs the KP firmware too</span></li>
-  <li id="f-adobe"><b>3D LUTs</b><span id="s-adobe">add Photoshop's <i>Presets/3DLUTs</i> folder · needs the KP firmware too</span></li>
+  <li id="f-luts"><b>3D LUTs</b><span id="s-luts">add Photoshop's <i>Presets/3DLUTs</i> folder · needs the KP firmware too</span></li>
 </ul>
 
 <details class="hint">
@@ -262,11 +262,11 @@ worker.onmessage = ({ data }) => {
   if (data.error) { busy = 0; status("error: " + data.error.split("\n").filter(Boolean).slice(-1)[0]); console.error(data.error); }
   if (data.state) {
     busy--; have = data.state;
-    const allAdobe = have.adobe === have.adobe_all;
+    const allLuts = have.luts === have.luts_all;
     feature("kp", have.kp, false, have.kp ? "film data from the Sigma Merrill CFW, fitted to the colour tables in your KP firmware 1.31" : "");
     feature("kf", have.kf && have.kp, have.kf && !have.kp, have.kf ? (have.kp ? "from your KF firmware 1.33" : "KF firmware found · waiting for the KP firmware") : "");
-    feature("adobe", allAdobe && have.kp, have.adobe > 0 && !(allAdobe && have.kp),
-      !have.adobe ? "" : !allAdobe ? `${have.adobe} of ${have.adobe_all} LUTs found · drop the whole 3DLUTs folder`
+    feature("luts", allLuts && have.kp, have.luts > 0 && !(allLuts && have.kp),
+      !have.luts ? "" : !allLuts ? `${have.luts} of ${have.luts_all} LUTs found · drop the whole 3DLUTs folder`
       : have.kp ? "from your Photoshop LUTs" : "Photoshop LUTs found · waiting for the KP firmware");
     status(have.wrong && !have.kp ? `${have.wrong}: not the unmodified KP 1.31 or KF 1.33 file` : "");
   }

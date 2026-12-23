@@ -537,7 +537,6 @@ static void load_style(void) {
     while (*v && *v != ' ') v++;
     for (int i = 0; i < STYLE_N; i++)
         if (str_eq_n(b, STYLE_CFG_NAME[i], (uint32_t)(v - b))) style_set = (uint8_t)i;
-    if (str_eq_n(b, "adobe", (uint32_t)(v - b))) style_set = 3;   /* older cards: luts was called adobe */
     while (*v == ' ') v++;
     uint32_t n = 0;
     while (v[n] >= '0' && v[n] <= '9') n++;
@@ -580,7 +579,7 @@ static void load_films(void) {
             while (v[n] && !(v[n] == ' ' && v[n + 1] == ' ')) n++;
             copy_str(films[i], v, n, sizeof(films[i]));
             for (v += n; *v; v++)
-                if (starts(v, "(lut only") || starts(v, "(Adobe")) film_lut_only[i] = 1;   /* "(Adobe": older files */
+                if (starts(v, "(lut only")) film_lut_only[i] = 1;
                 else if (starts(v, "(with 3D LUT")) film_lut[i] = 1;
             n_films++;
         }

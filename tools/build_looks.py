@@ -22,16 +22,16 @@ import kpsets
 
 KP_SHA256 = "6c3cb0301b4d06b315f39c934d7b0b1dd963e1960861bb3a628008fb69734bb3"
 SIGMA_COMMIT = "9ae4b6e"                      # the newest commit these tools were tested with
-# Photoshop's 3D LUT file (Presets/3DLUTs) -> our name (kpsets.ADOBE_LUTS)
-ADOBE = {f"{n} (by Adobe).cube": n for n in (
+# Photoshop's 3D LUT file (Presets/3DLUTs) -> our name (kpsets.SET_LUTS)
+CUBE_FILES = {f"{n} (by Adobe).cube": n for n in (
     "Kodak 5218 Kodak 2383", "Kodak 5218 Kodak 2395", "Fuji REALA 500D Kodak 2393", "Fuji F125 Kodak 2393",
     "Fuji F125 Kodak 2395", "Fuji ETERNA 250D Fuji 3510", "Kodak 5205 Fuji 3510", "Fuji ETERNA 250D Kodak 2395")}
-ADOBE.update({"Candlelight.CUBE": "Candlelight", "NightFromDay.CUBE": "NightFromDay"})
-# film set: preset id, LUT, the FILMS.TXT line (the menu reads "(Adobe" as: stock when 3D LUTs are off)
-FILM_ADOBE = (
-    (0, "Kodak 5218 Kodak 2383", "Natural          -> Kodak 5218 (Vision3 500T) / Kodak 2383 print   (Adobe Photoshop LUT, kplut fit)"),
-    (4, "Fuji F125 Kodak 2395", "Vibrant          -> Fuji F125 / Kodak 2395 print                   (Adobe Photoshop LUT)"),
-    (9, "Fuji ETERNA 250D Kodak 2395", "Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print            (Adobe Photoshop LUT)"),
+CUBE_FILES.update({"Candlelight.CUBE": "Candlelight", "NightFromDay.CUBE": "NightFromDay"})
+# film set: preset id, LUT, the FILMS.TXT line (the menu reads "(lut only" as: stock when 3D LUTs are off)
+FILM_LUTS = (
+    (0, "Kodak 5218 Kodak 2383", "Natural          -> Kodak 5218 (Vision3 500T) / Kodak 2383 print   (lut only, kplut fit)"),
+    (4, "Fuji F125 Kodak 2395", "Vibrant          -> Fuji F125 / Kodak 2395 print                   (lut only)"),
+    (9, "Fuji ETERNA 250D Kodak 2395", "Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print            (lut only)"),
 )
 DUMPER = """//! writes the five fp/BF profiles of sigma-dp2m-cfw fp_profiles() for kpsets.py (format: its docstring)
 #![allow(dead_code, unused)]
@@ -72,11 +72,11 @@ def fp_dump(sigma, tmp):
     return out
 
 
-def adobe_luts(folder, out):
+def fit_cubes(folder, out):
     luts = next((d for d in (folder / "Presets/3DLUTs", folder) if list(d.glob("*.cube"))), None)
     assert luts, f"{folder}: no Presets/3DLUTs with .cube files"
     out.mkdir()
-    for cube_name, name in ADOBE.items():
+    for cube_name, name in CUBE_FILES.items():
         cube = kplut.CubeLut((luts / cube_name).read_text())
         sys_, yi, yo, lut = kplut.solve_ycc_3dlut_q1(lambda rgb: (rgb, False), cube.eval, kplut.LAMBDA_MEMBRANE)
         (out / f"{name}.BIN").write_bytes(kplut.d2ml_blob(lut, name.replace(" ", "")))
@@ -105,20 +105,20 @@ def main(argv=None):
         tmp = Path(td)
         main_bin, build = tmp / "main.bin", tmp / "card"
         main_bin.write_bytes(kpsets.decompress(kp)[0])
-        adobe = tmp / "adobe"
+        lut_fits = tmp / "lut-fits"
         if a.luts:
-            adobe_luts(a.luts, adobe)
+            fit_cubes(a.luts, lut_fits)
         fp = fp_dump(a.sigma, tmp)
 
         kpfilms.main([build, "--luts", "--pack", pack, "--main", main_bin])
         k = build / "KPHB"
         if a.luts:
-            for pid, name, _ in FILM_ADOBE:
-                shutil.copyfile(adobe / f"{name}.BIN", k / "FILMS" / f"P{pid:02d}.LUT")
+            for pid, name, _ in FILM_LUTS:
+                shutil.copyfile(lut_fits / f"{name}.BIN", k / "FILMS" / f"P{pid:02d}.LUT")
             txt = (k / "FILMS.TXT").read_bytes()
-            (k / "FILMS.TXT").write_bytes(txt + "".join(line + "\r\n" for _, _, line in FILM_ADOBE).encode())
+            (k / "FILMS.TXT").write_bytes(txt + "".join(line + "\r\n" for _, _, line in FILM_LUTS).encode())
         kpsets.main([build, "--pack", pack, "--main", main_bin,
-                     "--fp", fp or tmp / "none", "--adobe", adobe, *(["--kf", a.kf] if a.kf else [])])
+                     "--fp", fp or tmp / "none", "--lut-fits", lut_fits, *(["--kf", a.kf] if a.kf else [])])
 
         card = a.out / "KPHB"
         card.mkdir(parents=True, exist_ok=True)
@@ -130,16 +130,6 @@ def main(argv=None):
                 (card / name).mkdir(exist_ok=True)
                 for f in (k / name).iterdir():
                     shutil.copyfile(f, card / name / f.name)
-        old = card / "ADOBE"                                  # older cards: the luts set was KPHB/ADOBE
-        if old.is_dir():
-            for f in old.glob("*"):
-                if f.suffix in (".LK", ".TN", ".LUT", ".MX", ".BIN", ".TXT"):
-                    f.unlink()
-            if not any(old.iterdir()):
-                old.rmdir()
-        cfg = card / "STYLE.CFG"                              # and STYLE.CFG said "adobe": keep the choice
-        if cfg.exists() and cfg.read_bytes().split()[:1] == [b"adobe"]:
-            cfg.write_bytes(cfg.read_bytes().replace(b"adobe", b"luts", 1))
         for name in ("LOOK.BIN", "FILMS.TXT"):
             shutil.copyfile(k / name, card / name)
         if not (card / "STYLE.CFG").exists():                 # keep the choice made in the camera's menu

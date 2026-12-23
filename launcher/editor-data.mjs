@@ -9,7 +9,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { boot, HERE } from "./editor-sim.mjs";
 
-const SHA = "c3d39f1c400f5f84";
+const SHA = "5418f6c5ee483a12";
 const wasm = fs.readFileSync(HERE + "/menu.wasm");
 const sha = crypto.createHash("sha256").update(wasm).digest("hex").slice(0, 16);
 if (sha !== SHA) { console.error(`menu.wasm is ${sha}, the addresses here are for ${SHA}: update them first`); process.exit(1); }
