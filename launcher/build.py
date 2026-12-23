@@ -1,4 +1,4 @@
-"""The launcher preview's files: menu.wasm (the launcher itself, built by pentax-kp-fw-pr
+"""The launcher preview's files: menu.wasm (the launcher itself, built by kp-mods
 mods/assets/kphb/sim/build_sim.py) and card.js (the card files it starts with: APPS.INI and MODS.OFF from
 web/kp-card.zip, and look lists for each set, names only).
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-WASM = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "pentax-kp-fw-pr/mods/assets/kphb/sim/menu.wasm"
+WASM = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "kp-mods/mods/assets/kphb/sim/menu.wasm"
 
 # the look sets as the card builder names them (README tables); "(lut only)": a 3D LUT alone, stock with LUTs off
 LOOKS = {

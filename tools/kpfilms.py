@@ -11,7 +11,7 @@ import kpcurves
 
 HERE = Path(__file__).resolve().parent
 PACK = HERE.parents[1] / "sigma-dp2m-cfw/data/filmpack.bin"   # or --pack
-MAIN = HERE.parents[1] / "pentax-kp-fw/unpacked/main.bin"            # or --main
+MAIN = HERE.parents[1] / "kp-mods/unpacked/main.bin"            # or --main
 
 REV = ["Velvia 100", "Provia 100F", "Ektachrome 100", "Kodachrome 64"]
 NEG = ["Portra 160", "Portra 400", "Portra 800", "Portra 800 +1", "Portra 800 +2", "Gold 200", "UltraMax 400",

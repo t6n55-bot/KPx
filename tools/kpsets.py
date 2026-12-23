@@ -11,7 +11,7 @@ import kpfilms as kf
 
 HERE = Path(__file__).resolve().parent
 FP = HERE.parent / "data/fp_profiles.bin"
-ADOBE = HERE.parents[1] / "pentax-kp-fw/ext/films/adobe-luts"   # kplut.py fit of Photoshop 3DLUTs, local only
+ADOBE = HERE.parents[1] / "kp-mods/ext/films/lut-fits"   # kplut.py fit of Photoshop 3DLUTs, local only
 TEAL_CMCM = [1092, 59, -127, 257, 392, 375, -17, -43, 1084]   # sigma-dp2m-cfw m5 DP2Q_TEAL_ORANGE_CMCM_Q10
 FP_NAMES = ["Powder Blue", "Warm Gold", "Rich", "Calm", "709 Look"]
 QUATTRO = ["FOV Classic Yellow", "Cinema", "Sunset Red", "Forest Green"]
