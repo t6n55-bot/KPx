@@ -43,7 +43,9 @@ the same menu program as on the camera, with every tab, entry and theme.
   - Camera settings you change stay changed, as usual.
   - Files written to the card stay, and a look is baked into the JPEGs you take with it.
   - With **Look in EXIF** on (the start; settings tab), each JPEG also names its film, strength and set in the Artist
-    field, or in Copyright if Artist holds your name. Switch it off if you do not want that in your files.
+    field, or in Copyright if Artist holds your name. Switch it off if you do not want that in your files. With film
+    grain on, the grain code follows (ws, wl, ss, sl: weak or strong, small or large); long film names are
+    shortened to fit.
 - While the card's agent runs, plugging in USB switches the camera to a mode in which the connected computer can
   read and write the camera's memory. Do not connect it to a computer you do not trust.
 - Charge the battery. Any SD card with about 2 MB free will do; your photos can stay on it.
