@@ -51,7 +51,7 @@ function editorSource(model, DEF, SOURCES, Source) {
   const mods = p.tables.find(t => t.name === "MODS"), modKeys = mods?.rows.map(r => r.key.value) || [];
   const settingName = { lookset: ['setting(y, "Look set",', '"Look set"'], strength: ['setting(y, "Strength",', '"Strength"'],
     luts: ['setting(y, "3D LUTs",', '"3D LUTs"'], theme: ['setting(y, "Theme",', '"Theme"'], boot: ['setting(y, "Mods at boot",', '"Mods at boot"'],
-    launch: ['setting(y, "Auto launch",', '"Auto launch"'], hotkey: ['setting(y, "Hotkey",', '"Hotkey"'], usb: ['setting(y, "USB",', '"USB"'],
+    launch: ['setting(y, "Auto launch",', '"Auto launch"'], exif: ['setting(y, "Look in EXIF",', '"Look in EXIF"'], hotkey: ['setting(y, "Hotkey",', '"Hotkey"'], usb: ['setting(y, "USB",', '"USB"'],
     label: ['setting(y, "DebugMode label",', '"DebugMode label"'], keys: ['slant(100, y, "Key tester",', '"Key tester"'],
     about: ['slant(100, y, "KPx v" KPX_VERSION ", board, uptime",', '"KPx v" KPX_VERSION ", board, uptime"'] };
   const presets = DEF.tabs[0].rows.filter(r => r.kind === "preset"), looks = new Map();
@@ -195,7 +195,7 @@ function editorSource(model, DEF, SOURCES, Source) {
   });
   return { files, changed: Object.keys(files).filter(n => files[n] !== SOURCES[n]), left: [...new Set(left)], errors: [...new Set(errors)] };
 }
-const DEF_END = { only: " A 3D LUT look.", with: " With a 3D LUT." };
+const DEF_END = { only: "\nA `3D LUT` look.", with: "\nWith a `3D LUT`." };
 
 /** the theme table, its accents and the palette of each tab are written anew when anything of them changed */
 function themes(model, DEF, p, SOURCES, put, patch, limit, errors) {
@@ -246,7 +246,7 @@ function layout(model, DEF, patch, errors) {
   num("max = status[0] ? 4 : 5;", "status[0] ? 4 : 5", `status[0] ? ${Math.max(1, lines - 1)} : ${lines}`);
   num("con_text(4, 1, status, status_color());", "con_text(4, 1, status, status_color())", `glyphs(16, 448, status, status_color(), 2, ${low}, 0)`);
   // the description and the hint under the list
-  num("label(16, CON_Y + 6 + line * CON_LINE, ln, c, 2)", "label(16, CON_Y + 6 + line * CON_LINE, ln, c, 2)", `glyphs(16, CON_Y + 6 + line * CON_LINE, ln, c, ${s}, ${low}, ${it(L.descItalic)})`);
+  num("x = label(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, 2)", "label(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, 2)", `glyphs(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, ${s}, ${low}, ${it(L.descItalic)})`);
   // tabs
   num("text(x + (numbered ? 30 : 8), TAB_Y + 3, TABS[i], i == tab ? C_DARK : (i == TAB_CRASH ? C_ERR : C_DIM), 2);",
     "text(x + (numbered ? 30 : 8), TAB_Y + 3, TABS[i], i == tab ? C_DARK : (i == TAB_CRASH ? C_ERR : C_DIM), 2)",
@@ -264,11 +264,11 @@ function layout(model, DEF, patch, errors) {
   num("label(100, y, name, c, 2);", "label(100, y, name, c, 2)", `glyphs(100, y + ${off(L.labelSize)}, name, c, ${L.labelSize}, ${low}, ${it(L.labelItalic)})`);
   num("label(100, y, a->name, c, 2);", "label(100, y, a->name, c, 2)", `glyphs(100, y + ${off(L.labelSize)}, a->name, c, ${L.labelSize}, ${low}, ${it(L.labelItalic)})`);
   num("label(VAL_X, y, value, c, 2);", "label(VAL_X, y, value, c, 2)", `glyphs(VAL_X, y + ${off(L.valueSize)}, value, c, ${L.valueSize}, ${low}, ${it(L.valueItalic)})`);
-  patch('label(628, y + 8, "restart"', "y + 8", `y + ${mid}`, 3);
+  patch('label(628, y + 8, "restart"', "y + 8", `y + ${mid}`);
   patch('label(628, y + 8, a->bg ? "on/off" : "run"', "y + 8", `y + ${mid}`);
   // look rows
-  num("fx = slant(fx, y, \"*\", on_sel ? C_DARK : C_ACCENT, 2);", 'slant(fx, y, "*", on_sel ? C_DARK : C_ACCENT, 2)',
-    `glyphs(fx, y + ${off(L.valueSize)}, "*", on_sel ? C_DARK : C_ACCENT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
+  num("fx = slant(fx, y, \"*\", C_ACCENT, 2);", 'slant(fx, y, "*", C_ACCENT, 2)',
+    `glyphs(fx, y + ${off(L.valueSize)}, "*", C_ACCENT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
   num("slant(100, y, str_eq_n(", "slant(100, y, ", `glyphs(100, y + ${off(L.labelSize)}, `);
   num("on_sel ? C_DARK : (shown_ ? C_TEXT : C_DIM), 2);", "2);", `${L.labelSize}, ${low}, ${it(L.lookItalic)});`);
   num("slant(fx, y, v, on_sel ? C_DARK : !shown_ ? C_DIM : C_TEXT, 2);", "slant(fx, y, v, on_sel ? C_DARK : !shown_ ? C_DIM : C_TEXT, 2)",

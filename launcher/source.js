@@ -17,8 +17,11 @@ function tokens(src) {
 }
 
 const ESC = { n: "\n", t: "\t", r: "\r", 0: "\0" };
-const decode = lit => lit.slice(1, -1).replace(/\\(x[0-9a-fA-F]{2}|.)/g, (_, e) => e[0] === "x" && e.length > 1 ? String.fromCharCode(parseInt(e.slice(1), 16)) : ESC[e] ?? e);
-const encode = s => '"' + s.replace(/[\\"]/g, "\\$&").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/\r/g, "\\r") + '"';
+// the launcher's accent switch, "\001" in its texts, is a backtick here: visible, and typed like any letter
+const decode = lit => lit.slice(1, -1).replace(/\\(x[0-9a-fA-F]{2}|[0-7]{1,3}|.)/g, (_, e) =>
+  e[0] === "x" && e.length > 1 ? String.fromCharCode(parseInt(e.slice(1), 16)) :
+  /^[0-7]/.test(e) ? (parseInt(e, 8) === 1 ? "`" : String.fromCharCode(parseInt(e, 8))) : ESC[e] ?? e);
+const encode = s => '"' + s.replace(/[\\"]/g, "\\$&").replace(/\n/g, "\\n").replace(/\t/g, "\\t").replace(/\r/g, "\\r").replace(/`/g, "\\001") + '"';
 
 /** the braces from token i ("{") as a tree: { start, end, items: [{ start, end, toks, list? }] } */
 function braces(t, i) {

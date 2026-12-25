@@ -1,10 +1,10 @@
 /*
- * KPx, the KPHB launcher menu (docs/launcher-menu-plan.md, phase 1): a resident task started by the zero-flash loader.
+ * KPx, the KPHB launcher menu: a resident task started by the zero-flash loader.
  *
  * Sleeps in 50 ms steps. The hotkey (settings: AF mode + Fx3 (+/-) by default, no GREEN: in Hyper P/M the stock GUI
  * resets the exposure on GREEN before the menu can pause it; or GREEN + AF/AE-L, Fx1, Fx2, Fx3 or MENU) held 300 ms
  * (not while the shutter is pressed) opens the menu: the stock
- * camera tasks are paused (api->camera_pause), the menu draws on its own OSD1 buffer, and closes with MENU, ERASE, a
+ * camera tasks are paused (api->camera_pause), the menu draws on its own OSD1 buffer, and closes with MENU, ERASE, PLAY, a
  * half-press of the shutter (or the power switch) back to the camera. It opens with the tab bar focused: LEFT/RIGHT
  * change the tab, DOWN or OK go into the list, UP from the first row goes back to the tab bar; INFO is the next tab.
  * Each list tab holds rows of any kind (build_rows): apps of C:\KPHB\APPS.INI (OK runs one full screen and comes
@@ -35,6 +35,7 @@
 #define HOLD_MS  300u
 
 #include "kpx_theme.h"
+#include "kpx_exif.h"
 static int theme;     /* the chosen one */
 static int palette;   /* the one drawn with: the chosen one, or with mixed the tab's (draw) */
 #define T        (&THEMES[palette])
@@ -52,6 +53,9 @@ static int palette;   /* the one drawn with: the chosen one, or with mixed the t
 #define C_OK     (T->ok)
 #define C_ERR    RGB(0xFF, 0x50, 0x50)
 #define C_WHITE  0xFFF0F0F0u   /* blue screen only */
+
+/* In console text: \001 switches the accent colour on and off (it takes no column), '\n' starts a new line. */
+#define ACC_C '\001'
 
 /* layout: header, tabs, the framed panel with VIS_ROWS rows, then the console (the bottom third: help and status in
  * the large font) */
@@ -77,9 +81,9 @@ static const char *const TAB_NAME[N_TAB_IDS] = {"looks", "mods", "settings", "cr
 static const uint8_t TAB_PALETTE[N_TAB_IDS] = {2, 0, THEME_YELLOW, 1};   /* blue, mint, yellow, pink */
 /* the console's text while the tab bar has the focus */
 static const char *const TAB_DESC[N_TAB_IDS] = {
-    "Select sets of looks, strength and 3D LUTs. Press OK to "
-    "activate. Looks are also loaded into camera's image presets. "
-    "Looks marked with * need 3D LUTs enabled.",
+    "Looks, strength and 3D LUTs. OK on a preset selects it, "
+    "LEFT/RIGHT set its film grain. Looks marked with \001*\001 need "
+    "3D LUTs enabled.",
     "Apps and camera mods by topic. Apps start at once; mods apply at the next start, with mods at "
     "boot on. Not fully tested on camera.",
     "Theme and general settings, a key code displayer.",
@@ -273,7 +277,7 @@ static int slant(int x, int y, const char *s, uint32_t c, int sc) { return glyph
 /* The header's KPx (the launcher's name): heavy geometric letters, italic, the x's down stroke with an inline stripe.
  * Runs per row (count, then start/length pairs), made by logo/kpx.py. The former KPX+ is kept in logo/kpxplus.h. */
 #include "logo/kpx.h"
-#define KPX_VERSION "0.8"
+#define KPX_VERSION "0.9"
 static int logo(int x, int y, uint32_t c) {
     const uint8_t *q = LOGO_RUNS;
     for (int r = 0; r < LOGO_H; r++)
@@ -329,6 +333,27 @@ static uint32_t status_color(void) {
 
 static uint32_t retake_log;   /* the first few retakes are logged with what was changed */
 
+/* What disturbed the screen in this session, for KPHB\\SCREEN.LOG (written at close, only when something did): the
+ * UART log cannot be read on the KP without a PC. */
+#define SCREEN_LOG "C:\\KPHB\\SCREEN.LOG"
+static char screen_log[900];
+static uint32_t screen_log_n, opened_at;
+
+static void log_c(char c) { if (screen_log_n + 1u < sizeof(screen_log)) screen_log[screen_log_n++] = c; }
+static void log_s(const char *s) { while (*s) log_c(*s++); }
+static void log_x(const char *name, uint32_t v) {
+    log_s(name);
+    for (int i = 28; i >= 0; i -= 4) log_c("0123456789abcdef"[v >> i & 15u]);
+}
+/* a line: ms since the session began, then the text; the caller ends it with log_s("\r\n") */
+static void log_at(const char *s) {
+    char n[12];
+    put_u(n, api->ticks_ms() - opened_at);
+    log_s(n);
+    log_s(" ms ");
+    log_s(s);
+}
+
 /* 1 when OSD1 shows ours exactly as osd_set_fb set it, except maybe its address */
 static int osd_layer_ours(void) {
 #ifdef KPX_SIM
@@ -362,13 +387,171 @@ static void keep_osd(void) {
     if (!shown) return;
     uint32_t sa = OSD1_REG(OSD1_SA0);
     if (sa == (uint32_t)shown && osd_layer_ours()) return;
-    if (retake_log < 4u) {
+    if (retake_log < 8u) {
         retake_log++;
+        log_at("taken back:");
+        log_x(" sa ", sa);
+        log_x(" trg ", OSD1_REG(OSD1_TRG));
+        log_x(" aren ", OSD1_REG(OSD1_AREN));
+        log_x(" idt ", OSD1_REG(OSD1_IDT));
+        log_x(" size ", OSD1_REG(OSD1_ISIZE0));
+        log_x(" pitch ", OSD1_REG(OSD1_HGA0));
+        log_s("\r\n");
         api->printf("[MENU] OSD1 retaken: sa 0x%x trg 0x%x aren 0x%x idt 0x%x\n", sa, OSD1_REG(OSD1_TRG),
                     OSD1_REG(OSD1_AREN), OSD1_REG(OSD1_IDT));
     }
     api->osd_set_fb((uint32_t)shown, W, H, KPHB_LCD_PITCH);
     retakes++;
+}
+
+/* The LCD itself. The stock ScreenService switches it off on a half-press and on AF (seen in QEMU); the OSD1 registers
+ * do not show that. A menu opened then is invisible and holds the camera paused, so nothing at all comes on screen.
+ * ScreenOn takes the service's lock: call it only while the stock tasks run (a paused one may hold the lock). */
+#define FW_SCREEN_SERVICE 0x4072B028u   /* () -> ScreenService */
+#define FW_SCREEN_IS_ON   0x4072B45Cu   /* (service), takes no lock */
+#define FW_SCREEN_ON      0x4072C040u   /* (service), does nothing when it is on */
+#define FW_SCREEN_OFF     0x4072B4A8u   /* (service, 0, 0), as UiService calls it (0x406f3c24) */
+#define LCD_TRIES 5
+
+static int lcd_is_on(void) {
+#ifdef KPX_SIM
+    return 1;
+#else
+    uint32_t svc = ((uint32_t (*)(void))FW_SCREEN_SERVICE)();
+    return svc && (((uint32_t (*)(uint32_t))FW_SCREEN_IS_ON)(svc) & 0xFFu) != 0u;
+#endif
+}
+
+static void lcd_switch_on(void) {
+#ifndef KPX_SIM
+    uint32_t svc = ((uint32_t (*)(void))FW_SCREEN_SERVICE)();
+    if (svc) ((void (*)(uint32_t))FW_SCREEN_ON)(svc);
+#endif
+}
+
+static void lcd_switch_off(void) {
+#ifndef KPX_SIM
+    uint32_t svc = ((uint32_t (*)(void))FW_SCREEN_SERVICE)();
+    if (svc) ((void (*)(uint32_t, uint32_t, uint32_t))FW_SCREEN_OFF)(svc, 0, 0);
+#endif
+}
+
+/* The LCD was dark with no key held: "Display Off", or it timed out. The menu lights it, and the camera does not switch
+ * it off again by itself (a black picture with the backlight on), so the close does. Dark from AF or a half-press does
+ * not count: the camera lights it again. */
+#define REST_MS 500u
+static int rest_dark;
+static int menu_lit;   /* this session switched the LCD on */
+static int any_key(void);
+static void rest_watch(uint32_t step) {
+    static uint32_t quiet;
+    if (any_key()) {
+        quiet = 0;
+        return;
+    }
+    quiet += step;
+    if (quiet < REST_MS) return;
+    quiet = REST_MS;
+    rest_dark = !lcd_is_on();
+}
+
+/* the stock picture, put back when the camera gets the screen again */
+static uint32_t stock_fb, stock_w, stock_h, stock_pitch;
+
+/* camera_pause leaves UiService running, and it draws the shooting info and live view screens and switches the LCD and
+ * its layers on and off: the camera's screen flashed through the open menu. It is held too, but only while it waits
+ * for its next event (its own event flag, UiService::Operate 0x406f398c): anywhere else it may hold the screen's or
+ * the NAND driver's lock. The events meanwhile stay in the flag, and it redraws when it is let go. */
+#define FW_GET_TSK_NAME 0x407402C8u
+#define FW_SUS_TSK      0x403C348Cu
+#define FW_RSM_TSK      0x403E4690u
+#define FW_REF_TSK      0x403E4934u   /* (tid, T_RTSK *) -> 0 ok; u16: state, priority, base priority, wait, object id */
+#define FW_UI_FLAG_ID   0x4105B8F8u   /* the id in UiService's event flag object, 0x4105b8f4 */
+#define UI_TRIES 40
+static int ui_tid;   /* the held UiService; 0: running */
+
+static void ui_release(void) {
+#ifndef KPX_SIM
+    if (ui_tid) ((int (*)(int))FW_RSM_TSK)(ui_tid);
+#endif
+    ui_tid = 0;
+}
+
+/* 1: held (or already so) */
+static int ui_hold(void) {
+#ifdef KPX_SIM
+    return 1;
+#else
+    if (ui_tid) return 1;
+    int tid = 1;
+    for (; tid <= 0x96; tid++) {
+        const char *name = ((const char *(*)(int))FW_GET_TSK_NAME)(tid);
+        if (name && str_eq_n(name, "UiService", 9) && !name[9]) break;
+    }
+    if (tid > 0x96) return 0;
+    for (int i = 0; i < UI_TRIES; i++) {
+        static uint16_t t[32];   /* static: no memset in the build */
+        t[0] = 0;
+        if (((int (*)(int))FW_SUS_TSK)(tid) != 0) return 0;
+        /* suspended first, then looked at: it cannot move on in between. 0xc = waiting + suspended, 8 = event flag */
+        if (((int (*)(int, void *))FW_REF_TSK)(tid, t) == 0 && t[0] == 0xCu && t[3] == 8u &&
+            t[4] == *(volatile uint16_t *)FW_UI_FLAG_ID) {
+            ui_tid = tid;
+            api->printf("[MENU] UiService held\n");
+            return 1;
+        }
+        if (!i) api->printf("[MENU] UiService busy: state 0x%x wait 0x%x object %u\n", t[0], t[3], t[4]);
+        ((int (*)(int))FW_RSM_TSK)(tid);
+        api->sleep_ms(5);
+    }
+    return 0;
+#endif
+}
+
+static void draw(int tab, int sel);
+
+/* Pause the stock tasks with the LCD on. 0: it stays off, and the camera is left running. A dark LCD gets the menu's
+ * picture before it is switched on: switched on first, it showed the camera's screen until the menu was drawn. */
+static int pause_lit(int tab) {
+    stock_fb = api->osd_get_fb(&stock_w, &stock_h, &stock_pitch);
+    for (int i = 0; i < LCD_TRIES; i++) {
+        int lit = 0;
+        if (!lcd_is_on()) {
+            draw(tab, -1);
+            lcd_switch_on();
+            /* ScreenOn may put the stock picture back. No wait before the pause: AF switches the LCD off again in it */
+            uint32_t sa = api->osd_get_fb(0, 0, 0);
+            if (sa != (uint32_t)shown) stock_fb = sa;   /* the stock GUI's newest picture, for the close */
+            keep_osd();
+            lit = 1;
+            menu_lit = 1;
+        }
+        if (!shown) stock_fb = api->osd_get_fb(&stock_w, &stock_h, &stock_pitch);
+        api->camera_pause(1);
+        if (lit) {
+            api->printf("[MENU] LCD was off: switched on\n");
+            log_at("LCD was off: switched on\r\n");
+        }
+        int held = ui_hold();
+        if (!held) {
+            api->printf("[MENU] UiService not held\n");
+            log_at("UiService not held\r\n");
+        }
+        if (lcd_is_on()) return 1;   /* a stock task may have switched it off just before the pause */
+        ui_release();
+        api->camera_pause(0);
+        api->sleep_ms(30);
+    }
+    if (shown) api->osd_set_fb(stock_fb, stock_w, stock_h, stock_pitch);
+    shown = 0;
+    api->printf("[MENU] LCD stays off: not opened\n");
+    return 0;
+}
+
+static int any_key(void) {   /* the door contact is not a key */
+    for (uint32_t i = 0; i < N_KEYS; i++)
+        if (KEYS[i].id != KPHB_KEY_DOOR && api->key_is_down(KEYS[i].id)) return 1;
+    return 0;
 }
 
 /* uptime seconds and the held keys: the board and key tester rows redraw when this changes */
@@ -381,7 +564,7 @@ static uint32_t info_state(void) {
 
 /* --- APPS.INI --- */
 
-/* APPS.INI without warn= (cards from before 2026-12-20): the apps that move the focus motor or run the encoder */
+/* APPS.INI without warn= (older cards): the apps that move the focus motor or run the encoder */
 static int has(const char *s, const char *needle);
 static int app_warn_default(const char *bin) {
     static const char *const RISKY[] = {"FOCSTACK", "STARAF", "FINEFOC", "MJPEG", "ASTRO3"};
@@ -489,7 +672,7 @@ static int set_custom_image(int i) {
 }
 /* OK on a preset only chooses it (ci_pending); the camera gets one camctl_setci, for the last choice, once the menu
  * has given it back (ci_apply). Sent at each OK while the stock tasks were paused, a quick run of choices queued
- * preset loads, and a KP crashed in UiService during one (docs/handoff.md, 2026-12-20). */
+ * preset loads. */
 static int ci_pending = -1;
 static int ci_shown(void) { return ci_pending >= 0 ? ci_pending : custom_image(); }
 static void ci_apply(void) {
@@ -701,6 +884,61 @@ static int agent_cmd(const char *cmd) {
     if (!api->file_open(AGENT_IN, KPHB_O_APPEND, &h) && !api->file_open(AGENT_IN, KPHB_O_CREATE, &h)) return 0;
     int ok = api->file_write(h, cmd, n);
     api->file_close(h);
+    return ok;
+}
+
+/* --- film grain per Custom Image preset (looks tab, LEFT/RIGHT on a preset row) ---
+ * KPHB\GRAIN.CFG = one digit 0..4 per preset id, 0..11 (kpgrain.h); no file or no digit = off. The running agent
+ * hears a change through AGENT.IN (`grain reload`). */
+#define GRAIN_CFG "C:\\KPHB\\GRAIN.CFG"
+#define N_GRAIN 5
+static uint8_t grain[N_STYLES];   /* by preset id */
+static const char *const GRAIN_NAME[N_GRAIN] = {"off", "weak small", "weak large", "strong small", "strong large"};
+static const char *const GRAIN_TAG[N_GRAIN] = {"", "ws", "wl", "ss", "sl"};
+
+static void load_grain(void) {
+    char d[N_STYLES] = {0};
+    uint32_t h = 0;
+    if (api->file_open(GRAIN_CFG, KPHB_O_RDONLY, &h)) {
+        uint32_t size = 0;
+        api->file_size(h, &size);
+        if (size > sizeof(d)) size = sizeof(d);
+        if (size) api->file_read(h, d, size);
+        api->file_close(h);
+    }
+    for (int i = 0; i < N_STYLES; i++) grain[i] = (uint8_t)(d[i] >= '0' && d[i] < '0' + N_GRAIN ? d[i] - '0' : 0);
+}
+
+/* 1 when the card has it */
+static int set_grain(int id, int v) {
+    char out[N_STYLES + 3];
+    uint8_t old = grain[id];
+    grain[id] = (uint8_t)v;
+    for (int i = 0; i < N_STYLES; i++) out[i] = (char)('0' + grain[i]);
+    put_s(out + N_STYLES, "\r\n");
+    if (!write_file(GRAIN_CFG, out)) { grain[id] = old; return 0; }
+    agent_cmd("grain reload\n");
+    return 1;
+}
+
+/* the look in the JPEGs (agent `exif`, kpx_exif.h; KPHB\EXIF.OFF = off). 0 when the camera's fields have no room. */
+static uint8_t exif_on = 1;
+
+static int exif_has_room(void) {
+#ifdef KPX_SIM
+    return 1;   /* the preview has no camera settings */
+#else
+    uint32_t svc = exif_svc();
+    return svc && exif_room(svc);
+#endif
+}
+
+static int set_exif(int on) {
+    int ok = on ? (api->file_delete(EXIF_OFF_PATH), !file_exists(EXIF_OFF_PATH))
+                : write_file(EXIF_OFF_PATH, "no look in the JPEGs (launcher menu)\r\n");
+    ok &= agent_cmd(on ? "exif on\n" : "exif off\n");
+    if (ok) exif_on = (uint8_t)on;
+    api->printf("[MENU] exif tag %s (%d)\n", on ? "on" : "off", ok);
     return ok;
 }
 
@@ -936,13 +1174,17 @@ static uint32_t row_start(int y, int selected, int number) {
     return selected ? C_DARK : C_TEXT;
 }
 
+static void restart_mark(int y, int selected, int changed) {
+    label(628, y + 8, "restart", changed ? C_MARK : selected ? C_DARK : C_MUTED, 1);
+}
+
 static void check_box(int y, int on, uint32_t c) {
     box(68, y + 8, 16, 16, c, 2);
     if (on) fill(72, y + 12, 8, 8, c);
 }
 
 /* --- the rows of the list tabs (built at each open: build_rows) --- */
-enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_FILM, R_BOARD, R_KEYS, R_HEAD };
+enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_FILM, R_BOARD, R_KEYS, R_HEAD };
 typedef struct { uint8_t kind, idx; } row_t;
 #define MAX_ROWS 40
 static row_t rows[TAB_CRASH][MAX_ROWS];   /* the list tabs: all but crash */
@@ -977,6 +1219,7 @@ static void build_rows(void) {
         if (apps[i].cat == CAT_SETTINGS && i != usb_app) add_row(TAB_SETTINGS, R_APP, i);
     for (int m = 0; m < N_MODS; m++)
         if (MOD_CAT[m] == CAT_SETTINGS && m != MOD_USB) add_row(TAB_SETTINGS, R_MOD, m);
+    add_row(TAB_SETTINGS, R_EXIF, 0);
     add_row(TAB_SETTINGS, R_HEAD, HEAD_BOARD);
     add_row(TAB_SETTINGS, R_BOARD, 0);
     add_row(TAB_SETTINGS, R_KEYS, 0);
@@ -1002,24 +1245,32 @@ static void setting(int y, const char *name, const char *value, uint32_t c) {
 
 /* --- the console: the bottom third, help and status in the large font, word-wrapped --- */
 
-/* s from its start, wrapped at spaces to CON_CHARS; at most max lines from line `line`. Returns the next free line. */
-static int con_text(int line, int max, const char *s, uint32_t c) {
+/* s from its start, wrapped at spaces to CON_CHARS; at most max lines from line `line` (draw 0: only counted).
+ * Returns the next free line. */
+static int con_wrap(int line, int max, const char *s, uint32_t c, int draw) {
     char ln[CON_CHARS + 1];
+    int accent = 0;
     for (int used = 0; *s && used < max; used++, line++) {
         while (*s == ' ') s++;
-        int n = 0, cut = 0;
-        while (s[n] && n < CON_CHARS) {
+        int n = 0, cols = 0, cut = 0;
+        for (; s[n] && s[n] != '\n' && (s[n] == ACC_C || cols < CON_CHARS); n++) {
             if (s[n] == ' ') cut = n;
-            n++;
+            if (s[n] != ACC_C) cols++;
         }
-        if (s[n] && cut) n = cut;   /* longer than a line: end it at the last space */
-        for (int i = 0; i < n; i++) ln[i] = s[i];
-        ln[n] = 0;
-        label(16, CON_Y + 6 + line * CON_LINE, ln, c, 2);
+        if (s[n] && s[n] != '\n' && s[n] != ' ' && cut) n = cut;   /* longer than a line: end it at the last space */
+        for (int i = 0, x = 16, k = 0; i <= n; i++) {   /* drawn in runs of one colour */
+            if (i < n && s[i] != ACC_C) { ln[k++] = s[i]; continue; }
+            ln[k] = 0;
+            if (draw) x = label(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, 2);
+            k = 0;
+            if (i < n) accent = !accent;
+        }
         s += n;
+        if (*s == '\n') s++;
     }
     return line;
 }
+static int con_text(int line, int max, const char *s, uint32_t c) { return con_wrap(line, max, s, c, 1); }
 
 static int has(const char *s, const char *needle) {
     for (; *s; s++) {
@@ -1121,11 +1372,24 @@ static void short_film(char *dst, const char *src, uint32_t chars) {
     put_s(dst, t);
 }
 
+/* The settings' note closes a text (`end` = where it now ends), on its own line. In a console of max lines it is never
+ * cut off: it moves up beside the text, then the text loses its last words. */
+static void add_note(char *s, char *end, const char *note, int max) {
+    put_s(put_s(end, "\n"), note);
+    if (con_wrap(0, max + 1, s, 0, 0) <= max) return;
+    for (;;) {
+        put_s(put_s(end, " "), note);
+        if (con_wrap(0, max + 1, s, 0, 0) <= max) return;
+        while (end > s && *--end != ' ') {}
+        if (end == s) return;
+    }
+}
+
 static int film_shown(int i) { return films[i][0] && !(film_lut_only[i] && !lut_on); }
 
 /* the console's text for the selected row: what it is and what OK / LEFT / RIGHT do. Returns the next free line. */
 static int row_help(const row_t *rw, int max) {
-    char line[200], *p;
+    char line[384], *p;
     uint32_t c = C_TEXT;
     switch (rw->kind) {
     case R_APP: {
@@ -1141,6 +1405,8 @@ static int row_help(const row_t *rw, int max) {
     case R_STRENGTH:
         put_s(line, "How much of the look set replaces the camera's look, 0 to 100 %. Re-select Custom Image in camera menu to apply.");
         break;
+    case R_EXIF: put_s(line, "Film, strength and set in each JPEG's Artist field, or Copyright if Artist has your name. "
+                             "Off if both are yours."); break;
     case R_LUT: put_s(line, "Apply advanced 3D LUT film grading to JPEGs, adds ca. 4 s per shot processing time. "
                        "Not supported by all looks."); break;
     case R_THEME:
@@ -1165,19 +1431,24 @@ static int row_help(const row_t *rw, int max) {
         put_s(line, "The red DebugMode label on the screen. OK on/off; after a restart, with mods at boot on.");
         break;
     case R_FILM: {
-        int i = rw->idx;
+        int i = rw->idx, g = grain[STYLE_PRESET[i]];
+        char note[96], *q = note;
+        note[0] = 0;
         p = put_s(line, STYLES[i]);
         p = put_s(p, ": ");
         if (film_shown(i)) {   /* the 3D LUT only where the look has one */
             short_film(p, films[i], 0);
             while (*p) p++;
             p = put_s(put_s(p, ". "), look_desc(films[i]));
-            if (film_lut_only[i]) put_s(p, " A 3D LUT look.");
-            else if (film_lut[i]) put_s(p, lut_on ? " With a 3D LUT." : " Its 3D LUT is off: base look only.");
-        } else {
-            p = put_s(p, films[i][0] ? "3D LUT look, shown with 3D LUTs on. Now stock: " : "the camera's own. ");
-            put_s(p, STOCK_DESC[i]);
-        }
+            if (film_lut_only[i]) q = put_s(q, "A \0013D LUT\001 look.");
+            else if (film_lut[i])
+                q = put_s(q, lut_on ? "With a \0013D LUT\001." : "Its \0013D LUT\001 is off: base look only.");
+        } else if (films[i][0]) {
+            p = put_s(put_s(p, "now stock: "), STOCK_DESC[i]);
+            q = put_s(q, "\0013D LUT\001 look, shown with 3D LUTs on.");
+        } else p = put_s(put_s(p, "the camera's own. "), STOCK_DESC[i]);
+        if (g) put_s(put_s(put_s(q, q > note ? " Grain \001" : "Grain \001"), GRAIN_NAME[g]), "\001.");
+        if (note[0]) add_note(line, p, note, max);
         break;
     }
     case R_BOARD: {
@@ -1200,7 +1471,7 @@ static int row_help(const row_t *rw, int max) {
                 p = put_s(put_s(p, KEYS[i].name), " ");
                 none = 0;
             }
-        if (none) put_s(p, "none. Hold a key to test it (MENU, ERASE and a half-press close the menu).");
+        if (none) put_s(p, "none. Hold a key to test it (MENU, ERASE, PLAY, half-press close the menu).");
         c = none ? C_DIM : C_HI;
     }
     }
@@ -1237,11 +1508,15 @@ static void draw_rows(int tab, int sel) {
             else put_u(v, (uint32_t)mod_val[m]);
             check_box(y, mod_on[m], mod_on[m] ? c : off);
             setting(y, MODS[m].label, v, mod_on[m] ? c : off);
-            label(628, y + 8, "restart", on_sel ? C_DARK : mod_changed(m) ? C_MARK : C_MUTED, 1);
+            restart_mark(y, on_sel, mod_changed(m));
             break;
         }
         case R_LOOKSET: setting(y, "Look set", STYLE_LABEL[style_set], c); break;
         case R_STRENGTH: setting(y, "Strength", (put_s(put_u(v, style_pct), "%"), v), style_set ? c : off); break;
+        case R_EXIF:
+            check_box(y, exif_on, exif_on ? c : off);
+            setting(y, "Look in EXIF", exif_on ? "on" : "off", exif_on ? c : off);
+            break;
         case R_LUT:
             check_box(y, lut_on, lut_on ? c : off);
             setting(y, "3D LUTs", lut_on ? "on" : "off", lut_on ? c : off);
@@ -1258,20 +1533,25 @@ static void draw_rows(int tab, int sel) {
         case R_HOTKEY: setting(y, "Hotkey", HK_NAME[hotkey], c); break;
         case R_USB:
             setting(y, "USB", mod_on[MOD_USB] ? "stock" : "debug", c);
-            label(628, y + 8, "restart", on_sel ? C_DARK : mod_changed(MOD_USB) ? C_MARK : C_MUTED, 1);
+            restart_mark(y, on_sel, mod_changed(MOD_USB));
             break;
         case R_DEBUG:
             setting(y, "DebugMode label", debug_label_shown() ? "on" : "off", c);
-            label(628, y + 8, "restart", on_sel ? C_DARK : mod_changed(MOD_DEBUG) ? C_MARK : C_MUTED, 1);
+            restart_mark(y, on_sel, mod_changed(MOD_DEBUG));
             break;
         case R_FILM: {   /* italic; "*" in front: a 3D LUT alone; the box: the camera's Custom Image, OK selects it */
             int k = rw->idx, shown_ = film_shown(k);
             check_box(y, k == ci_shown(), on_sel ? C_DARK : (shown_ ? C_TEXT : C_DIM));
+            int g = grain[STYLE_PRESET[k]];
             int fx = 330;
+            uint32_t chars = g ? FILM_CHARS - 5 : FILM_CHARS;   /* room for the grain tag */
+            if (g) {
+                text(606, y + 8, GRAIN_TAG[g], C_ACCENT, 1);
+            }
             if (shown_ && film_lut_only[k]) {   /* the "*" in the theme's accent */
-                short_film(v, films[k], FILM_CHARS - 1);
-                fx = slant(fx, y, "*", on_sel ? C_DARK : C_ACCENT, 2);
-            } else if (shown_) short_film(v, films[k], FILM_CHARS);
+                short_film(v, films[k], chars - 1);
+                fx = slant(fx, y, "*", C_ACCENT, 2);
+            } else if (shown_) short_film(v, films[k], chars);
             else put_s(v, films[k][0] ? "stock (luts off)" : (n_films < 0 ? "?" : "stock"));
             slant(100, y, str_eq_n("Cross Processing", STYLES[k], 16) ? "Cross Process" : STYLES[k],
                   on_sel ? C_DARK : (shown_ ? C_TEXT : C_DIM), 2);
@@ -1419,11 +1699,13 @@ static int row_key(const row_t *rw, int ok, int dir) {
             return 0;
         }
         api->printf("[MENU] run %s\n", a->bin);
+        ui_release();   /* apps get the camera as before */
         int rc = api->exec_kphb(a->bin);
         api->printf("[MENU] back from %s rc=%d\n", a->name, rc);
         char *p = put_s(status, rc == 0 ? "back from " : (rc == -3 ? "power cycle first: " : "failed: "));
         copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
         wait_release();
+        ui_hold();
         shown = 0;   /* the app had OSD1: put ours back */
         return 1;
     }
@@ -1438,6 +1720,13 @@ static int row_key(const row_t *rw, int ok, int dir) {
         return 0;
     }
     case R_FILM: {   /* OK: chooses this preset; the camera switches to it when the menu closes (ci_apply) */
+        if (dir) {   /* LEFT/RIGHT: its grain */
+            int id = STYLE_PRESET[rw->idx], v = grain[id] + dir;
+            if (v < 0 || v >= N_GRAIN) return 0;
+            if (set_grain(id, v)) status[0] = 0;   /* the row's info text names it */
+            else put_s(status, "could not write GRAIN.CFG: card locked?");
+            return 0;
+        }
         if (!ok) return 0;
         ci_pending = rw->idx == custom_image() ? -1 : rw->idx;   /* back to the one in use: nothing to send */
         api->printf("[MENU] custom image %s (%d) chosen\n", STYLES[rw->idx], STYLE_PRESET[rw->idx]);
@@ -1483,6 +1772,14 @@ static int row_key(const row_t *rw, int ok, int dir) {
                                                 : "could not write STYLE.CFG: card locked?");
         return 0;
     }
+    case R_EXIF: {
+        int want = ok ? !exif_on : dir > 0;
+        if (want == exif_on && !ok) return 0;
+        if (want && !exif_has_room()) put_s(status, "Artist/Copyright hold your text: stays off");
+        else put_s(status, set_exif(want) ? (want ? "look goes into the JPEGs" : "JPEGs stay untagged")
+                                          : "could not write EXIF.OFF: card locked?");
+        return 0;
+    }
     case R_LUT: {
         int want = ok ? !lut_on : dir > 0;
         if (want != lut_on || ok)
@@ -1525,7 +1822,8 @@ static int row_key(const row_t *rw, int ok, int dir) {
 
 static int any_menu_key(void) {
     static const uint8_t ids[] = {KPHB_KEY_OK, KPHB_KEY_UP, KPHB_KEY_DOWN, KPHB_KEY_LEFT, KPHB_KEY_RIGHT, KPHB_KEY_MENU,
-                                  KPHB_KEY_ERASE, KPHB_KEY_GREEN, KPHB_KEY_INFO, KPHB_KEY_SWS, KPHB_KEY_SWR};
+                                  KPHB_KEY_ERASE, KPHB_KEY_GREEN, KPHB_KEY_INFO, KPHB_KEY_SWS, KPHB_KEY_SWR,
+                                  KPHB_KEY_DISP};   /* released before the camera runs again: no playback */
     for (uint32_t i = 0; i < sizeof(ids); i++)
         if (api->key_is_down(ids[i])) return 1;
     return 0;
@@ -1552,6 +1850,8 @@ static void menu_load(int tab) {
     auto_on = (uint8_t)file_exists(AUTO_ON_PATH);
     load_hotkey();
     lut_on = (uint8_t)!file_exists(LUT_OFF_PATH);
+    load_grain();
+    exif_on = (uint8_t)!file_exists(EXIF_OFF_PATH);
     bsod = tab == TAB_CRASH;   /* crash_new() just copied the record from the agent */
     if (!bsod) load_crash();
     n_tabs = crash[0] ? 4 : 3;
@@ -1620,27 +1920,35 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
 }
 
 static void menu_session(int tab) {
-    uint32_t ow, oh, op, ofb = api->osd_get_fb(&ow, &oh, &op);
     int main_on = api->key_is_down(KPHB_KEY_MAIN) != 0;
     /* Read the card before pausing stock tasks to avoid contending on FileSystemService locks */
     menu_load(tab);
     if (tab < 0) tab = TAB_LOOKS;
-    api->camera_pause(1);
-    api->printf("[MENU] open\n");
     status[0] = 0;
-    int sel = -1;   /* -1: the tab bar */
-    uint32_t info = 0;
     retakes = 0;
     retake_log = 0;
     shown = 0;
+    menu_lit = 0;
+    screen_log_n = 0;
+    opened_at = api->ticks_ms();
+    if (!pause_lit(tab)) return;
+    api->printf("[MENU] open\n");
+    int sel = -1;   /* -1: the tab bar */
+    uint32_t info = 0;
     uint8_t prev[6] = {1, 1, 1, 1, 1, 1};   /* held at open: not a press */
     static const uint8_t nav[6] = {KPHB_KEY_UP, KPHB_KEY_DOWN, KPHB_KEY_LEFT, KPHB_KEY_RIGHT, KPHB_KEY_OK, KPHB_KEY_INFO};
     draw(tab, sel);
     wait_release();
     for (;;) {
-        /* MENU, ERASE or a half-press of the shutter close the menu */
-        if (api->key_is_down(KPHB_KEY_MENU) || api->key_is_down(KPHB_KEY_ERASE) || api->key_is_down(KPHB_KEY_SWS)) break;
+        /* MENU, ERASE, PLAY or a half-press of the shutter close the menu */
+        if (api->key_is_down(KPHB_KEY_MENU) || api->key_is_down(KPHB_KEY_ERASE) || api->key_is_down(KPHB_KEY_DISP) ||
+            api->key_is_down(KPHB_KEY_SWS)) break;
         if (main_on && !api->key_is_down(KPHB_KEY_MAIN)) break;
+        if (!lcd_is_on()) {   /* by a task that is not paused (power off?): never hold the camera behind a dark LCD */
+            api->printf("[MENU] LCD went off\n");
+            log_at("LCD went off: menu closed\r\n");
+            break;
+        }
         int dirty = 0;
         if (live_state(tab, sel) != info) {
             info = live_state(tab, sel);
@@ -1664,11 +1972,31 @@ static void menu_session(int tab) {
         keep_osd();
         api->sleep_ms(4);   /* a stock change shows for at most about one frame */
     }
-    api->osd_set_fb(ofb, ow, oh, op);
+    api->osd_set_fb(stock_fb, stock_w, stock_h, stock_pitch);
     shown = 0;
     wait_release();
-    api->camera_pause(0);
+    api->sleep_ms(120);   /* resumed at once, the camera still took the closing key: its menu or playback (QEMU: 9 of 28) */
+    if (menu_lit && rest_dark && lcd_is_on()) {
+        /* ScreenOff takes the service's lock: the stock tasks run again first. UiService after it, so that it can
+           still switch the LCD on for something that happened meanwhile */
+        api->camera_pause(0);
+        lcd_switch_off();
+        ui_release();
+        api->printf("[MENU] LCD switched off again\n");
+    } else {
+        ui_release();
+        api->camera_pause(0);
+    }
     api->printf("[MENU] close (OSD1 taken back %u times)\n", retakes);
+    if (screen_log_n) {   /* the last session that had something */
+        log_at("closed, taken back ");
+        char n[12];
+        put_u(n, retakes);
+        log_s(n);
+        log_s(" times\r\n");
+        screen_log[screen_log_n] = 0;
+        write_file(SCREEN_LOG, screen_log);
+    }
     ci_apply();   /* the preset chosen in the menu, now that the camera runs again */
 }
 
@@ -1691,11 +2019,13 @@ void app_main(const kphb_api_t *a) {
     uint32_t held = 0;
     if (file_exists(AUTO_ON_PATH)) {   /* auto launch: once per power-on, after the camera's own screen is up */
         api->sleep_ms(AUTO_DELAY_MS);
+        rest_watch(REST_MS);
         api->printf("[MENU] auto launch\n");
         menu_session(crash_new() ? TAB_CRASH : -1);   /* a fault caught meanwhile: its tab, as the loop would */
     }
     for (;;) {
         api->sleep_ms(50);
+        rest_watch(50);
         /* the hotkey from settings: AF mode + Fx3 (+/-), or GREEN + AF/AE-L, Fx1, Fx2, Fx3 or MENU */
         int combo = hotkey_down() &&
                     !api->key_is_down(KPHB_KEY_SWS) && !api->key_is_down(KPHB_KEY_SWR);

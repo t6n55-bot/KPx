@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "5418f6c5ee483a12",
+ "menu": "7736146864d83744",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -138,7 +138,7 @@ const DEFAULT = {
   {
    "id": "looks",
    "name": "looks",
-   "desc": "Select sets of looks, strength and 3D LUTs. Press OK to activate. Looks are also loaded into camera's image presets. Looks marked with * need 3D LUTs enabled.",
+   "desc": "Looks, strength and 3D LUTs. OK on a preset selects it, LEFT/RIGHT set its film grain. Looks marked with `*` need 3D LUTs enabled.",
    "rows": [
     {
      "id": "lookset",
@@ -197,12 +197,12 @@ const DEFAULT = {
       },
       "modern": {
        "film": "Warm Gold",
-       "desc": "A warm golden cast over everything. With a 3D LUT.",
+       "desc": "A warm golden cast over everything.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "luts": {
        "film": "Kodak 5218 Kodak 2395",
-       "desc": "Tungsten movie negative on a softer, cooler cinema print. A 3D LUT look.",
+       "desc": "Tungsten movie negative on a softer, cooler cinema print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
@@ -224,17 +224,17 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Kodak 5218 / Kodak 2383",
-       "desc": "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off. A 3D LUT look.",
+       "desc": "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.",
        "lut": "only"
       },
       "modern": {
        "film": "Rich",
-       "desc": "Deep, dense colour. With a 3D LUT.",
+       "desc": "Deep, dense colour.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "luts": {
        "film": "Kodak 5218 Kodak 2383",
-       "desc": "Tungsten movie negative on a warm cinema print: rich and contrasty. A 3D LUT look.",
+       "desc": "Tungsten movie negative on a warm cinema print: rich and contrasty.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -261,7 +261,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji REALA 500D Kodak 2393",
-       "desc": "Daylight movie negative on a gentle print: natural colour. A 3D LUT look.",
+       "desc": "Daylight movie negative on a gentle print: natural colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -288,7 +288,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji F125 Kodak 2393",
-       "desc": "Daylight negative on a neutral print: clean and natural. A 3D LUT look.",
+       "desc": "Daylight negative on a neutral print: clean and natural.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
@@ -310,7 +310,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Fuji F125 / Kodak 2395",
-       "desc": "Daylight negative on a cooler, softer print. A 3D LUT look.",
+       "desc": "Daylight negative on a cooler, softer print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "modern": {
@@ -320,7 +320,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji F125 Kodak 2395",
-       "desc": "Daylight negative on a cooler, softer print. A 3D LUT look.",
+       "desc": "Daylight negative on a cooler, softer print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -347,7 +347,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "NightFromDay",
-       "desc": "Day for night: dark and blue, a night scene shot in daylight. A 3D LUT look.",
+       "desc": "Day for night: dark and blue, a night scene shot in daylight.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
@@ -379,7 +379,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji ETERNA 250D Fuji 3510",
-       "desc": "Low-saturation cinema negative: muted greens, quiet colour. A 3D LUT look.",
+       "desc": "Low-saturation cinema negative: muted greens, quiet colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
@@ -438,7 +438,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Candlelight",
-       "desc": "A warm orange glow, as by candlelight. A 3D LUT look.",
+       "desc": "A warm orange glow, as by candlelight.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -465,7 +465,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Kodak 5205 Fuji 3510",
-       "desc": "Daylight cinema negative on a cool print. A 3D LUT look.",
+       "desc": "Daylight cinema negative on a cool print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
@@ -509,7 +509,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Fuji ETERNA 250D / Kodak 2395",
-       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour. A 3D LUT look.",
+       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "modern": {
@@ -519,7 +519,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji ETERNA 250D Kodak 2395",
-       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour. A 3D LUT look.",
+       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -892,6 +892,17 @@ const DEFAULT = {
      }
     },
     {
+     "id": "exif",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Look in EXIF",
+     "desc": "Film, strength and set in each JPEG's Artist field, or Copyright if Artist has your name. Off if both are yours.",
+     "check": true,
+     "value": {
+      "word": "on"
+     }
+    },
+    {
      "id": "sec:board",
      "type": "section",
      "text": "board & keys"
@@ -900,8 +911,8 @@ const DEFAULT = {
      "id": "about",
      "type": "entry",
      "kind": "setting",
-     "label": "KPx v0.8, board, uptime",
-     "desc": "KPx v0.8. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "label": "KPx v0.9, board, uptime",
+     "desc": "KPx v0.9. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
      "slant": true
     },
     {
@@ -909,7 +920,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Key tester",
-     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE and a half-press close the menu).",
+     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE, PLAY, half-press close the menu).",
      "slant": true,
      "dimDesc": true
     }
@@ -923,7 +934,7 @@ const DEFAULT = {
   }
  ],
  "common": {
-  "version": "v0.8  fw 1.31",
+  "version": "v0.9  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",
@@ -973,11 +984,11 @@ const DEFAULT = {
   "cardstyle": "could not write STYLE.CFG: card locked?",
   "cardauto": "could not write AUTO.ON: card locked?",
   "lutsoffvalue": "stock (luts off)",
-  "lutsoffdesc": "3D LUT look, shown with 3D LUTs on. Now stock: ",
   "crashtitle": "KPHB caught an error",
   "crashfirmware": "in firmware code (a mod may have caused it).",
   "crashmodule": "in a KPHB module (one of our mods).",
   "crashcont": "That task is stopped; the camera runs on. Power-cycle it soon.",
-  "crashsaved": "Saved to C:\\KPHB\\CRASH.TXT (and the Studio camera log)."
+  "crashsaved": "Saved to C:\\KPHB\\CRASH.TXT (and the Studio camera log).",
+  "lutsoffdesc": "now stock: "
  }
 };

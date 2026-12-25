@@ -37,21 +37,37 @@ function menuDesc(model, row, view) {
   return menuFill(model, row.desc, view);
 }
 
-/** lines of at most n characters, broken at spaces (as the launcher does) and at line breaks */
+/** lines of at most n characters, as the launcher breaks them: at spaces and line breaks; ` (accent on / off) takes
+ * no place */
 function menuWrap(text, n) {
   const out = [];
-  for (const part of text.split("\n")) {
-    let c = part.replace(/^ +/, "");
-    if (!c) { out.push(""); continue; }
-    while (c) {
-      let p = c.length;
-      if (p > n) { p = c.lastIndexOf(" ", n - 1); if (p <= 0) p = n; }
-      out.push(c.slice(0, p));
-      c = c.slice(p).replace(/^ +/, "");
+  for (let i = 0; i < text.length;) {
+    while (text[i] === " ") i++;
+    let e = i, cols = 0, cut = 0;
+    for (; e < text.length && text[e] !== "\n" && (text[e] === "`" || cols < n); e++) {
+      if (text[e] === " ") cut = e - i;
+      if (text[e] !== "`") cols++;
     }
+    if (e < text.length && text[e] !== "\n" && text[e] !== " " && cut) e = i + cut;
+    out.push(text.slice(i, e));
+    i = e;
+    if (text[i] === "\n") i++;
   }
-  while (out.length && !out[out.length - 1]) out.pop();
   return out;
+}
+
+/** a description in max lines: its note (the last line, on the 3D LUT) is never cut off; it moves up beside the text,
+ * then the text loses its last words */
+function menuFit(text, n, max) {
+  const at = text.lastIndexOf("\n");
+  if (at < 0 || menuWrap(text, n).length <= max) return menuWrap(text, n);
+  const note = text.slice(at + 1);
+  let body = text.slice(0, at), lines = menuWrap(body + " " + note, n);
+  while (lines.length > max && body.includes(" ")) {
+    body = body.slice(0, body.lastIndexOf(" "));
+    lines = menuWrap(body + " " + note, n);
+  }
+  return lines;
 }
 
 /** sizes and places that follow from the layout settings */
@@ -147,7 +163,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     if (r.kind === "preset") {
       let vx = L.filmX, room = Math.floor((688 - vx) / (8 * vs));
       let f = look ? look.film : model.common.stock;
-      if (look?.lut === "only") { vx = text(vx, vy, "*", on ? col : star, vs, low, L.filmItalic); room--; }
+      if (look?.lut === "only") { vx = text(vx, vy, "*", star, vs, low, L.filmItalic); room--; }
       if (f.length > room) f = f.slice(0, room - 2) + "..";
       text(vx, vy, f, col, vs, low, L.filmItalic);
     } else if (r.value) text(L.valueX, vy, menuValue(model, r, view), col, vs, low, L.valueItalic);
@@ -161,9 +177,13 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
   }
   // description
   const row = rows[view.sel], s = row?.descSize || L.descSize, pitch = descPitch(L, s), max = G.lines(s, pitch);
-  const lines = menuWrap(row ? menuDesc(model, row, view) : tab.desc, G.perLine(s));
   const room = row ? (view.notice ? max - 1 : max) : max - 1;
-  lines.slice(0, room).forEach((l, i) => text(16, G.descY + i * pitch, l, th[row?.dimDesc ? C.dim : C.text], s, low, L.descItalic));
+  const lines = row ? menuFit(menuDesc(model, row, view), G.perLine(s), room) : menuWrap(tab.desc, G.perLine(s));
+  let accent = false;                                              // ` switches it, across line breaks too
+  lines.slice(0, room).forEach((l, i) => l.split("`").reduce((x, run, k) => {
+    if (k) accent = !accent;
+    return text(x, G.descY + i * pitch, run, accent ? star : th[row?.dimDesc ? C.dim : C.text], s, low, L.descItalic);
+  }, 16));
   if (!row) text(16, G.descY + Math.min(lines.length, room) * pitch, model.common.hint.replace(/^ +/, ""), th[C.dim], s, low, L.descItalic);
   if (view.notice) text(16, 448, view.notice.text, { red: RED, note: th[C.pending], text: th[C.text] }[view.notice.tone || "note"], 2);
   // the question before an untested app

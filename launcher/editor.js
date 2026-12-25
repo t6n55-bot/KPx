@@ -10,6 +10,22 @@ let page = "looks";                               // a tab's id, "texts", "layou
 const view = { theme: 0, tab: 0, sel: -1, set: "film", notice: null, dialog: false, flash: "" };
 const refresh = [];                               // run after each change: counters and markers of the fields on the page
 
+/** a file made for KPx 0.8, in place: its texts stay, what 0.9 added comes as the launcher has it */
+function from08(m) {
+  const rows = m.tabs.flatMap(t => t.rows || []);
+  for (const r of rows)
+    for (const k of Object.values(r.looks || {}))   // the 3D LUT note: its own line, "3D LUT" in the accent colour
+      k.desc = k.desc.replace(/ A 3D LUT look\.$/, "\nA `3D LUT` look.").replace(/ With a 3D LUT\.$/, "\nWith a `3D LUT`.");
+  for (const t of m.tabs) t.desc = t.desc.replace("marked with * need", "marked with `*` need");
+  const settings = m.tabs.find(t => t.id === "settings")?.rows;
+  if (settings && !rows.some(r => r.id === "exif"))
+    settings.splice(settings.findIndex(r => r.id === "sec:board"), 0, copyOf(originalRow("exif")));
+  for (const r of rows) if (r.id === "about") r.desc = r.desc.replace("KPx v0.8.", "KPx v0.9.");
+  if (m.common.version === "v0.8  fw 1.31") m.common.version = DEFAULT.common.version;
+  for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) m[g][k] ??= DEFAULT[g][k];
+  m.menu = DEFAULT.menu;
+}
+
 /** files and kept changes from earlier editors: what they lack is filled in as the launcher has it */
 function upgrade(m) {
   if (!m?.layout || !m.common || !Array.isArray(m.tabs)) return m;   // not ours: problem() says so
@@ -23,6 +39,7 @@ function upgrade(m) {
   for (const r of m.tabs.flatMap(t => t.rows || []))
     for (const set in r.looks || {}) { const k = r.looks[set], end = ends[originalRow(r.id)?.looks?.[set]?.lut]; if (end !== undefined) k.desc += end; }
   delete m.common.endLutOnly; delete m.common.endLutWith;
+  if (m.menu === "5418f6c5ee483a12") from08(m);
   return m;
 }
 

@@ -85,7 +85,7 @@ const row = (m, id) => m.tabs.flatMap(t => t.rows).find(r => r.id === id);
 function texts(m) {
   m.tabs[0].name = "Colour"; m.tabs[1].desc = "Every Mod there is."; m.tabs[0].rows.find(r => r.type === "section").text = "Favourites";
   row(m, "preset:Bright").label = "Sunny"; row(m, "preset:Bright").longLabel = "Sunny Days";
-  row(m, "preset:Natural").looks.modern.desc = "Plain and calm." + (row(m, "preset:Natural").looks.modern.lut === "with" ? " With a 3D LUT." : "");
+  row(m, "preset:Natural").looks.modern.desc = "Plain and calm." + (row(m, "preset:Natural").looks.modern.lut === "with" ? "\nWith a `3D LUT`." : "");
   const mod = row(m, "mod:afc_sensitivity"); mod.label = "AF Grip"; mod.desc = "How hard AF holds on."; mod.value.options[3] = "4:quick";
   for (const [id, name] of [["lookset", "Film set"], ["strength", "Amount"], ["luts", "LUTs"], ["theme", "Colours"], ["boot", "Mods on boot"],
     ["launch", "Open at start"], ["hotkey", "Shortcut"], ["usb", "Cable"], ["label", "Debug label"], ["keys", "Buttons"]]) row(m, id).label = name;
