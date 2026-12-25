@@ -81,13 +81,10 @@ static const char *const TAB_NAME[N_TAB_IDS] = {"looks", "mods", "settings", "cr
 static const uint8_t TAB_PALETTE[N_TAB_IDS] = {2, 0, THEME_YELLOW, 1};   /* blue, mint, yellow, pink */
 /* the console's text while the tab bar has the focus */
 static const char *const TAB_DESC[N_TAB_IDS] = {
-    "Looks, strength and 3D LUTs. OK on a preset selects it, "
-    "LEFT/RIGHT set its film grain. Looks marked with \001*\001 need "
-    "3D LUTs enabled.",
-    "Apps and camera mods by topic. Apps start at once; mods apply at the next start, with mods at "
-    "boot on. Not fully tested on camera.",
+    "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain. Looks marked with \001*\001 need 3D LUTs enabled.",
+    "Apps and camera mods by topic. \nApps start at once; mods apply at the next start, with mods at boot on. \n\001Not fully tested on camera!\001",
     "Theme and general settings, a key code displayer.",
-    "The fault the script caught last. OK deletes CRASH.TXT.",
+    "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
 };
 /* The mods tab's topics, in this order; an app (APPS.INI cat=) or a mod (MOD_CAT) is in one of them, or on settings */
 enum { CAT_LIVE, CAT_FOCUS, CAT_ASTRO, CAT_MOVIE, CAT_IMAGE, CAT_TOOLS, N_CATS, CAT_SETTINGS = 0xFE, CAT_NONE = 0xFF };
@@ -178,18 +175,18 @@ typedef char mod_warn_size_check[sizeof(MOD_WARN) / sizeof(MOD_WARN[0]) == N_MOD
 typedef char mod_cat_size_check[sizeof(MOD_CAT) / sizeof(MOD_CAT[0]) == N_MODS ? 1 : -1];
 #define MOD_USB (N_MODS - 2)     /* usb_normal: the settings row USB (R_USB), with the USB connect app */
 #define MOD_DEBUG (N_MODS - 1)   /* debug_banner: choices ".", "none"; on with "none" = no label */
-/* the console's text for each mod (" Applies after a restart." follows) */
+/* the console's text for each mod (the row's "restart" tag says when it applies) */
 static const char *const MOD_HELP[] = {
-    "The 4:3 crop setting becomes a 1.3x or 1.7x crop, as on the K-3 III.",
-    "AF.C tracking in five steps, from sticky (holds through obstacles) to snappy (jumps to new subjects).",
-    "Live view contrast AF speed with screw-drive lenses. Higher is faster, but may hunt.",
-    "Live view face detection focuses on the right or the left eye. Off: the camera picks.",
-    "How far the AF may drive the lens, in motor pulses, so it does not hunt through the whole range.",
-    "Movie bitrate in % of stock: more detail, bigger files. The card must keep up.",
-    "Zebra stripes in live view on highlights at or above this level (0-255).",
-    "Zebra stripes in live view on shadows at or below this level (0-255).",
-    "How fast the AF moves the focus while a movie records.",
-    "How far the movie AF wobbles the focus to find its direction, in % of stock.",
+    "If the 4:3 crop setting becomes a 1.3x or 1.7x crop\n",
+    "AF.C tracking in five steps.\n from sticky (holds through obstacles) \nto snappy (jumps to new subjects).",
+    "Live view contrast Auto-Focus speed when using screw-drive lenses. Higher is faster but may hunt!",
+    "if Live view face detection focuses on the right or the left eye. when set to \nOff the camera picks automatically.",
+    "How far the Auto-Focus may drive the lens \nin motor pulses. right setting should prevent hunting through the whole range.",
+    "Movie bitrate in % of stock.\nleads to more detail but bigger files. \nThe card must be fast enough to keep up.",
+    "Zebra stripes in live view on highlights \n\001at or above\001 this level (0-255).",
+    "Zebra stripes in live view on shadows at or \001below\001 this level (0-255).",
+    "How fast the Auto-Focus moves the focus while a movie records.",
+    "How far the movie Auto-Focus wobbles the focus to find its direction, in % of stock.",
     "AstroTracer speed in % of the sky's motion. 50: half speed, sharp landscape and stars in one shot.",
     "With a USB cable in, the camera is a normal drive or PTP device instead of PC DEBUG.",
     "The DebugMode label.",
@@ -277,7 +274,7 @@ static int slant(int x, int y, const char *s, uint32_t c, int sc) { return glyph
 /* The header's KPx (the launcher's name): heavy geometric letters, italic, the x's down stroke with an inline stripe.
  * Runs per row (count, then start/length pairs), made by logo/kpx.py. The former KPX+ is kept in logo/kpxplus.h. */
 #include "logo/kpx.h"
-#define KPX_VERSION "0.9"
+#define KPX_VERSION "0.95"
 static int logo(int x, int y, uint32_t c) {
     const uint8_t *q = LOGO_RUNS;
     for (int r = 0; r < LOGO_H; r++)
@@ -690,7 +687,7 @@ static int n_films;                       /* -1: no FILMS.TXT on the card */
 #define STYLE_CFG "C:\\KPHB\\STYLE.CFG"
 #define STYLE_N   5
 static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "modern", "luts", "kf"};
-static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "modern", "luts", "pentax kf"};
+static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "modern", "luts", "pntx special"};
 static const char *const STYLE_LIST[STYLE_N] = {0, "C:\\KPHB\\FILMS.TXT", "C:\\KPHB\\MODERN\\FILMS.TXT",
                                                 "C:\\KPHB\\LUTS\\FILMS.TXT", "C:\\KPHB\\KF\\FILMS.TXT"};
 static uint8_t style_set = 1, style_pct = 100, style_have[STYLE_N];
@@ -1285,60 +1282,60 @@ static int has(const char *s, const char *needle) {
  * kp2 tools/kpsets.py and kpfilms.py; the camera's own looks by the preset (STOCK_DESC). */
 typedef struct { const char *key, *also, *text; } look_desc_t;
 static const look_desc_t LOOK_DESC[] = {
-    {"Gold 200", 0, "Warm consumer colour negative: golden light, warm skin, gentle contrast. The holiday snapshot."},
-    {"Portra", 0, "Portrait colour negative: true, warm skin tones, low contrast, soft highlights."},
-    {"Velvia", 0, "Landscape slide film: deep, saturated greens and blues, strong contrast."},
-    {"Pro 400H", 0, "Airy pastel colour, cool greens, soft contrast."},
-    {"Kodachrome", 0, "Classic slide film: rich reds, deep blues, dense shadows."},
-    {"Ektar", 0, "Fine-grain colour negative, the most saturated: vivid and crisp."},
-    {"Provia", 0, "Neutral slide film: accurate colour, clean contrast, clear skies."},
-    {"Tri-X", 0, "Classic black and white on grade 3 paper. The Filter Effect (yellow, orange, red) still works."},
-    {"Vision3 500T", "2383", "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off."},
-    {"5218", "2383", "Tungsten movie negative on a warm cinema print: rich and contrasty."},
-    {"5218", "2395", "Tungsten movie negative on a softer, cooler cinema print."},
-    {"REALA", 0, "Daylight movie negative on a gentle print: natural colour."},
-    {"F125", "2393", "Daylight negative on a neutral print: clean and natural."},
-    {"F125", "2395", "Daylight negative on a cooler, softer print."},
-    {"ETERNA", "3510", "Low-saturation cinema negative: muted greens, quiet colour."},
-    {"ETERNA", "2395", "Low-saturation cinema negative on a cooler print: muted, cross-printed colour."},
-    {"5205", 0, "Daylight cinema negative on a cool print."},
-    {"Candlelight", 0, "A warm orange glow, as by candlelight."},
-    {"NightFromDay", 0, "Day for night: dark and blue, a night scene shot in daylight."},
-    {"Soft Punch", 0, "Gentle contrast with a little more colour. Kind to people."},
-    {"Clean Punch", 0, "Crisp contrast and clean, saturated colour."},
-    {"Forest Green", 0, "Rich greens and earthy tones."},
-    {"Sunset Red colours", 0, "Sunset red colours on cross-processing curves: shifted, surreal tones."},
-    {"Sunset Red", 0, "Warm reds and oranges, glowing evening light."},
-    {"FOV Classic Yellow", 0, "A warm, nostalgic yellow cast."},
-    {"Cinema", 0, "Muted, filmic colour with soft contrast."},
-    {"Teal & Orange", 0, "The blockbuster grade: cool teal shadows, warm orange skin."},
-    {"B&W", 0, "Black and white on grade 4 paper: hard, punchy contrast."},
-    {"Warm Gold", 0, "A warm golden cast over everything."},
+    {"Gold 200", 0, "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot."},
+    {"Portra", 0, "\001Portrait colour negative:\001 warm skin tones, low contrast, soft highlights."},
+    {"Velvia", 0, "\n\001Landscape slide film:\001\ndeep, saturated greens and blues, \nstrong contrast."},
+    {"Pro 400H", 0, "\nAiry pastel colour, cool greens, \nsoft contrast."},
+    {"Kodachrome", 0, "\n\001Classic slide film:\001\nrich reds, deep blues, dense shadows."},
+    {"Ektar", 0, "\001Fine-grain colour negative:\001\nvery saturated, vivid and crisp."},
+    {"Provia", 0, "\001Neutral slide film:\001\n accurate colour, clean contrast, clear skies."},
+    {"Tri-X", 0, "\001Classic black and white\001 on grade 3 paper. \nFilter Effect (yellow, orange, red) still works."},
+    {"Vision3 500T", "2383", "\n\001Tungsten movie\001 negative on a cinema print: teal shadows, warm skin, a soft roll-off."},
+    {"5218", "2383", "\n\001Tungsten movie\001 negative on a \n\001warm\001 cinema print: rich and contrasty."},
+    {"5218", "2395", "\n\001Tungsten movie\001 negative on a \001softer, cooler\001 cinema print."},
+    {"REALA", 0, "\n\001Daylight movie\001 negative on a \001gentle\001 print: natural colour."},
+    {"F125", "2393", "\n\001Daylight\001 negative on a \001neutral\001 print: \nclean and natural."},
+    {"F125", "2395", "\n\001Daylight\001 negative on \001cooler, softer\001 print."},
+    {"ETERNA", "3510", "\n\001Low-saturation cinema negative:\001\nmuted greens, quiet colour."},
+    {"ETERNA", "2395", "\001Low-saturation cinema\001 negative on a \001cooler\001 print: muted, cross-printed colour."},
+    {"5205", 0, "\n\001Daylight cinema negative on a cool print.\001"},
+    {"Candlelight", 0, "\nA \001warm orange glow\001, as by candlelight."},
+    {"NightFromDay", 0, "\ndark and blue, a \001night scene\001 shot in daylight."},
+    {"Soft Punch", 0, "\nGentle contrast with a little more colour. Kind to people."},
+    {"Clean Punch", 0, "\nCrisp contrast and clean, saturated colour."},
+    {"Forest Green", 0, "\nRich greens and earthy tones."},
+    {"Sunset Red colours", 0, "\n\001Sunset red colours\001 on cross-processing curves: shifted, surreal tones."},
+    {"Sunset Red", 0, "\nWarm reds & oranges, \001glowing evening light\001."},
+    {"FOV Classic Yellow", 0, "\nA warm, nostalgic yellow cast."},
+    {"Cinema", 0, "\nMuted, filmic colour with soft contrast."},
+    {"Teal & Orange", 0, "\n\001The blockbuster grade:\001 cool teal shadows, warm orange skin."},
+    {"B&W", 0, "\n\001Black and white on grade 4 paper:\001\nhard, punchy contrast."},
+    {"Warm Gold", 0, "\nA warm golden cast over everything."},
     {"Rich", 0, "Deep, dense colour."},
     {"Powder Blue", 0, "Soft, cool, powdery blues."},
     {"Calm", 0, "Quiet, low contrast colour."},
-    {"709", 0, "Flat video-standard rendering, made for grading later."},
-    {"Satobi", 0, "Pentax KF: calm, slightly faded, nostalgic colour."},
-    {"Katen", 0, "Pentax KF, summer sky: clear, deep blue skies."},
-    {"Harubeni", 0, "Pentax KF, spring: soft pinks and fresh greens."},
-    {"Kyushu", 0, "Pentax KF, autumn: warm reds and golden leaves."},
-    {"Fuyuno", 0, "Pentax KF, winter: cool, clean, crisp whites."},
-    {"Gold", 0, "Pentax KF: warm golden tones, rich and bright."},
+    {"709", 0, "\nFlat video-standard rendering, made for grading later."},
+    {"Satobi", 0, "\ncalm, slightly faded, nostalgic colour."},
+    {"Katen", 0, "\nsummer sky: clear, deep blue skies."},
+    {"Harubeni", 0, "\nspring: soft pinks and fresh greens."},
+    {"Kyushu", 0, "\nautumn: warm reds and golden leaves."},
+    {"Fuyuno", 0, "\nwinter: cool, clean, crisp whites."},
+    {"Gold", 0, "\nwarm golden tones, rich and bright."},
 };
 #define N_LOOK_DESC ((int)(sizeof(LOOK_DESC) / sizeof(LOOK_DESC[0])))
 /* the camera's own, in STYLES order */
 static const char *const STOCK_DESC[] = {
-    "The Pentax default: vivid, crisp and contrasty.",
-    "Faithful colour, moderate contrast and saturation.",
-    "Soft, warm skin tones and gentle contrast.",
-    "Vivid greens and blues, more contrast and sharpness.",
-    "Strong saturation, punchy colour.",
-    "Bright, rich colour with a deep sky.",
-    "Low saturation, quiet tones.",
-    "Low contrast and saturation: the most room for editing later.",
-    "Desaturated, high contrast, gritty.",
-    "The slide film look: saturated colour, deep shadows.",
-    "Black and white. The camera menu sets filter effect and toning.",
+    "\nvivid, crisp and contrasty.",
+    "\nFaithful colour, moderate contrast and saturation.",
+    "\nSoft, warm skin tones and gentle contrast.",
+    "\nVivid greens and blues, more contrast and sharpness.",
+    "\nStrong saturation, punchy colour.",
+    "\nBright, rich colour with a deep sky.",
+    "\nLow saturation, quiet tones.",
+    "\nLow contrast and saturation: the most room for editing later.",
+    "\nDesaturated, high contrast, gritty.",
+    "\nThe slide film look: saturated colour, deep shadows.",
+    "\nBlack and white. The camera menu sets filter effect and toning.",
     "Shifted, surprising colour; each shot can differ.",
 };
 typedef char stock_desc_size_check[sizeof(STOCK_DESC) / sizeof(STOCK_DESC[0]) == N_STYLES ? 1 : -1];
@@ -1395,47 +1392,42 @@ static int row_help(const row_t *rw, int max) {
     case R_APP: {
         const app_t *a = &apps[rw->idx];
         p = put_s(line, a->desc);
-        put_s(p, a->bg ? ". OK to start or stop." : ". OK runs it; it comes back here.");
+        put_s(p, ".");
         break;
     }
-    case R_MOD: put_s(put_s(line, MOD_HELP[rw->idx]), " OK on/off, left/right value. Applies after a restart."); break;
+    case R_MOD: put_s(line, MOD_HELP[rw->idx]); break;
     case R_LOOKSET:
-        put_s(line, "The selected set of looks to be applied to the Custom Images of camera.");
+        put_s(line, "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at the time.");
         break;
     case R_STRENGTH:
-        put_s(line, "How much of the look set replaces the camera's look, 0 to 100 %. Re-select Custom Image in camera menu to apply.");
+        put_s(line, "How much of the look is applied on top of the camera's own look.");
         break;
-    case R_EXIF: put_s(line, "Film, strength and set in each JPEG's Artist field, or Copyright if Artist has your name. "
-                             "Off if both are yours."); break;
-    case R_LUT: put_s(line, "Apply advanced 3D LUT film grading to JPEGs, adds ca. 4 s per shot processing time. "
-                       "Not supported by all looks."); break;
+    case R_EXIF: put_s(line, "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use."); break;
+    case R_LUT: put_s(line, "Apply advanced 3D LUT film grading.\nadds circa 4 s per shot in processing time.\nNot supported by all looks!"); break;
     case R_THEME:
-        put_s(line, "The colours of this menu: electric mint, baby pink, plasma blue, signal yellow, midnight, or mixed: one colour per tab.");
+        put_s(line, "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.");
         break;
     case R_MASTER:
-        put_s(line, "Apply the mods (rows tagged restart) at power-on. Off: the camera starts stock. After a restart. "
-                    "Caution: most are untested on a camera!");
+        put_s(line, "automatically apply the activated mods at power-on. \n\n");
         break;
     case R_AUTO:
-        put_s(line, "Open this menu by itself after power-on, instead of holding the hotkey. Half-press closes it as usual.");
+        put_s(line, "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.");
         break;
     case R_HOTKEY:
-        put_s(put_s(put_s(line, "The buttons held to open this menu: AF mode + Fx3 (+/-), or GREEN + AF/AE-L, Fx1, Fx2, "
-                                "Fx3 or MENU (GREEN resets Hyper P/M). Now "), HK_LONG[hotkey]), ". Works at once.");
+        put_s(put_s(put_s(line, "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n"), HK_LONG[hotkey]), ". Works at once.");
         break;
     case R_USB:
-        put_s(line, "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). "
-                    "OK to connect now via PTP.");
+        put_s(line, "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.");
         break;
     case R_DEBUG:
-        put_s(line, "The red DebugMode label on the screen. OK on/off; after a restart, with mods at boot on.");
+        put_s(line, "The red DebugMode label on the screen. Applies after a restart, with mods at boot.");
         break;
     case R_FILM: {
         int i = rw->idx, g = grain[STYLE_PRESET[i]];
         char note[96], *q = note;
         note[0] = 0;
-        p = put_s(line, STYLES[i]);
-        p = put_s(p, ": ");
+        if (!film_shown(i)) p = put_s(put_s(line, STYLES[i]), ": ");   /* a film look: without the preset's name */
+        else p = line;
         if (film_shown(i)) {   /* the 3D LUT only where the look has one */
             short_film(p, films[i], 0);
             while (*p) p++;
@@ -1544,9 +1536,9 @@ static void draw_rows(int tab, int sel) {
             check_box(y, k == ci_shown(), on_sel ? C_DARK : (shown_ ? C_TEXT : C_DIM));
             int g = grain[STYLE_PRESET[k]];
             int fx = 330;
-            uint32_t chars = g ? FILM_CHARS - 5 : FILM_CHARS;   /* room for the grain tag */
-            if (g) {
-                text(606, y + 8, GRAIN_TAG[g], C_ACCENT, 1);
+            uint32_t chars = g ? FILM_CHARS - 3 : FILM_CHARS;   /* room for the grain tag */
+            if (g) {   /* flush right: ends where "restart" does */
+                text(652, y, GRAIN_TAG[g], C_ACCENT, 2);
             }
             if (shown_ && film_lut_only[k]) {   /* the "*" in the theme's accent */
                 short_film(v, films[k], chars - 1);
@@ -1635,9 +1627,9 @@ static void draw(int tab, int sel) {
     for (int i = 0; i < N_MODS; i++) unsaved |= mod_changed(i);
     int hx = label(logo(16, 5, C_TRIM) + 12, 14, "// ", C_DIM, 1);
     hx = label(hx, 14, TAB_NAME[tab], C_DIM, 1) + 12;
-    fill(hx, 22, (unsaved ? 560 : 556) - hx, 1, C_LINE);
+    fill(hx, 22, (unsaved ? 560 : 548) - hx, 1, C_LINE);
     if (unsaved) label(576, 6, "restart", C_MARK, 2);
-    else text(568, 14, "v" KPX_VERSION "  fw 1.31", C_DIM, 1);
+    else text(560, 14, "v" KPX_VERSION "  fw 1.31", C_DIM, 1);
 
     /* tabs share the width: 231 px each for three, 172 for four */
     int tw = ratio(W - 16 - (n_tabs - 1) * 5, n_tabs), numbered = n_tabs < 7;

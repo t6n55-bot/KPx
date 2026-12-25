@@ -26,13 +26,12 @@ const nameItalic = (L, r) => r.italic ?? (r.kind === "preset" ? L.lookItalic : r
 /** the whole description of an entry, as the camera puts it together */
 function menuDesc(model, row, view) {
   const c = model.common;
-  if (row.kind === "overlay") return row.desc + c.endOverlay;
-  if (row.kind === "app") return row.desc + c.endApp;
-  if (row.kind === "mod") return row.desc + c.endMod;
+  if (row.kind === "overlay" || row.kind === "app") return row.desc + ".";
+  if (row.kind === "mod") return row.desc;
   if (row.kind === "preset") {
     const name = (row.longLabel || row.label) + ": ", k = lookOf(row, view.set);
     if (!k) return name + c.stockDesc + row.looks.stock.desc;
-    return name + k.film + ". " + k.desc;
+    return k.film + ". " + k.desc;
   }
   return menuFill(model, row.desc, view);
 }
@@ -59,7 +58,7 @@ function menuWrap(text, n) {
 /** a description in max lines: its note (the last line, on the 3D LUT) is never cut off; it moves up beside the text,
  * then the text loses its last words */
 function menuFit(text, n, max) {
-  const at = text.lastIndexOf("\n");
+  const at = /\n[^\n]*`3D LUT`[^\n]*$/.exec(text)?.index ?? -1;   // only the looks have such a note
   if (at < 0 || menuWrap(text, n).length <= max) return menuWrap(text, n);
   const note = text.slice(at + 1);
   let body = text.slice(0, at), lines = menuWrap(body + " " + note, n);
@@ -86,7 +85,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
   const tabNo = Math.max(0, DEFAULT.tabs.findIndex(t => t.id === tab.id));
   const theme = model.themes[view.theme] || model.themes[0];
   const shown = theme.mix ? model.themes.find(t => t.id === theme.mix[tabNo] && !t.mix) || model.themes.find(t => !t.mix) : theme;
-  const th = shown.c.map(pixel), star = pixel(theme.star), low = L.textCase === "lower";
+  const th = shown.c.map(pixel), star = pixel(shown.star), low = L.textCase === "lower";
   const box = (x0, y0, x1, y1, c) => {            // both ends included
     for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) px.fill(c, y * W + Math.max(0, x0), y * W + Math.min(W - 1, x1) + 1);
   };

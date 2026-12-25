@@ -26,6 +26,14 @@ function from08(m) {
   m.menu = DEFAULT.menu;
 }
 
+/** a file made for KPx 0.9, in place: its texts stay; only the version number moves on */
+function from09(m) {
+  for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "about") r.desc = r.desc.replace("KPx v0.9.", "KPx v0.95.");
+  if (m.common.version === "v0.9  fw 1.31") m.common.version = DEFAULT.common.version;
+  for (const k of ["endOverlay", "endApp", "endMod"]) delete m.common[k];   // the launcher adds no key hints now
+  m.menu = DEFAULT.menu;
+}
+
 /** files and kept changes from earlier editors: what they lack is filled in as the launcher has it */
 function upgrade(m) {
   if (!m?.layout || !m.common || !Array.isArray(m.tabs)) return m;   // not ours: problem() says so
@@ -40,6 +48,7 @@ function upgrade(m) {
     for (const set in r.looks || {}) { const k = r.looks[set], end = ends[originalRow(r.id)?.looks?.[set]?.lut]; if (end !== undefined) k.desc += end; }
   delete m.common.endLutOnly; delete m.common.endLutWith;
   if (m.menu === "5418f6c5ee483a12") from08(m);
+  if (m.menu === "7736146864d83744") from09(m);
   return m;
 }
 
@@ -342,14 +351,13 @@ function layoutPage() {
 /** the launcher picks a message's colour by how it begins: red, white ("note") or the theme's text colour */
 const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "red" : /^(3D LUTs|theme|look set|mods o|started|saved|strength)/.test(s) ? "note" : "text";
 const NAMES = {
-  common: { version: "version", hint: "hint on tab bar", on: "value on", off: "value off", tagOverlay: "tag on/off app", tagApp: "tag app", tagMod: "tag mod",
-    endOverlay: "end, on/off app", endApp: "end, app", endMod: "end, mod", stock: "no look", stockDesc: "start, no look" },
+  common: { version: "version", hint: "hint on tab bar", on: "value on", off: "value off", tagOverlay: "tag on/off app", tagApp: "tag app", tagMod: "tag mod", stock: "no look", stockDesc: "start, no look" },
   dialog: { title: "title", line1: "line 1", line2: "line 2", line3: "line 3", cancel: "left button", ok: "right button" },
 };
 function textsPage() {
   const group = (title, note, g, keys, extra) => make("section", { className: "panel" }, make("h2", { textContent: title }), ...(note ? [make("p", { className: "muted", textContent: note })] : []),
     ...keys.map(k => field({ label: NAMES[g]?.[k] || "message", get: () => model[g][k], set: v => { model[g][k] = v; }, orig: DEFAULT[g][k], long: DEFAULT[g][k].length > 48, ...extra?.(k) })));
-  const kind = k => ({ endOverlay: "overlay", tagOverlay: "overlay", endApp: "app", tagApp: "app", endMod: "mod", tagMod: "mod" })[k];
+  const kind = k => ({ tagOverlay: "overlay", tagApp: "app", tagMod: "mod" })[k];
   const first = fn => { for (const [t, tab] of model.tabs.entries()) { const i = tab.rows.findIndex(fn); if (i >= 0) return [t, i]; } return [0, -1]; };
   const lookSet = set => { showSet(set); return first(r => r.kind === "preset"); };
   const showCommon = k => () => look(...(kind(k) ? first(r => r.kind === kind(k)) : k.startsWith("stock") ? lookSet("stock") : k === "on" ? first(r => r.id === "luts") : k === "off" ? first(r => r.id === "boot") : [0, -1]));
@@ -357,7 +365,7 @@ function textsPage() {
   const warn = () => look(...first(r => r.warn), { dialog: true });
   const width = { title: 23, cancel: 16, ok: 16 };
   return [
-    group("shared texts", "Used at many entries. An \"end\" is added to the description of each entry of its kind; a space or full stop at its start belongs to it.", "common", Object.keys(DEFAULT.common), k => ({ show: showCommon(k) })),
+    group("shared texts", "Used at many entries.", "common", Object.keys(DEFAULT.common), k => ({ show: showCommon(k) })),
     group("question before an untested app", "", "dialog", Object.keys(DEFAULT.dialog), k => ({ show: warn, info: chars(() => model.dialog[k], width[k] || 34, "wider than its box") })),
     group("messages on the last line", "Those ending in a colon go on with the name of the app.", "messages", all.filter(k => !hidden.includes(k)),
       k => ({ long: false, show: () => look(0, -1, { notice: { text: model.messages[k], tone: tone(DEFAULT.messages[k]) } }), info: chars(() => model.messages[k], 43, "wider than the screen") })),

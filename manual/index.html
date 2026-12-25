@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPx manual</title>
-<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.9.">
+<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.95.">
 <style>
 :root { --fg: #f2f2f2; --dim: #9a9a9a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; --panel: #141414; }
 html[data-theme="pink"] { --hi: #ff91a4; }
@@ -91,24 +91,24 @@ ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem;
 <div class="wrap">
 <nav class="side">
   <a class="logo" href="../">KP<em>x</em></a>
-  <div class="ver">manual · v0.9 · firmware 1.31 only</div>
+  <div class="ver">manual · v0.95 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
   <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Film Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li></ol>
 </nav>
 <main>
 <header class="top">
   <h1>KP<em>x</em> manual</h1>
-  <p>Mods and film simulations for the Pentax KP. Version 0.9, December 2026.</p>
+  <p>Mods and film simulations for the Pentax KP. Version 0.95, December 2026.</p>
   <div class="dl"><a href="KPx-Manual.pdf" download>PDF (A5)</a><a href="KPx-Manual.epub" download>EPUB</a>
     <a class="ghost" href="../">Build your card</a></div>
 </header>
 <section id="about" class="chap"><h1>About this manual</h1>
-<p><b>Unofficial community document.</b> This manual describes KPx v0.9, an open-source launcher, mod loader and
+<p><b>Unofficial community document.</b> This manual describes KPx v0.95, an open-source launcher, mod loader and
 set of film simulations for the Pentax KP (<a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>).
 It is not produced, reviewed or endorsed by any camera or software maker. It supplements, and does not replace, the
 camera's original operating manual. Using KPx is at your own risk: read <a href="#ch02">Read before you use
 it</a> first.</p>
-<p>Edition: December 2026, for KPx v0.9. Pentax KP with firmware <b>1.31 only</b>.</p>
+<p>Edition: December 2026, for KPx v0.95. Pentax KP with firmware <b>1.31 only</b>.</p>
 <div class="note">
 <p class="nt">KPx MAY HAVE CHANGED SINCE THIS MANUAL WAS WRITTEN</p>
 <ul>
@@ -140,7 +140,7 @@ it can start KPx from the card. You set it once per camera and can switch it off
 Kodachrome, Vision3, Tri-X; Fuji Velvia, Provia, Pro 400H and more. Optional 3D LUT grading for a closer match.</td>
 <td><a href="#ch11">Film Guide</a></td></tr>
 <tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>modern</i>,
-<i>pentax kf</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %.</td>
+<i>pntx special</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %.</td>
 <td><a href="#ch06">Looks</a></td></tr>
 <tr><td>Launcher</td><td>The KPx menu, opened with <span class="b">AF mode</span> + <span class="b">+/-</span> (the hotkey can be changed in settings): three tabs,
 an explanation line for every entry, six colour themes. Settings are saved at once.</td>
@@ -184,8 +184,8 @@ button (Fx3).</td></tr>
 <div class="note">
 <p class="nt">EXPERIMENTAL SOFTWARE: USE AT YOUR OWN RISK</p>
 <ul>
-<li>KPx is experimental and partly tested, on one KP. It mostly works. It has hung the camera: once it took pulling
-the battery to restart it.</li>
+<li>KPx is experimental and partly tested, on one KP. It mostly works. Hangs that need the battery pulled have become very rare, if they still happen at all;
+should the camera hang, take the battery out and put it back.</li>
 <li>There is no warranty. You alone decide whether to use it and you bear the risks.</li>
 </ul>
 </div>
@@ -249,7 +249,7 @@ for the card in your browser. Every file you drop on it is optional and adds loo
 <tr><td>nothing</td><td>The launcher, the mods and the camera's own looks.</td></tr>
 <tr><td>The KP firmware 1.31 zip</td><td>The <i>film</i> and <i>modern</i> look
 sets: it enables the looks from the Sigma Merrill Custom Firmware.</td></tr>
-<tr><td>The KF firmware 1.33 zip (needs the KP zip too)</td><td>The <i>pentax kf</i> set: the six special
+<tr><td>The KF firmware 1.33 zip (needs the KP zip too)</td><td>The <i>pntx special</i> set: the six special
 looks of the Pentax KF.</td></tr>
 <tr><td>Photoshop's <i>Presets/3DLUTs</i> folder, whole (needs the KP zip too)</td><td>The <i>luts</i> set, and the
 3D LUTs on Natural, Vibrant and Cross Processing of <i>film</i>.</td></tr>
@@ -379,7 +379,7 @@ looks, the base of every set</td></tr>
 <tr><td><code>--sigma</code> (needed)</td><td>A clone of shaunsingh/sigma-dp2m-cfw</td><td><i>film</i>, and most of
 <i>modern</i></td></tr>
 <tr><td><code>--kf</code></td><td>The Pentax KF firmware 1.33 update file, from Ricoh</td><td>The special looks
-(<i>pentax kf</i>)</td></tr>
+(<i>pntx special</i>)</td></tr>
 <tr><td><code>--luts</code></td><td>Your Photoshop folder, or its <i>Presets/3DLUTs</i> folder</td><td>The 3D LUTs
 (<i>luts</i>), and the LUTs on Natural, Vibrant and Cross Processing of <i>film</i></td></tr>
 <tr><td>Rust 1.88 or newer installed</td><td><code>cargo</code></td><td>Three more presets of <i>modern</i> (Natural,
@@ -432,7 +432,7 @@ button. Switching off works too.</td></tr>
 
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.9 fw 1.31</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.95 fw 1.31</span></p>
 <p class="s-tabs"><span>01 looks</span><span class="s-on">02 mods</span><span>03 settings</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
@@ -514,7 +514,7 @@ selected <b>look set</b>.</li>
 
 <h2 id="ch06-tab">The looks tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
-<tr><td>Look set</td><td>pentax, film, modern, pentax kf, luts</td><td>Which looks the presets get. Only the sets on
+<tr><td>Look set</td><td>pentax, film, modern, pntx special, luts</td><td>Which looks the presets get. Only the sets on
 the card are offered.</td></tr>
 <tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
 the camera's own look, 100 % the full set.</td></tr>
@@ -546,7 +546,7 @@ power-on.</p>
 film.</td><td>KP firmware zip</td></tr>
 <tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
 and more.</td><td>KP firmware zip</td></tr>
-<tr><td>Special looks</td><td>pentax kf</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
+<tr><td>Special looks</td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
 Fuyuno (winter).</td><td>KP + KF firmware zips</td></tr>
 <tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
@@ -1052,7 +1052,7 @@ shifted, surreal tones.</td></tr>
 (<a href="#ch04">Building Looks on Your Computer</a>). From the web page these three presets stay stock. Most
 modern looks come from the Sigma project; Soft Punch, Clean Punch and the black and white are KPx's own.</p>
 
-<h2 id="ch11-kf">The special looks (pentax kf)</h2>
+<h2 id="ch11-kf">The special looks (pntx special)</h2>
 <p>Pentax gave its later cameras extra Custom Image looks that the KP never received. The KF (2022) carries six of
 them: Satobi and Gold as regular looks, and four seasonal <i>special edition</i> looks that Pentax pairs with its
 Limited lenses. KPx reads all six from the KF 1.33 firmware file you supply and puts them on six of the KP's presets,
@@ -1190,7 +1190,7 @@ speed.</td></tr>
 without the card: the camera is stock.</td></tr>
 <tr><td>The launcher opened on a blue screen.</td><td>KPx caught an error (<a href="#ch05-crash">The crash
 tab</a>). Restart the camera.</td></tr>
-<tr><td>The camera hangs and does not switch off.</td><td>Take the battery out, put it back, and start once without the
+<tr><td>The camera hangs and does not switch off (very rare).</td><td>Take the battery out, put it back, and start once without the
 card.</td></tr>
 <tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or set <i>settings › USB</i> to <i>stock</i>
 (<a href="#ch10-usb">USB</a>).</td></tr>
@@ -1333,7 +1333,7 @@ your own risk; KPx never does this.</li>
 <tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
 <tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
 <tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
-<tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pentax kf</i> and <i>luts</i>
+<tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
 <tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i>,
 <i>AUTO.ON</i>, <i>HOTKEY.CFG</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
@@ -1344,7 +1344,6 @@ mods at boot off, auto launch on, the hotkey. Written by the launcher.</td></tr>
 
 <h2 id="ch14-still-open">Known limits</h2>
 <ul>
-<li>The camera can hang now and then; the cause is not yet found. Taking the battery out restarts it.</li>
 <li>The 3D LUT pass takes about 4.4 s per still. A faster pass is planned.</li>
 <li>A comparison of each look with its film on the same scenes is still to come.</li>
 <li>Most camera mods are not yet tried on a camera.</li>

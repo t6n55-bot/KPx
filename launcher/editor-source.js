@@ -89,7 +89,7 @@ function editorSource(model, DEF, SOURCES, Source) {
       const k = modKeys.indexOf(row.id.slice(4));
       if (row.label !== def.label) { if (mods.rows[k]?.label) put(mods.rows[k].label, enc(row.label)); limit(`${row.id}, name`, row.label, 31); }
       if (row.desc !== def.desc) item("MOD_HELP", k, row.desc);
-      limit(`${row.id}, description`, row.desc + model.common.endMod, 199);
+      limit(`${row.id}, description`, row.desc, 199);
       row.value?.options?.forEach((v, i) => {
         if (v === def.value.options[i]) return;
         limit(`${row.id}, value`, v, 20);
@@ -131,7 +131,7 @@ function editorSource(model, DEF, SOURCES, Source) {
     const names = (key) => presets.map(d => enc(rows(model).find(r => r.id === d.id)[key] || rows(model).find(r => r.id === d.id).label)).join(", ");
     patch("static const char *const STYLE_CFG_NAME", "static", `static const char *const STYLE_SHOW[] = {${names("label")}};\nstatic const char *const STYLE_LONG[] = {${names("longLabel")}};\nstatic`);
     patch('str_eq_n("Cross Processing", STYLES[k], 16) ? "Cross Process" : STYLES[k]', 'str_eq_n("Cross Processing", STYLES[k], 16) ? "Cross Process" : STYLES[k]', "STYLE_SHOW[k]");
-    patch("p = put_s(line, STYLES[i]);", "STYLES[i]", "STYLE_LONG[i]");
+    patch("p = put_s(put_s(line, STYLES[i]), \": \");", "STYLES[i]", "STYLE_LONG[i]");
   }
 
   // ---- shared texts, dialog, messages ----
@@ -142,8 +142,8 @@ function editorSource(model, DEF, SOURCES, Source) {
     if (k === "version") {   // right-aligned, the header's rule ends before it
       const vx = 672 - 8 * v.length;
       patch('"v" KPX_VERSION "  fw 1.31"', '"v" KPX_VERSION "  fw 1.31"', enc(v));
-      patch("text(568, 14,", "568", String(vx));
-      patch("(unsaved ? 560 : 556) - hx", "556", String(vx - 12));
+      patch("text(560, 14,", "560", String(vx));
+      patch("(unsaved ? 560 : 548) - hx", "548", String(vx - 12));
     }
     else if (k === "on" || k === "off") {
       const src = SOURCES["menu.c"];
@@ -154,7 +154,7 @@ function editorSource(model, DEF, SOURCES, Source) {
     } else if (k === "tagMod") {
       patch('label(576, 6, "restart"', '"restart"', enc(v));   // the header's mark: right-aligned too
       patch('label(576, 6, "restart"', "576", String(688 - 16 * v.length));
-      patch("(unsaved ? 560 : 556) - hx", "560", String(672 - 16 * v.length));
+      patch("(unsaved ? 560 : 548) - hx", "560", String(672 - 16 * v.length));
       for (const m of SOURCES["menu.c"].matchAll(/label\(628, y \+ 8, "restart"/g)) {
         const start = m.index + m[0].indexOf('"');
         put({ file: "menu.c", start, end: start + 9 }, enc(v));

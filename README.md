@@ -28,8 +28,9 @@ the same menu program as on the camera, with every tab, entry and theme.
 
 ## Read before you use it
 
-- **Experimental, partly tested on real KP.** If camera hangs: take out the
-  battery and reinsert to restart it. Use at your own risk; no warranty.
+- **Experimental, partly tested on real KP.** Hangs that need the battery pulled have
+  become very rare, if they still happen at all;
+  should the camera hang, take out the battery and reinsert it. Use at your own risk; no warranty.
 - **Firmware 1.31 only, and KPx checks it.** At every start the loader first reads the version the firmware
   reports ("PENTAX KP Version 1.31"). On any other version, or on another camera, it stops before it does
   anything: nothing is loaded and the camera starts stock. If the KPx menu does not open, check the version in
@@ -216,7 +217,7 @@ you built are offered. The name in brackets is the one the launcher shows.
 - **Pentax** (`pentax`): the camera's own looks.
 - **Film** (`film`): the film simulations above.
 - **Modern** (`modern`): punchier, less retro looks (table below).
-- **Special looks** (`pentax kf`): the six looks of the Pentax KF (table below).
+- **Special looks** (`pntx special`): the six looks of the Pentax KF (table below).
 - **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy.
 
 | Custom Image | Modern | Special looks |
@@ -254,7 +255,6 @@ the film and menu additions.
 
 ## Still open
 
-- Cause of the occasional hang.
 - Faster LUT pass (about 4.4 s per still).
 - A comparison of each look with its film on the same scenes.
 

@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "7736146864d83744",
+ "menu": "b104de8ace1feb8a",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -138,20 +138,20 @@ const DEFAULT = {
   {
    "id": "looks",
    "name": "looks",
-   "desc": "Looks, strength and 3D LUTs. OK on a preset selects it, LEFT/RIGHT set its film grain. Looks marked with `*` need 3D LUTs enabled.",
+   "desc": "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain. Looks marked with `*` need 3D LUTs enabled.",
    "rows": [
     {
      "id": "lookset",
      "type": "entry",
      "kind": "setting",
      "label": "Look set",
-     "desc": "The selected set of looks to be applied to the Custom Images of camera.",
+     "desc": "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at the time.",
      "value": {
       "options": [
        "film",
        "modern",
        "luts",
-       "pentax kf",
+       "pntx special",
        "pentax"
       ],
       "show": 0
@@ -162,7 +162,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Strength",
-     "desc": "How much of the look set replaces the camera's look, 0 to 100 %. Re-select Custom Image in camera menu to apply.",
+     "desc": "How much of the look is applied on top of the camera's own look.",
      "value": {
       "number": "100%"
      }
@@ -172,7 +172,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "3D LUTs",
-     "desc": "Apply advanced 3D LUT film grading to JPEGs, adds ca. 4 s per shot processing time. Not supported by all looks.",
+     "desc": "Apply advanced 3D LUT film grading.\nadds circa 4 s per shot in processing time.\nNot supported by all looks!",
      "check": true,
      "value": {
       "word": "on"
@@ -192,26 +192,26 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Gold 200 / Ektacolor Edge",
-       "desc": "Warm consumer colour negative: golden light, warm skin, gentle contrast. The holiday snapshot.",
+       "desc": "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot.",
        "lut": ""
       },
       "modern": {
        "film": "Warm Gold",
-       "desc": "A warm golden cast over everything.\nWith a `3D LUT`.",
+       "desc": "\nA warm golden cast over everything.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "luts": {
        "film": "Kodak 5218 Kodak 2395",
-       "desc": "Tungsten movie negative on a softer, cooler cinema print.\nA `3D LUT` look.",
+       "desc": "\n`Tungsten movie` negative on a `softer, cooler` cinema print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
        "film": "Gold",
-       "desc": "Pentax KF: warm golden tones, rich and bright.",
+       "desc": "\nwarm golden tones, rich and bright.",
        "lut": ""
       },
       "stock": {
-       "desc": "The Pentax default: vivid, crisp and contrasty."
+       "desc": "\nvivid, crisp and contrasty."
       }
      }
     },
@@ -224,7 +224,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Kodak 5218 / Kodak 2383",
-       "desc": "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.",
+       "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.",
        "lut": "only"
       },
       "modern": {
@@ -234,11 +234,11 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Kodak 5218 Kodak 2383",
-       "desc": "Tungsten movie negative on a warm cinema print: rich and contrasty.\nA `3D LUT` look.",
+       "desc": "\n`Tungsten movie` negative on a \n`warm` cinema print: rich and contrasty.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
-       "desc": "Faithful colour, moderate contrast and saturation."
+       "desc": "\nFaithful colour, moderate contrast and saturation."
       }
      }
     },
@@ -251,21 +251,21 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Portra 400 / Portra Endura",
-       "desc": "Portrait colour negative: true, warm skin tones, low contrast, soft highlights.",
+       "desc": "`Portrait colour negative:` warm skin tones, low contrast, soft highlights.",
        "lut": ""
       },
       "modern": {
        "film": "Soft Punch",
-       "desc": "Gentle contrast with a little more colour. Kind to people.",
+       "desc": "\nGentle contrast with a little more colour. Kind to people.",
        "lut": ""
       },
       "luts": {
        "film": "Fuji REALA 500D Kodak 2393",
-       "desc": "Daylight movie negative on a gentle print: natural colour.\nA `3D LUT` look.",
+       "desc": "\n`Daylight movie` negative on a `gentle` print: natural colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
-       "desc": "Soft, warm skin tones and gentle contrast."
+       "desc": "\nSoft, warm skin tones and gentle contrast."
       }
      }
     },
@@ -278,26 +278,26 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Velvia 100",
-       "desc": "Landscape slide film: deep, saturated greens and blues, strong contrast.",
+       "desc": "\n`Landscape slide film:`\ndeep, saturated greens and blues, \nstrong contrast.",
        "lut": ""
       },
       "modern": {
        "film": "Forest Green",
-       "desc": "Rich greens and earthy tones.",
+       "desc": "\nRich greens and earthy tones.",
        "lut": ""
       },
       "luts": {
        "film": "Fuji F125 Kodak 2393",
-       "desc": "Daylight negative on a neutral print: clean and natural.\nA `3D LUT` look.",
+       "desc": "\n`Daylight` negative on a `neutral` print: \nclean and natural.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
        "film": "Katen",
-       "desc": "Pentax KF, summer sky: clear, deep blue skies.",
+       "desc": "\nsummer sky: clear, deep blue skies.",
        "lut": ""
       },
       "stock": {
-       "desc": "Vivid greens and blues, more contrast and sharpness."
+       "desc": "\nVivid greens and blues, more contrast and sharpness."
       }
      }
     },
@@ -310,21 +310,21 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Fuji F125 / Kodak 2395",
-       "desc": "Daylight negative on a cooler, softer print.\nA `3D LUT` look.",
+       "desc": "\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "modern": {
        "film": "Sunset Red",
-       "desc": "Warm reds and oranges, glowing evening light.",
+       "desc": "\nWarm reds & oranges, `glowing evening light`.",
        "lut": ""
       },
       "luts": {
        "film": "Fuji F125 Kodak 2395",
-       "desc": "Daylight negative on a cooler, softer print.\nA `3D LUT` look.",
+       "desc": "\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
-       "desc": "Strong saturation, punchy colour."
+       "desc": "\nStrong saturation, punchy colour."
       }
      }
     },
@@ -337,26 +337,26 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Ektar 100 / Supra Endura",
-       "desc": "Fine-grain colour negative, the most saturated: vivid and crisp.",
+       "desc": "`Fine-grain colour negative:`\nvery saturated, vivid and crisp.",
        "lut": ""
       },
       "modern": {
        "film": "Teal & Orange",
-       "desc": "The blockbuster grade: cool teal shadows, warm orange skin.",
+       "desc": "\n`The blockbuster grade:` cool teal shadows, warm orange skin.",
        "lut": ""
       },
       "luts": {
        "film": "NightFromDay",
-       "desc": "Day for night: dark and blue, a night scene shot in daylight.\nA `3D LUT` look.",
+       "desc": "\ndark and blue, a `night scene` shot in daylight.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
        "film": "Harubeni",
-       "desc": "Pentax KF, spring: soft pinks and fresh greens.",
+       "desc": "\nspring: soft pinks and fresh greens.",
        "lut": ""
       },
       "stock": {
-       "desc": "Bright, rich colour with a deep sky."
+       "desc": "\nBright, rich colour with a deep sky."
       }
      }
     },
@@ -369,26 +369,26 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Pro 400H / Crystal Archive",
-       "desc": "Airy pastel colour, cool greens, soft contrast.",
+       "desc": "\nAiry pastel colour, cool greens, \nsoft contrast.",
        "lut": ""
       },
       "modern": {
        "film": "Clean Punch",
-       "desc": "Crisp contrast and clean, saturated colour.",
+       "desc": "\nCrisp contrast and clean, saturated colour.",
        "lut": ""
       },
       "luts": {
        "film": "Fuji ETERNA 250D Fuji 3510",
-       "desc": "Low-saturation cinema negative: muted greens, quiet colour.\nA `3D LUT` look.",
+       "desc": "\n`Low-saturation cinema negative:`\nmuted greens, quiet colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
        "film": "Fuyuno",
-       "desc": "Pentax KF, winter: cool, clean, crisp whites.",
+       "desc": "\nwinter: cool, clean, crisp whites.",
        "lut": ""
       },
       "stock": {
-       "desc": "Low saturation, quiet tones."
+       "desc": "\nLow saturation, quiet tones."
       }
      }
     },
@@ -401,21 +401,21 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Provia 100F",
-       "desc": "Neutral slide film: accurate colour, clean contrast, clear skies.",
+       "desc": "`Neutral slide film:`\n accurate colour, clean contrast, clear skies.",
        "lut": ""
       },
       "modern": {
        "film": "709 Look",
-       "desc": "Flat video-standard rendering, made for grading later.",
+       "desc": "\nFlat video-standard rendering, made for grading later.",
        "lut": ""
       },
       "kf": {
        "film": "Satobi",
-       "desc": "Pentax KF: calm, slightly faded, nostalgic colour.",
+       "desc": "\ncalm, slightly faded, nostalgic colour.",
        "lut": ""
       },
       "stock": {
-       "desc": "Low contrast and saturation: the most room for editing later."
+       "desc": "\nLow contrast and saturation: the most room for editing later."
       }
      }
     },
@@ -428,21 +428,21 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Vision3 500T / Kodak 2383",
-       "desc": "Tungsten movie negative on a cinema print: teal shadows, warm skin, a soft roll-off.",
+       "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.",
        "lut": ""
       },
       "modern": {
        "film": "Cinema",
-       "desc": "Muted, filmic colour with soft contrast.",
+       "desc": "\nMuted, filmic colour with soft contrast.",
        "lut": ""
       },
       "luts": {
        "film": "Candlelight",
-       "desc": "A warm orange glow, as by candlelight.\nA `3D LUT` look.",
+       "desc": "\nA `warm orange glow`, as by candlelight.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
-       "desc": "Desaturated, high contrast, gritty."
+       "desc": "\nDesaturated, high contrast, gritty."
       }
      }
     },
@@ -455,26 +455,26 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Kodachrome 64",
-       "desc": "Classic slide film: rich reds, deep blues, dense shadows.",
+       "desc": "\n`Classic slide film:`\nrich reds, deep blues, dense shadows.",
        "lut": ""
       },
       "modern": {
        "film": "FOV Classic Yellow",
-       "desc": "A warm, nostalgic yellow cast.",
+       "desc": "\nA warm, nostalgic yellow cast.",
        "lut": ""
       },
       "luts": {
        "film": "Kodak 5205 Fuji 3510",
-       "desc": "Daylight cinema negative on a cool print.\nA `3D LUT` look.",
+       "desc": "\n`Daylight cinema negative on a cool print.`\nA `3D LUT` look.",
        "lut": "only"
       },
       "kf": {
        "film": "Kyushu",
-       "desc": "Pentax KF, autumn: warm reds and golden leaves.",
+       "desc": "\nautumn: warm reds and golden leaves.",
        "lut": ""
       },
       "stock": {
-       "desc": "The slide film look: saturated colour, deep shadows."
+       "desc": "\nThe slide film look: saturated colour, deep shadows."
       }
      }
     },
@@ -487,16 +487,16 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Tri-X 400 / grade 3 paper",
-       "desc": "Classic black and white on grade 3 paper. The Filter Effect (yellow, orange, red) still works.",
+       "desc": "`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works.",
        "lut": ""
       },
       "modern": {
        "film": "B&W, grade 4 punch",
-       "desc": "Black and white on grade 4 paper: hard, punchy contrast.",
+       "desc": "\n`Black and white on grade 4 paper:`\nhard, punchy contrast.",
        "lut": ""
       },
       "stock": {
-       "desc": "Black and white. The camera menu sets filter effect and toning."
+       "desc": "\nBlack and white. The camera menu sets filter effect and toning."
       }
      }
     },
@@ -509,17 +509,17 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Fuji ETERNA 250D / Kodak 2395",
-       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour.\nA `3D LUT` look.",
+       "desc": "`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "modern": {
        "film": "Sunset Red colours",
-       "desc": "Sunset red colours on cross-processing curves: shifted, surreal tones.",
+       "desc": "\n`Sunset red colours` on cross-processing curves: shifted, surreal tones.",
        "lut": ""
       },
       "luts": {
        "film": "Fuji ETERNA 250D Kodak 2395",
-       "desc": "Low-saturation cinema negative on a cooler print: muted, cross-printed colour.\nA `3D LUT` look.",
+       "desc": "`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -533,7 +533,7 @@ const DEFAULT = {
   {
    "id": "mods",
    "name": "mods",
-   "desc": "Apps and camera mods by topic. Apps start at once; mods apply at the next start, with mods at boot on. Not fully tested on camera.",
+   "desc": "Apps and camera mods by topic. \nApps start at once; mods apply at the next start, with mods at boot on. \n`Not fully tested on camera!`",
    "rows": [
     {
      "id": "sec:live",
@@ -566,7 +566,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Zebra high",
-     "desc": "Zebra stripes in live view on highlights at or above this level (0-255).",
+     "desc": "Zebra stripes in live view on highlights \n`at or above` this level (0-255).",
      "value": {
       "number": "235"
      }
@@ -576,7 +576,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Zebra low",
-     "desc": "Zebra stripes in live view on shadows at or below this level (0-255).",
+     "desc": "Zebra stripes in live view on shadows at or `below` this level (0-255).",
      "value": {
       "number": "16"
      }
@@ -599,7 +599,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "app",
      "label": "Fine focus",
-     "desc": "astro: micro focus steps. left/right step, ok zero",
+     "desc": "astro: micro focus steps",
      "warn": true
     },
     {
@@ -614,7 +614,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "AF.C Sensitivity",
-     "desc": "AF.C tracking in five steps, from sticky (holds through obstacles) to snappy (jumps to new subjects).",
+     "desc": "AF.C tracking in five steps.\n from sticky (holds through obstacles) \nto snappy (jumps to new subjects).",
      "value": {
       "options": [
        "1:sticky",
@@ -631,7 +631,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "LV AF speed",
-     "desc": "Live view contrast AF speed with screw-drive lenses. Higher is faster, but may hunt.",
+     "desc": "Live view contrast Auto-Focus speed when using screw-drive lenses. Higher is faster but may hunt!",
      "value": {
       "number": "9000"
      }
@@ -641,7 +641,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Eye AF (LV face)",
-     "desc": "Live view face detection focuses on the right or the left eye. Off: the camera picks.",
+     "desc": "if Live view face detection focuses on the right or the left eye. when set to \nOff the camera picks automatically.",
      "value": {
       "options": [
        "right",
@@ -655,7 +655,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Focus limit pulses",
-     "desc": "How far the AF may drive the lens, in motor pulses, so it does not hunt through the whole range.",
+     "desc": "How far the Auto-Focus may drive the lens \nin motor pulses. right setting should prevent hunting through the whole range.",
      "value": {
       "number": "3000"
      }
@@ -723,7 +723,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Movie bitrate",
-     "desc": "Movie bitrate in % of stock: more detail, bigger files. The card must keep up.",
+     "desc": "Movie bitrate in % of stock.\nleads to more detail but bigger files. \nThe card must be fast enough to keep up.",
      "value": {
       "number": "150"
      }
@@ -733,7 +733,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Movie AF speed",
-     "desc": "How fast the AF moves the focus while a movie records.",
+     "desc": "How fast the Auto-Focus moves the focus while a movie records.",
      "value": {
       "number": "1250"
      }
@@ -743,7 +743,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Movie AF wobble",
-     "desc": "How far the movie AF wobbles the focus to find its direction, in % of stock.",
+     "desc": "How far the movie Auto-Focus wobbles the focus to find its direction, in % of stock.",
      "value": {
       "number": "75"
      }
@@ -765,7 +765,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Crop 4:3 ->",
-     "desc": "The 4:3 crop setting becomes a 1.3x or 1.7x crop, as on the K-3 III.",
+     "desc": "If the 4:3 crop setting becomes a 1.3x or 1.7x crop\n",
      "value": {
       "options": [
        "1.3x",
@@ -812,7 +812,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Theme",
-     "desc": "The colours of this menu: electric mint, baby pink, plasma blue, signal yellow, midnight, or mixed: one colour per tab.",
+     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
      "value": {
       "options": [
        "electric mint",
@@ -830,7 +830,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Mods at boot",
-     "desc": "Apply the mods (rows tagged restart) at power-on. Off: the camera starts stock. After a restart. Caution: most are untested on a camera!",
+     "desc": "automatically apply the activated mods at power-on. \n\n",
      "check": false,
      "value": {
       "word": "off"
@@ -841,7 +841,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Auto launch",
-     "desc": "Open this menu by itself after power-on, instead of holding the hotkey. Half-press closes it as usual.",
+     "desc": "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.",
      "check": false,
      "value": {
       "word": "off"
@@ -852,7 +852,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Hotkey",
-     "desc": "The buttons held to open this menu: AF mode + Fx3 (+/-), or GREEN + AF/AE-L, Fx1, Fx2, Fx3 or MENU (GREEN resets Hyper P/M). Now {hotkey}. Works at once.",
+     "desc": "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n{hotkey}. Works at once.",
      "value": {
       "options": [
        "af mode + +/-",
@@ -870,7 +870,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "DebugMode label",
-     "desc": "The red DebugMode label on the screen. OK on/off; after a restart, with mods at boot on.",
+     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
      "tag": "restart",
      "value": {
       "word": "on"
@@ -881,7 +881,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "USB",
-     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). OK to connect now via PTP.",
+     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
      "tag": "restart",
      "value": {
       "options": [
@@ -896,7 +896,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Look in EXIF",
-     "desc": "Film, strength and set in each JPEG's Artist field, or Copyright if Artist has your name. Off if both are yours.",
+     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
      "check": true,
      "value": {
       "word": "on"
@@ -911,8 +911,8 @@ const DEFAULT = {
      "id": "about",
      "type": "entry",
      "kind": "setting",
-     "label": "KPx v0.9, board, uptime",
-     "desc": "KPx v0.9. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "label": "KPx v0.95, board, uptime",
+     "desc": "KPx v0.95. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
      "slant": true
     },
     {
@@ -929,21 +929,18 @@ const DEFAULT = {
   {
    "id": "crash",
    "name": "crash",
-   "desc": "The fault the script caught last. OK deletes CRASH.TXT.",
+   "desc": "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
    "rows": []
   }
  ],
  "common": {
-  "version": "v0.9  fw 1.31",
+  "version": "v0.95  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",
   "tagOverlay": "on/off",
   "tagApp": "run",
   "tagMod": "restart",
-  "endOverlay": ". OK to start or stop.",
-  "endApp": ". OK runs it; it comes back here.",
-  "endMod": " OK on/off, left/right value. Applies after a restart.",
   "stock": "stock",
   "stockDesc": "the camera's own. "
  },

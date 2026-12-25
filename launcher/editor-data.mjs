@@ -9,7 +9,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { boot, HERE } from "./editor-sim.mjs";
 
-const SHA = "7736146864d83744";
+const SHA = "b104de8ace1feb8a";
 const wasm = fs.readFileSync(HERE + "/menu.wasm");
 const sha = crypto.createHash("sha256").update(wasm).digest("hex").slice(0, 16);
 if (sha !== SHA) { console.error(`menu.wasm is ${sha}, the addresses here are for ${SHA}: update them first`); process.exit(1); }
@@ -22,7 +22,7 @@ const ptr = a => u32(a) ? str(u32(a)) : null;
 const hex = (a, n) => Buffer.from(mem.slice(a, a + n)).toString("hex");
 
 // ---- font (8 x 16, characters 31..126; 31 is the zero), logo (1 bit per pixel), colours
-const FONT = hex(272192 + 31 * 16, 96 * 16);
+const FONT = hex(272160 + 31 * 16, 96 * 16);
 const LOGO = { x: 16, y: 4, w: 96, h: 32, bits: "" };
 {
   const f = new Uint32Array(s.memory.buffer, s.sim_frame(), 720 * 480);
@@ -34,8 +34,8 @@ const LOGO = { x: 16, y: 4, w: 96, h: 32, bits: "" };
 }
 const THEMES = [];
 for (let i = 0; i < 6; i++) {
-  const a = 272368 + i * 48;
-  THEMES.push({ id: str(u32(a)), name: str(u32(a + 4)), c: [...Array(10)].map((_, k) => u32(a + 8 + k * 4)), star: u32(274640 + i * 4) });
+  const a = 272336 + i * 48;
+  THEMES.push({ id: str(u32(a)), name: str(u32(a + 4)), c: [...Array(10)].map((_, k) => u32(a + 8 + k * 4)), star: u32(274608 + i * 4) });
 }
 
 // ---- apps (APPS.INI) and mods (the table in the launcher), by section
@@ -45,10 +45,10 @@ for (const line of globalThis.CARD["C:\\KPHB\\APPS.INI"].split(/\r?\n/)) {
   if (m) apps.push({ name: m[1] });
   else if (kv) apps.at(-1)[kv[1]] = kv[2];
 }
-const MODDESC = [274672, 274676, 274680, 274684, 274688, 274692, 274696, 274700, 274704, 274708, 274712];
+const MODDESC = [274640, 274644, 274648, 274652, 274656, 274660, 274664, 274668, 274672, 274676, 274680];
 const MODCAT = ["image", "focus", "focus", "focus", "focus", "movie", "live", "live", "movie", "movie", "astro"];
 const mods = MODDESC.map((d, i) => {
-  const a = 271904 + i * 24, opt = u32(a + 16), min = u16(a + 8), max = u16(a + 10), def = u16(a + 14);
+  const a = 271872 + i * 24, opt = u32(a + 16), min = u16(a + 8), max = u16(a + 10), def = u16(a + 14);
   const m = { id: "mod:" + ptr(a), type: "entry", kind: "mod", label: ptr(a + 4), desc: ptr(d) };
   if (opt) m.value = { options: [...Array(max - min + 1)].map((_, k) => ptr(opt + k * 4)), show: def - min };
   else m.value = { number: String(def) };
@@ -57,7 +57,7 @@ const mods = MODDESC.map((d, i) => {
 const CATS = ["live", "focus", "astro", "movie", "image", "tools"];
 const modRows = [];
 CATS.forEach((cat, i) => {
-  modRows.push({ id: "sec:" + cat, type: "section", text: ptr(271568 + i * 4) });
+  modRows.push({ id: "sec:" + cat, type: "section", text: ptr(271536 + i * 4) });
   for (const a of apps.filter(a => a.cat === cat))
     modRows.push({ id: "app:" + a.bin.split("\\").pop().replace(".KPHB", ""), type: "entry", kind: a.bg ? "overlay" : "app",
                    label: a.name, desc: a.desc, ...(a.warn ? { warn: true } : {}) });
@@ -66,7 +66,7 @@ CATS.forEach((cat, i) => {
 
 // ---- looks: the film of each Custom Image in each look set, and its description
 const table = [];
-for (let a = 274816; a < 275288 && u32(a); a += 12) table.push([ptr(a), ptr(a + 4), ptr(a + 8)]);
+for (let a = 274784; a < 275256 && u32(a); a += 12) table.push([ptr(a), ptr(a + 4), ptr(a + 8)]);
 const SETS = { film: "FILMS.TXT", modern: "MODERN\\FILMS.TXT", luts: "LUTS\\FILMS.TXT", kf: "KF\\FILMS.TXT" };
 const looks = {};
 for (const [set, file] of Object.entries(SETS)) {
@@ -83,16 +83,16 @@ for (const [set, file] of Object.entries(SETS)) {
 const LUT_END = { only: "\nA `3D LUT` look.", with: "\nWith a `3D LUT`." };
 for (const set in looks) for (const k of Object.values(looks[set])) k.desc += LUT_END[k.lut] || "";
 const presets = [...Array(12)].map((_, i) => {
-  const name = ptr(272288 + i * 4), row = { id: "preset:" + name, type: "entry", kind: "preset", label: name, desc: "", looks: {} };
+  const name = ptr(272256 + i * 4), row = { id: "preset:" + name, type: "entry", kind: "preset", label: name, desc: "", looks: {} };
   if (name === "Cross Processing") { row.label = str(262771); row.longLabel = name; }
   for (const set in SETS) if (looks[set][name]) row.looks[set] = looks[set][name];
-  row.looks.stock = { desc: ptr(274736 + i * 4) };
+  row.looks.stock = { desc: ptr(274704 + i * 4) };
   return row;
 });
 
 const T = {   // everything the code refers to directly
-  set: 262654, strength: 263237, luts: 262882, theme: 263480, boot: 262548, launch: 263274, hotkey: 262325,
-  usb: 264488, label: 263132, about: 263456, keys: 262936,
+  set: 262654, strength: 263250, luts: 262882, theme: 263487, boot: 262548, launch: 263287, hotkey: 262325,
+  usb: 264495, label: 263132, about: 263462, keys: 262936,
 };
 const entry = (id, label, desc, more) => ({ id, type: "entry", kind: "setting", label, desc, ...more });
 // colours as "#rrggbb" (the launcher's words hold red in the lowest byte); "mix": the theme of each tab (looks,
@@ -108,44 +108,43 @@ const DEFAULT = {
             tabItalic: false, sectionItalic: false, labelItalic: false, lookItalic: true, filmItalic: true,
             valueItalic: false, descItalic: false },
   tabs: [
-    { id: "looks", name: ptr(272656), desc: ptr(272672), rows: [
-      entry("lookset", str(T.set), "The selected set of looks to be applied to the Custom Images of camera.",
-        { value: { options: [1, 2, 3, 4, 0].map(i => ptr(274528 + i * 4)), show: 0 } }),
-      entry("strength", str(T.strength), str(265015), { value: { number: "100%" } }),
-      entry("luts", str(T.luts), str(266613), { check: true, value: { word: "on" } }),
-      { id: "sec:presets", type: "section", text: ptr(271592) },
+    { id: "looks", name: ptr(272624), desc: ptr(272640), rows: [
+      entry("lookset", str(T.set), "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at the time.",
+        { value: { options: [1, 2, 3, 4, 0].map(i => ptr(274496 + i * 4)), show: 0 } }),
+      entry("strength", str(T.strength), "How much of the look is applied on top of the camera's own look.", { value: { number: "100%" } }),
+      entry("luts", str(T.luts), str(270162), { check: true, value: { word: "on" } }),
+      { id: "sec:presets", type: "section", text: ptr(271560) },
       ...presets ] },
-    { id: "mods", name: ptr(272660), desc: ptr(272676), rows: modRows },
-    { id: "settings", name: ptr(272664), desc: ptr(272680), rows: [
-      entry("theme", str(T.theme), str(269038), { value: { options: THEMES.map(t => t.name), show: 0 } }),
-      entry("boot", str(T.boot), str(270409), { check: false, value: { word: "off" } }),
-      entry("launch", str(T.launch), str(268273), { check: false, value: { word: "off" } }),
-      entry("hotkey", str(T.hotkey), str(270546) + "{hotkey}. Works at once.",
-        { value: { options: [0, 1, 2, 3, 4, 5].map(i => ptr(274560 + i * 4)), show: 0 } }),
-      entry("label", str(T.label), str(268103), { tag: "restart", value: { word: "on" } }),
-      entry("usb", str(T.usb), str(269345), { tag: "restart", value: { options: [str(263314), str(263215)], show: 0 } }),
-      entry("exif", "Look in EXIF", "Film, strength and set in each JPEG's Artist field, or Copyright if Artist has your name. Off if both are yours.",
+    { id: "mods", name: ptr(272628), desc: ptr(272644), rows: modRows },
+    { id: "settings", name: ptr(272632), desc: ptr(272648), rows: [
+      entry("theme", str(T.theme), str(268772), { value: { options: THEMES.map(t => t.name), show: 0 } }),
+      entry("boot", str(T.boot), "automatically apply the activated mods at power-on. \n\n", { check: false, value: { word: "off" } }),
+      entry("launch", str(T.launch), str(267777), { check: false, value: { word: "off" } }),
+      entry("hotkey", str(T.hotkey), str(270736) + "{hotkey}. Works at once.",
+        { value: { options: [0, 1, 2, 3, 4, 5].map(i => ptr(274528 + i * 4)), show: 0 } }),
+      entry("label", str(T.label), str(265506), { tag: "restart", value: { word: "on" } }),
+      entry("usb", str(T.usb), str(269040), { tag: "restart", value: { options: [str(263327), str(263228)], show: 0 } }),
+      entry("exif", "Look in EXIF", "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
         { check: true, value: { word: "on" } }),
-      { id: "sec:board", type: "section", text: ptr(271596) },
-      entry("about", str(T.about), "KPx v0.9. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
-      entry("keys", str(T.keys), "Keys held: " + str(269587), { slant: true, dimDesc: true }) ] },
-    { id: "crash", name: ptr(272668), desc: ptr(272684), rows: [] },
+      { id: "sec:board", type: "section", text: ptr(271564) },
+      entry("about", str(T.about), "KPx v0.95. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
+      entry("keys", str(T.keys), "Keys held: " + str(269220), { slant: true, dimDesc: true }) ] },
+    { id: "crash", name: ptr(272636), desc: ptr(272652), rows: [] },
   ],
   common: {
-    version: str(264835), hint: str(262201), on: str(263042), off: str(263366),
-    tagOverlay: str(263347), tagApp: str(262997), tagMod: str(262540),
-    endOverlay: str(267966), endApp: str(268717), endMod: " OK on/off, left/right value. Applies after a restart.",
-    stock: str(263215), stockDesc: "the camera's own. ",
+    version: str(264842), hint: str(262201), on: str(263042), off: str(263372),
+    tagOverlay: str(263353), tagApp: str(262997), tagMod: str(262540),
+    stock: str(263228), stockDesc: "the camera's own. ",
   },
-  dialog: { title: str(270399), line1: str(270377), line2: str(262241), line3: str(268433), cancel: str(263125), ok: str(263187) },
+  dialog: { title: str(270292), line1: str(270270), line2: str(262241), line3: str(267924), cancel: str(263125), ok: str(263200) },
   messages: Object.fromEntries([
-    ["restart", 262281], ["bootoff", 270149], ["lookset", 263552], ["strength", 263593], ["lutson", 270078], ["lutsoff", 270113],
-    ["modson", 262503], ["modsoff", 262525], ["nopatcher", 263750], ["onnopatcher", 263710], ["launchon", 263008], ["launchoff", 263354],
-    ["started", 270741], ["stopping", 270730], ["failed", 270751], ["another", 270707], ["powercycle", 270687], ["back", 270676],
-    ["empty", 263659], ["nocrash", 262605], ["nocrashfile", 263685], ["crashdeleted", 263815],
-    ["cardmods", 264564], ["cardboot", 264681], ["cardluts", 264643], ["cardstyle", 264603], ["cardauto", 264526],
-    ["lutsoffvalue", 270267], 
-    ["crashtitle", 262915], ["crashfirmware", 269663], ["crashmodule", 269810], ["crashcont", 267989], ["crashsaved", 269846],
+    ["restart", 262281], ["bootoff", 269836], ["lookset", 263559], ["strength", 263600], ["lutson", 269765], ["lutsoff", 269800],
+    ["modson", 262503], ["modsoff", 262525], ["nopatcher", 263757], ["onnopatcher", 263717], ["launchon", 263008], ["launchoff", 263360],
+    ["started", 270367], ["stopping", 270356], ["failed", 270377], ["another", 270333], ["powercycle", 270313], ["back", 270302],
+    ["empty", 263666], ["nocrash", 262605], ["nocrashfile", 263692], ["crashdeleted", 263822],
+    ["cardmods", 264571], ["cardboot", 264688], ["cardluts", 264650], ["cardstyle", 264610], ["cardauto", 264533],
+    ["lutsoffvalue", 269954], 
+    ["crashtitle", 262915], ["crashfirmware", 269296], ["crashmodule", 269445], ["crashcont", 267578], ["crashsaved", 269481],
   ].map(([k, a]) => [k, str(a)]).concat([["lutsoffdesc", "now stock: "]])),
 };
 const SCREEN = { hotkeys: [0, 1, 2, 3, 4, 5].map(i => ptr(262144 + i * 4)), logo: LOGO, font: FONT };
