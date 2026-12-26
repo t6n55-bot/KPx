@@ -34,17 +34,8 @@ and a still needs about 57 MB (notes of [sinu0/pentax-kp-fw](https://github.com/
 
 As software: no. Four branches need 32 table reads and 128 multiplications per pixel, more than the interpolation.
 
-As hardware: open. The method was drawn up for the K10D's RESCON unit, whose addresses do not exist on the KP. But firmware 1.31
-names the registers of an image unit (IIP) with loaders, colour matrices (`CSC`), six tables (`LUT` A to F), a blender and stores
-to SDRAM: the parts a KAN needs. Not known: the size and form of the tables, the speed, whether the unit is free during a still,
-and how to start it safely.
-
-Fit to three KPx LUTs, RMSE of 255 over random RGB colours (floating point, short training, no rounding to the hardware's formats):
-
-| LUT | None | 1 pass | KAN, 1 branch | KAN, 4 branches |
-|---|---|---|---|---|
-| film, P02 | 15.9 | 11.9 | 9.2 | 2.8 |
-| film, P03 | 10.6 | 7.9 | 6.6 | 2.4 |
-| modern, P00 | 9.0 | 7.6 | 4.5 | 2.8 |
+As hardware: possible, speed unknown. The method was drawn up for the K10D's RESCON unit, whose addresses do not exist on the KP. But the
+KP has an image unit with matrices and six curve tables. What is known about it, how close a KAN gets to the KPx LUTs, and what has to
+be tested on a camera: [KAN-IIP.md](KAN-IIP.md).
 
 GPL-2.0, like the agent.
