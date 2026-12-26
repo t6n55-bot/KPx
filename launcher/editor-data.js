@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "b104de8ace1feb8a",
+ "menu": "fbd36a67ba398c5c",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -179,6 +179,21 @@ const DEFAULT = {
      }
     },
     {
+     "id": "paper",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Print paper",
+     "desc": "Ektacolor Edge.\n`Bright photo lab paper:`\nclear colour, golden skin, lifted shadows.\nThe `default` for Gold 200.",
+     "value": {
+      "options": [
+       "default"
+      ],
+      "show": 0
+     },
+     "none": "none",
+     "noneDesc": "The paper a colour negative is printed on.\nOnly in the look set `film`."
+    },
+    {
      "id": "sec:presets",
      "type": "section",
      "text": "custom image presets"
@@ -191,7 +206,8 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Gold 200 / Ektacolor Edge",
+       "film": "Gold 200 / Ektacolor",
+       "long": "Gold 200 / Ektacolor Edge",
        "desc": "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot.",
        "lut": ""
       },
@@ -250,7 +266,8 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Portra 400 / Portra Endura",
+       "film": "Portra 400 / Portra",
+       "long": "Portra 400 / Portra Endura",
        "desc": "`Portrait colour negative:` warm skin tones, low contrast, soft highlights.",
        "lut": ""
       },
@@ -336,7 +353,8 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Ektar 100 / Supra Endura",
+       "film": "Ektar 100 / Supra",
+       "long": "Ektar 100 / Supra Endura",
        "desc": "`Fine-grain colour negative:`\nvery saturated, vivid and crisp.",
        "lut": ""
       },
@@ -368,7 +386,8 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Pro 400H / Crystal Archive",
+       "film": "Pro 400H / Crystal",
+       "long": "Pro 400H / Crystal Archive",
        "desc": "\nAiry pastel colour, cool greens, \nsoft contrast.",
        "lut": ""
       },
@@ -427,7 +446,8 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Vision3 500T / Kodak 2383",
+       "film": "Vision3 500T / 2383",
+       "long": "Vision3 500T / Kodak 2383",
        "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.",
        "lut": ""
       },

@@ -50,7 +50,7 @@ function editorSource(model, DEF, SOURCES, Source) {
 
   const mods = p.tables.find(t => t.name === "MODS"), modKeys = mods?.rows.map(r => r.key.value) || [];
   const settingName = { lookset: ['setting(y, "Look set",', '"Look set"'], strength: ['setting(y, "Strength",', '"Strength"'],
-    luts: ['setting(y, "3D LUTs",', '"3D LUTs"'], theme: ['setting(y, "Theme",', '"Theme"'], boot: ['setting(y, "Mods at boot",', '"Mods at boot"'],
+    luts: ['setting(y, "3D LUTs",', '"3D LUTs"'], paper: ['setting(y, "Print paper",', '"Print paper"'], theme: ['setting(y, "Theme",', '"Theme"'], boot: ['setting(y, "Mods at boot",', '"Mods at boot"'],
     launch: ['setting(y, "Auto launch",', '"Auto launch"'], exif: ['setting(y, "Look in EXIF",', '"Look in EXIF"'], hotkey: ['setting(y, "Hotkey",', '"Hotkey"'], usb: ['setting(y, "USB",', '"USB"'],
     label: ['setting(y, "DebugMode label",', '"DebugMode label"'], keys: ['slant(100, y, "Key tester",', '"Key tester"'],
     about: ['slant(100, y, "KPx v" KPX_VERSION ", board, uptime",', '"KPx v" KPX_VERSION ", board, uptime"'] };
@@ -179,7 +179,7 @@ function editorSource(model, DEF, SOURCES, Source) {
   const { ok, cancel } = model.dialog;   // centred in their boxes
   if (ok !== DEF.dialog.ok || cancel !== DEF.dialog.cancel) patch("b ? 115 : 83", "b ? 115 : 83", `b ? ${131 - 8 * ok.length} : ${131 - 8 * cancel.length}`);
   // the camera picks a message's colour by its first words: a new wording keeps the colour of the old one
-  const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "C_ERR" : /^(3D LUTs|theme|look set|mods o|started|saved|strength)/.test(s) ? "C_OK" : "C_TEXT";
+  const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "C_ERR" : /^(3D LUTs|theme|look set|mods o|started|saved|strength|paper)/.test(s) ? "C_OK" : "C_TEXT";
   const keep = Object.entries(model.messages).filter(([k, v]) => v !== DEF.messages[k] && tone(v) !== tone(DEF.messages[k]));
   if (keep.length) patch("static uint32_t status_color(void) {\n", "static uint32_t status_color(void) {\n",
     "static uint32_t status_color(void) {\n" + keep.map(([k, v]) => `    if (starts(status, ${enc(v)})) return ${tone(DEF.messages[k])};\n`).join(""));

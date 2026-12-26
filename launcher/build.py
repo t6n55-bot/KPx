@@ -30,6 +30,12 @@ Reversal Film  -> Kodachrome 64
 Monochrome     -> Tri-X 400 (D-76) / grade 3 paper
 Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print  (lut only)
 """,
+    "C:\\KPHB\\PAPER\\PAPERS.TXT": """01 2 Gold 200|Gold 200
+02 4 Portra 400|Portra 400
+05 5 Pro 400H|Pro 400H
+07 6 Vision3 500T|V3 500T
+08 3 Ektar 100|Ektar 100
+""",
     "C:\\KPHB\\MODERN\\FILMS.TXT": """Modern looks
 Natural        -> Rich  (with 3D LUT)
 Bright         -> Warm Gold  (with 3D LUT)

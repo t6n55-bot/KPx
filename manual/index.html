@@ -161,7 +161,7 @@ command on your computer.</td><td><a href="#ch03">Installation</a></td></tr>
 <h2 id="ch01-what-you-need">What you need</h2>
 <ul>
 <li>A Pentax KP with firmware <b>1.31</b>. Check it in the set-up menu (the wrench tab).</li>
-<li>An SD card, and a charged battery. KPx's files take less than 2 MB on the card (about 1.2 MB with the film and
+<li>An SD card, and a charged battery. KPx's files take less than 4 MB on the card (about 2.5 MB with the film and
 modern looks); the rest stays free for your photos, which can stay on it.</li>
 <li>A computer with a web browser. For the film looks: the KP firmware 1.31 zip. Optional:
 the KF firmware 1.33 zip (special looks) and Photoshop's <i>Presets/3DLUTs</i> folder (3D LUTs).</li>
@@ -221,7 +221,7 @@ camera a normal drive again (<a href="#ch10-usb">Settings tab</a>).</p>
 <h2 id="ch02-before-you-start">Before you start</h2>
 <ul>
 <li>Charge the battery.</li>
-<li>Any SD card with about 2 MB free will do. Your photos can stay on it.</li>
+<li>Any SD card with about 4 MB free will do. Your photos can stay on it.</li>
 <li>Keep the camera's own operating manual at hand: KPx changes nothing about how the camera itself is used.</li>
 </ul>
 
@@ -520,8 +520,10 @@ the card are offered.</td></tr>
 the camera's own look, 100 % the full set.</td></tr>
 <tr><td>3D LUTs</td><td>on / off</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 4 s of processing
 time per shot. Not supported by all looks. Works at once.</td></tr>
+<tr><td>Print paper</td><td>default, or one of seven other papers</td><td>The paper the film of the Custom Image in use
+is printed on (<a href="#paper">below</a>). Only in the <i>film</i> set, for colour negatives.</td></tr>
 </table>
-<p>Below these three entries the tab lists the twelve Custom Image presets and the look each one carries;
+<p>Below these four entries the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes (<a href="#ch07">Custom Image Presets</a>).</p>
 <p><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change a value; <span class="b">OK</span> steps it
 forward (<i>Strength</i> goes up in tens and wraps round to 0).</p>
@@ -538,6 +540,21 @@ again). Only then does the camera take the new look.</li>
 </ol>
 <p>The camera starts with <i>film</i> at 100 % on a card that has it. The choice is kept on the card for the next
 power-on.</p>
+
+<h2 id="ch06-paper">Choosing the print paper</h2>
+<p>A colour negative gets its final colour and contrast from the paper it is printed on. Five looks of the <i>film</i> set
+are colour negatives: Bright, Portrait, Muted, Bleach Bypass and Radiant. Each can be printed on any of eight papers
+(<a href="#ch11-papers">Film Guide</a>).</p>
+<ol class="steps">
+<li>In the looks tab, <span class="b">OK</span> on the preset, if it is not the Custom Image in use.</li>
+<li>On <i>Print paper</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. <i>default</i> is the
+film's usual paper. The console describes the paper.</li>
+<li>Close the launcher. Only then are the looks changed on the card; wait a moment before you switch the camera off.</li>
+<li>Re-select the Custom Image in the camera menu.</li>
+</ol>
+<p>Each preset keeps its own paper (<i>KPHB/PAPER.CFG</i>), and <i>Look in EXIF</i> names it if it is not the default. The
+value is <i>none</i> for slide films, black and white, the 3D LUT looks and the other look sets. A card built before the
+papers were added needs its looks built again.</p>
 
 <h2 id="ch06-sets">The look sets</h2>
 <table><thead><tr><th>Set</th><th>Launcher name</th><th>What it is</th><th>Needs</th></tr></thead>
@@ -958,7 +975,8 @@ first.</td></tr>
 debug connection (PC DEBUG) or, with <i>stock</i>, a normal drive or PTP device. After a restart, with <i>Mods at
 boot</i> on. OK starts a PTP connection now, without a restart (the former <i>USB connect</i>).</td></tr>
 <tr><td>Look in EXIF</td><td>on / off (on)</td><td>Writes film, strength and look set into each JPEG's Artist field, or
-into Copyright if Artist holds your name. If both are yours, nothing is written.</td></tr>
+into Copyright if Artist holds your name. If both are yours, nothing is written. A print paper other than the film's default is named too:
+<i>Portra 400/Crystal</i> (shortened if there is no room).</td></tr>
 <tr><td>KPx, board, uptime</td><td>to read</td><td>Version, board and uptime (<a href="#board">below</a>).</td></tr>
 <tr><td>Key tester</td><td>to read</td><td>Shows the buttons held (<a href="#keys">below</a>).</td></tr>
 </table>
@@ -1029,6 +1047,20 @@ negative on a cooler print: muted, cross-printed colour.</td></tr>
 </table>
 <p>The LUTs on Natural, Vibrant and Cross Processing come from Photoshop's 3DLUTs folder: without it, these three stay
 stock.</p>
+
+<h2 id="ch11-papers">The print papers</h2>
+<p>For the five colour negatives of the film set, chosen with <a href="#ch06-paper"><i>looks › Print paper</i></a>.
+The descriptions follow the film pack's data, averaged over the five films.</p>
+<table><thead><tr><th>Paper</th><th>Default for</th><th>Character</th></tr></thead>
+<tr><td>Endura Premier</td><td></td><td>High-contrast lab paper: strong, saturated colour and deep shadows.</td></tr>
+<tr><td>Ektacolor Edge</td><td>Gold 200</td><td>Bright photo lab paper: clear colour, golden skin, lifted shadows.</td></tr>
+<tr><td>Supra Endura</td><td>Ektar 100</td><td>All-round lab paper: balanced contrast, calm yellows and blues.</td></tr>
+<tr><td>Portra Endura</td><td>Portra 400</td><td>Portrait paper: soft contrast, open shadows, quiet colour.</td></tr>
+<tr><td>Crystal Archive</td><td>Pro 400H</td><td>The classic Fuji paper: fresh greens, muted blues, golden skin.</td></tr>
+<tr><td>Kodak 2383</td><td>Vision3 500T</td><td>Cinema print film: dense blacks, warm reds, soft highlights.</td></tr>
+<tr><td>Kodak 2393</td><td></td><td>High-contrast cinema print film: the deepest blacks, clear blue skies.</td></tr>
+<tr><td>Ultra Endura</td><td></td><td>Vivid lab paper: strong yellows and blues, olive greens.</td></tr>
+</table>
 
 <h2 id="ch11-modern">The modern set (modern)</h2>
 <p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
@@ -1175,11 +1207,13 @@ starts KPx, but no setting is saved and the camera cannot take pictures on it.</
 <i>KPHB</i> and <i>script</i> are at the top level of the card and the red label shows. Hold both buttons a moment,
 without touching the shutter button. Check that the camera has firmware 1.31: on any other version KPx does not
 start and the camera runs stock.</td></tr>
-<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image in the camera menu after changing the look set or strength. Keep
+<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image in the camera menu after changing the look set, strength or print paper. Keep
 Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
 LUTs</i> on.</td></tr>
 <tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
 again with the zip dropped on the web page, and copy the new <i>2-install</i>.</td></tr>
+<tr><td><i>Print paper</i> says <i>none</i>.</td><td>The Custom Image in use has no colour negative, or the look set is not
+<i>film</i>. <i>Not on this card</i>: build the looks again and copy the new <i>2-install</i>.</td></tr>
 <tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
 support page, for the right camera and version.</td></tr>
 <tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
@@ -1333,11 +1367,12 @@ your own risk; KPx never does this.</li>
 <tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
 <tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
 <tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
+<tr><td><i>KPHB/PAPER/</i></td><td>The colour negatives of the <i>film</i> set on each print paper.</td></tr>
 <tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
 <tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i>,
-<i>AUTO.ON</i>, <i>HOTKEY.CFG</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
-mods at boot off, auto launch on, the hotkey. Written by the launcher.</td></tr>
+<i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
+mods at boot off, auto launch on, the hotkey, print papers. Written by the launcher.</td></tr>
 <tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
 <tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
 </table>

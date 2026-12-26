@@ -311,7 +311,8 @@ static uint32_t status_color(void) {
     if (starts(status, "failed") || starts(status, "could not") || starts(status, "another") ||
         starts(status, "power cycle") || starts(status, "saved, but")) return C_ERR;
     if (starts(status, "started") || starts(status, "saved") || starts(status, "3D LUTs") ||
-        starts(status, "theme") || starts(status, "look set") || starts(status, "strength") || starts(status, "mods o"))
+        starts(status, "theme") || starts(status, "look set") || starts(status, "strength") || starts(status, "paper") ||
+        starts(status, "mods o"))
         return C_OK;
     return C_TEXT;
 }
@@ -855,6 +856,7 @@ static int save_mods(void) {
 #define AGENT_IN "C:\\KPHB\\AGENT.IN"
 
 static uint8_t lut_on = 1;
+static uint8_t exif_on = 1;
 
 static int file_exists(const char *path) {
     uint32_t h = 0;
@@ -918,9 +920,205 @@ static int set_grain(int id, int v) {
     return 1;
 }
 
-/* the look in the JPEGs (agent `exif`, kpx_exif.h; KPHB\EXIF.OFF = off). 0 when the camera's fields have no room. */
-static uint8_t exif_on = 1;
+/* --- print paper per Custom Image preset (looks tab, "Print paper": for the chosen preset) ---
+ * The colour negatives of the film set on another paper than their own. kpfilms.py writes PAPER\\PAPERS.TXT (the presets
+ * with a colour negative: "<preset id> <own paper 1..8> <film>|<film in EXIF>") and PAPER\\Pnnp.BIN (preset nn on paper
+ * p). The choice is kept in PAPER.CFG, one digit per preset id like GRAIN.CFG: 0 = the film's own paper ("default"),
+ * else 1..8. When the menu closes, paper_apply() puts the chosen files over FILMS\\Pnn.* and the matrix into LOOK.BIN,
+ * then the film's line into FILMS.TXT, last: that line says which paper the files are of, so whatever was interrupted,
+ * or built anew, is put right at the next close. The agent reads the film for the EXIF tag there too, up to a space
+ * and a "/": "Gold 200 / Ektacolor Edge" is tagged "Gold 200", "Gold 200/Crystal" with its paper. */
+#define PAPER_CFG "C:\\KPHB\\PAPER.CFG"
+#define PAPER_LIST "C:\\KPHB\\PAPER\\PAPERS.TXT"
+#define LOOK_BIN "C:\\KPHB\\LOOK.BIN"
+#define STYLE_FILM 1
+#define N_PAPERS 8
+/* name; in the preset's row and in EXIF; the value; what it does (measured over the five films) */
+static const struct { const char *name, *tag, *value, *text; } PAPERS[N_PAPERS] = {
+    {"Endura Premier", "Premier", "Premier", "\001High-contrast lab paper:\001\nstrong, saturated colour and deep shadows."},
+    {"Ektacolor Edge", "Ektacolor", "Ektacolor", "\001Bright photo lab paper:\001\nclear colour, golden skin, lifted shadows."},
+    {"Supra Endura", "Supra", "Supra Endura", "\001All-round lab paper:\001\nbalanced contrast, calm yellows and blues."},
+    {"Portra Endura", "Portra", "Portra Endura", "\001Portrait paper:\001\nsoft contrast, open shadows, quiet colour."},
+    {"Crystal Archive", "Crystal", "Crystal Arch", "\001The classic Fuji paper:\001\nfresh greens, muted blues, golden skin."},
+    {"Kodak 2383", "2383", "Kodak 2383", "\001Cinema print film:\001\ndense blacks, warm reds, soft highlights."},
+    {"Kodak 2393", "2393", "Kodak 2393", "\001High-contrast cinema print film:\001\nthe deepest blacks, clear blue skies."},
+    {"Ultra Endura", "Ultra", "Ultra Endura", "\001Vivid lab paper:\001\nstrong yellows and blues, olive greens."},
+};
+/* all by STYLES index; papers 1..8, own 0 = no colour negative */
+static uint8_t paper_own[N_STYLES], paper_want[N_STYLES], paper_card[N_STYLES];
+static char paper_film[N_STYLES][20], paper_exif[N_STYLES][12];
+static uint8_t paper_any;    /* the card has the papers */
+static uint8_t paper_bad;    /* the last paper_apply() failed */
 
+/* has preset i a paper to choose, in the look set in use? */
+static int paper_can(int i) { return style_set == STYLE_FILM && i >= 0 && paper_own[i] && films[i][0]; }
+
+static char *put_film(char *p, int i, const char *between, const char *paper) {
+    return put_s(put_s(put_s(p, paper_film[i]), between), paper);
+}
+
+static uint32_t read_file(const char *path, void *buf, uint32_t max) {
+    uint32_t h = 0, size = 0;
+    if (!api->file_open(path, KPHB_O_RDONLY, &h)) return 0;
+    api->file_size(h, &size);
+    if (size > max || !api->file_read(h, buf, size)) size = 0;
+    api->file_close(h);
+    return size;
+}
+
+static int write_bytes(const char *path, const void *buf, uint32_t n) {
+    uint32_t h = 0;
+    api->file_delete(path);
+    if (!api->file_open(path, KPHB_O_CREATE, &h)) return 0;
+    int ok = api->file_write(h, buf, n);
+    api->file_close(h);
+    return ok;
+}
+
+/* The line of preset i in a FILMS.TXT: from its film to the line's end; 0 = none */
+static char *film_line(char *buf, int i, char **end) {
+    for (char *l = buf; *l;) {
+        char *e = l;
+        while (*e && *e != '\n' && *e != '\r') e++;
+        if (starts(l, STYLES[i])) {
+            char *v = l;
+            for (const char *q = STYLES[i]; *q; q++) v++;
+            while (*v == ' ') v++;
+            if (starts(v, "->")) {
+                for (v += 2; *v == ' '; v++) {}
+                *end = e;
+                return v;
+            }
+        }
+        l = *e ? e + 1 : e;
+    }
+    return 0;
+}
+
+static void load_papers(void) {
+    static char buf[4096];
+    char d[N_STYLES + 4] = {0};   /* the digits and the line end */
+    for (int i = 0; i < N_STYLES; i++) paper_own[i] = paper_want[i] = paper_card[i] = 0;
+    uint32_t n = read_file(PAPER_LIST, buf, sizeof(buf) - 1u);
+    buf[n] = 0;
+    paper_any = n != 0;
+    for (const char *l = buf; *l;) {
+        uint32_t len = 0, bar = 5;
+        while (l[len] && l[len] != '\n' && l[len] != '\r') len++;
+        while (bar < len && l[bar] != '|') bar++;
+        if (bar < len && l[3] >= '1' && l[3] < '1' + N_PAPERS)
+            for (int i = 0; i < N_STYLES; i++) {
+                if (STYLE_PRESET[i] != parse_int(l, 2)) continue;
+                paper_own[i] = (uint8_t)(l[3] - '0');
+                copy_str(paper_film[i], l + 5, bar - 5u, sizeof(paper_film[i]));
+                copy_str(paper_exif[i], l + bar + 1, len - bar - 1u, sizeof(paper_exif[i]));
+            }
+        l += len;
+        while (*l == '\n' || *l == '\r') l++;
+    }
+    if (!paper_any) return;
+    read_file(PAPER_CFG, d, sizeof(d));
+    n = read_file(STYLE_LIST[STYLE_FILM], buf, sizeof(buf) - 1u);
+    buf[n] = 0;
+    for (int i = 0; i < N_STYLES; i++) {
+        if (!paper_own[i]) continue;
+        char c = d[STYLE_PRESET[i]], *end, *v = film_line(buf, i, &end);
+        paper_card[i] = paper_want[i] = paper_own[i];
+        if (c > '0' && c <= '0' + N_PAPERS) paper_want[i] = (uint8_t)(c - '0');
+        for (; v && v < end && *v != '/'; v++) {}
+        if (v && v < end && v[-1] != ' ')   /* "film/paper": not its own */
+            for (int p = 0; p < N_PAPERS; p++) if (starts(v + 1, PAPERS[p].tag)) paper_card[i] = (uint8_t)(p + 1);
+    }
+}
+
+/* the film rows' text follows the choice */
+static void name_papers(void) {
+    for (int i = 0; i < N_STYLES; i++)
+        if (paper_can(i)) put_film(films[i], i, " / ", PAPERS[paper_want[i] - 1].tag);
+}
+
+/* 1 when the card has the choice (the looks follow when the menu closes) */
+static int set_paper(int i, int p) {
+    char out[N_STYLES + 3];
+    uint8_t old = paper_want[i];
+    paper_want[i] = (uint8_t)p;
+    for (int k = 0; k < N_STYLES; k++)
+        out[STYLE_PRESET[k]] = (char)('0' + (paper_want[k] == paper_own[k] ? 0 : paper_want[k]));
+    put_s(out + N_STYLES, "\r\n");
+    int ok = write_file(PAPER_CFG, out);
+    if (!ok) paper_want[i] = old;
+    name_papers();
+    api->printf("[MENU] paper %s: %s (%d)\n", STYLES[i], PAPERS[paper_want[i] - 1].name, ok);
+    return ok;
+}
+
+/* The looks of preset i on its chosen paper: FILMS\\Pnn.LK, .TN, .LUT, its matrix in LOOK.BIN, its line in FILMS.TXT */
+typedef struct { uint32_t magic, matrix, size[3]; uint16_t m[10]; } paper_head_t;
+static int paper_put(int i) {
+    static const char *const EXT[3] = {".LK", ".TN", ".LUT"};
+    static uint32_t look[2 + 2 * 64];
+    static char txt[4096], out[4096 + 64];
+    uint8_t *b = (uint8_t *)bufs[0];   /* the menu is closed: its frame is free */
+    const paper_head_t *h = (const paper_head_t *)bufs[0];
+    int id = STYLE_PRESET[i];
+    char path[40], *p = put_s(path, "C:\\KPHB\\PAPER\\P");
+    *p++ = (char)('0' + (id >= 10));
+    *p++ = (char)('0' + (id >= 10 ? id - 10 : id));
+    *p++ = (char)('0' + paper_want[i]);
+    put_s(p, ".BIN");
+    uint32_t n = read_file(path, b, W * H * 4u), at = sizeof(*h);
+    if (n < at || h->magic != 0x3150504Bu /* KPP1 */ || at + h->size[0] + h->size[1] + h->size[2] != n) return 0;
+    /* everything is read and checked before the first file changes */
+    uint32_t ln = read_file(LOOK_BIN, look, sizeof(look)), hit = 0;
+    if (ln < 8u || look[0] != 0x314B4C4Bu /* KLK1 */ || ln != 8u + 8u * look[1]) return 0;
+    for (uint32_t k = 0; k < 9; k++) {   /* half words; the words of a matrix are shared with its neighbours */
+        uint32_t a = h->matrix + 2u * k, sh = (a & 2u) * 8u;
+        for (uint32_t w = 0; w < look[1]; w++)
+            if (look[2 + 2 * w] == (a & ~3u)) {
+                look[3 + 2 * w] = (look[3 + 2 * w] & ~(0xFFFFu << sh)) | (uint32_t)h->m[k] << sh;
+                hit++;
+            }
+    }
+    uint32_t tn = read_file(STYLE_LIST[STYLE_FILM], txt, sizeof(txt) - 1u);
+    txt[tn] = 0;
+    char *end, *v = film_line(txt, i, &end);
+    if (hit != 9u || !v) return 0;   /* hit: looks built before the papers list fewer words */
+    int own = paper_want[i] == paper_own[i];
+    copy_str(out, txt, (uint32_t)(v - txt), sizeof(out));
+    p = put_s(put_s(out + (v - txt), own ? paper_film[i] : paper_exif[i]), own ? " / " : "/");
+    put_s(put_s(p, own ? PAPERS[paper_want[i] - 1].name : PAPERS[paper_want[i] - 1].tag), end);
+    p = put_s(path, "C:\\KPHB\\FILMS\\P");
+    *p++ = (char)('0' + (id >= 10));
+    *p++ = (char)('0' + (id >= 10 ? id - 10 : id));
+    for (int f = 0; f < 3; at += h->size[f++]) {
+        put_s(p, EXT[f]);
+        if (h->size[f] && !write_bytes(path, b + at, h->size[f])) return 0;
+    }
+    if (!write_bytes(LOOK_BIN, look, ln) || !write_file(STYLE_LIST[STYLE_FILM], out)) return 0;
+    paper_card[i] = paper_want[i];
+    return 1;
+}
+
+/* At close: the files of every preset whose paper is not the chosen one; the agent reads the looks and the film again */
+static void paper_apply(void) {
+    int done = 0;
+    paper_bad = 0;
+    for (int i = 0; i < N_STYLES; i++) {
+        if (paper_want[i] == paper_card[i]) continue;
+        int ok = paper_put(i);
+        api->printf("[MENU] paper files %s: %s (%d)\n", STYLES[i], PAPERS[paper_want[i] - 1].name, ok);
+        done += ok;
+        paper_bad |= (uint8_t)!ok;
+    }
+    if (!done) return;
+    char cmd[40];
+    put_s(put_u(put_s(put_s(put_s(cmd, "style "), STYLE_CFG_NAME[style_set]), " "), style_pct), "\n");
+    agent_cmd(cmd);
+    if (exif_on) agent_cmd("exif on\n");   /* it keeps the film's name until then */
+    if (ci_pending >= 0) api->sleep_ms(1500);   /* the new matrix is in before the camera switches to the preset */
+}
+
+/* the look in the JPEGs (agent `exif`, kpx_exif.h; KPHB\EXIF.OFF = off). 0 when the camera's fields have no room. */
 static int exif_has_room(void) {
 #ifdef KPX_SIM
     return 1;   /* the preview has no camera settings */
@@ -968,6 +1166,7 @@ static int set_style(int set, int pct) {
         style_set = (uint8_t)set;
         style_pct = (uint8_t)pct;
         load_films();
+        name_papers();
     }
     api->printf("[MENU] looks %s %d (%d)\n", STYLE_CFG_NAME[set], pct, ok);
     return ok;
@@ -1181,7 +1380,7 @@ static void check_box(int y, int on, uint32_t c) {
 }
 
 /* --- the rows of the list tabs (built at each open: build_rows) --- */
-enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_FILM, R_BOARD, R_KEYS, R_HEAD };
+enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_PAPER, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_FILM, R_BOARD, R_KEYS, R_HEAD };
 typedef struct { uint8_t kind, idx; } row_t;
 #define MAX_ROWS 40
 static row_t rows[TAB_CRASH][MAX_ROWS];   /* the list tabs: all but crash */
@@ -1200,6 +1399,7 @@ static void build_rows(void) {
     add_row(TAB_LOOKS, R_LOOKSET, 0);
     add_row(TAB_LOOKS, R_STRENGTH, 0);
     add_row(TAB_LOOKS, R_LUT, 0);
+    add_row(TAB_LOOKS, R_PAPER, 0);
     add_row(TAB_LOOKS, R_HEAD, HEAD_PRESETS);
     for (int i = 0; i < N_STYLES; i++) add_row(TAB_LOOKS, R_FILM, i);
     add_row(TAB_SETTINGS, R_THEME, 0);
@@ -1291,6 +1491,7 @@ static const look_desc_t LOOK_DESC[] = {
     {"Provia", 0, "\001Neutral slide film:\001\n accurate colour, clean contrast, clear skies."},
     {"Tri-X", 0, "\001Classic black and white\001 on grade 3 paper. \nFilter Effect (yellow, orange, red) still works."},
     {"Vision3 500T", "2383", "\n\001Tungsten movie\001 negative on a cinema print: teal shadows, warm skin, a soft roll-off."},
+    {"Vision3 500T", 0, "\n\001Tungsten movie\001 negative: teal shadows, warm skin, a soft roll-off."},
     {"5218", "2383", "\n\001Tungsten movie\001 negative on a \n\001warm\001 cinema print: rich and contrasty."},
     {"5218", "2395", "\n\001Tungsten movie\001 negative on a \001softer, cooler\001 cinema print."},
     {"REALA", 0, "\n\001Daylight movie\001 negative on a \001gentle\001 print: natural colour."},
@@ -1404,6 +1605,23 @@ static int row_help(const row_t *rw, int max) {
         break;
     case R_EXIF: put_s(line, "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use."); break;
     case R_LUT: put_s(line, "Apply advanced 3D LUT film grading.\nadds circa 4 s per shot in processing time.\nNot supported by all looks!"); break;
+    case R_PAPER: {
+        int i = ci_shown();
+        if (!paper_can(i)) {
+            p = put_s(line, "The paper a colour negative is printed on.\n");
+            if (style_set != STYLE_FILM) put_s(p, "Only in the look set \001film\001.");
+            else if (!paper_any) put_s(p, "Not on this card: build the looks again.");
+            else if (i < 0) put_s(p, "Select a Custom Image preset first.");
+            else put_s(put_s(p, STYLES[i]), " has no colour negative: nothing to choose.");
+            break;
+        }
+        p = put_s(put_s(put_s(line, PAPERS[paper_want[i] - 1].name), ".\n"), PAPERS[paper_want[i] - 1].text);
+        char note[96];
+        if (paper_want[i] == paper_own[i]) put_s(put_s(put_s(note, "The \001default\001 for "), paper_film[i]), ".");
+        else put_s(put_s(put_s(note, "For "), paper_film[i]), ", not its default.");
+        add_note(line, p, note, max);
+        break;
+    }
     case R_THEME:
         put_s(line, "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.");
         break;
@@ -1429,9 +1647,10 @@ static int row_help(const row_t *rw, int max) {
         if (!film_shown(i)) p = put_s(put_s(line, STYLES[i]), ": ");   /* a film look: without the preset's name */
         else p = line;
         if (film_shown(i)) {   /* the 3D LUT only where the look has one */
-            short_film(p, films[i], 0);
+            if (paper_can(i)) put_film(p, i, " / ", PAPERS[paper_want[i] - 1].name);
+            else short_film(p, films[i], 0);
             while (*p) p++;
-            p = put_s(put_s(p, ". "), look_desc(films[i]));
+            p = put_s(put_s(p, ". "), look_desc(paper_can(i) && paper_want[i] != paper_own[i] ? paper_film[i] : films[i]));
             if (film_lut_only[i]) q = put_s(q, "A \0013D LUT\001 look.");
             else if (film_lut[i])
                 q = put_s(q, lut_on ? "With a \0013D LUT\001." : "Its \0013D LUT\001 is off: base look only.");
@@ -1513,6 +1732,12 @@ static void draw_rows(int tab, int sel) {
             check_box(y, lut_on, lut_on ? c : off);
             setting(y, "3D LUTs", lut_on ? "on" : "off", lut_on ? c : off);
             break;
+        case R_PAPER: {   /* of the Custom Image in use, or chosen here */
+            int k = ci_shown(), can = paper_can(k);
+            setting(y, "Print paper", !can ? "none" : paper_want[k] == paper_own[k] ? "default" : PAPERS[paper_want[k] - 1].value,
+                    can ? c : off);
+            break;
+        }
         case R_THEME: setting(y, "Theme", THEMES[theme].name, c); break;
         case R_MASTER:
             check_box(y, mods_master, mods_master ? c : off);
@@ -1779,6 +2004,15 @@ static int row_key(const row_t *rw, int ok, int dir) {
                                         : "could not write LUT.OFF: card locked?");
         return 0;
     }
+    case R_PAPER: {   /* default, then the other papers; round in a circle */
+        int i = ci_shown();
+        if (!paper_can(i)) return 0;
+        int own = paper_own[i], at = paper_want[i] == own ? 0 : paper_want[i], step = ok ? 1 : dir;
+        do at = at + step < 0 ? N_PAPERS : at + step > N_PAPERS ? 0 : at + step; while (at == own);
+        put_s(status, set_paper(i, at ? at : own) ? "paper changed: re-select Custom Image"
+                                                  : "could not write PAPER.CFG: card locked?");
+        return 0;
+    }
     case R_THEME: {
         int t = (theme + (ok ? 1 : dir) + N_THEMES) % N_THEMES;
         if (set_theme(t)) put_s(put_s(status, "theme "), THEMES[t].name);
@@ -1844,6 +2078,8 @@ static void menu_load(int tab) {
     lut_on = (uint8_t)!file_exists(LUT_OFF_PATH);
     load_grain();
     exif_on = (uint8_t)!file_exists(EXIF_OFF_PATH);
+    load_papers();
+    name_papers();
     bsod = tab == TAB_CRASH;   /* crash_new() just copied the record from the agent */
     if (!bsod) load_crash();
     n_tabs = crash[0] ? 4 : 3;
@@ -1916,7 +2152,7 @@ static void menu_session(int tab) {
     /* Read the card before pausing stock tasks to avoid contending on FileSystemService locks */
     menu_load(tab);
     if (tab < 0) tab = TAB_LOOKS;
-    status[0] = 0;
+    put_s(status, paper_bad ? "could not write the paper: card full?" : "");
     retakes = 0;
     retake_log = 0;
     shown = 0;
@@ -1989,6 +2225,7 @@ static void menu_session(int tab) {
         screen_log[screen_log_n] = 0;
         write_file(SCREEN_LOG, screen_log);
     }
+    paper_apply();   /* the papers chosen in the menu; before the preset, so that it loads them */
     ci_apply();   /* the preset chosen in the menu, now that the camera runs again */
 }
 

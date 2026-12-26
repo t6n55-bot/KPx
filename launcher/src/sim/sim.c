@@ -35,7 +35,9 @@ __attribute__((import_module("env"), import_name("js_app"))) void js_app(const c
 
 /* --- the SD card --- */
 #define N_FILES  40
+#ifndef FILE_MAX   /* paper-check.mjs: larger, for the looks' own files */
 #define FILE_MAX 8192
+#endif
 typedef struct {
     char path[64];
     uint8_t data[FILE_MAX];
@@ -237,7 +239,10 @@ __attribute__((export_name("sim_open"))) void sim_open(void) {
 }
 
 __attribute__((export_name("sim_close"))) void sim_close(void) {
-    if (s_open) ci_apply();   /* as menu_session: the chosen preset goes to the camera at close */
+    if (s_open) {   /* as menu_session: the chosen papers and preset go to the camera at close */
+        paper_apply();
+        ci_apply();
+    }
     s_open = 0;
 }
 __attribute__((export_name("sim_is_open"))) int sim_is_open(void) { return s_open; }

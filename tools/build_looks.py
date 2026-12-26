@@ -27,11 +27,12 @@ CUBE_FILES = {f"{n} (by Adobe).cube": n for n in (
     "Kodak 5218 Kodak 2383", "Kodak 5218 Kodak 2395", "Fuji REALA 500D Kodak 2393", "Fuji F125 Kodak 2393",
     "Fuji F125 Kodak 2395", "Fuji ETERNA 250D Fuji 3510", "Kodak 5205 Fuji 3510", "Fuji ETERNA 250D Kodak 2395")}
 CUBE_FILES.update({"Candlelight.CUBE": "Candlelight", "NightFromDay.CUBE": "NightFromDay"})
-# film set: preset id, LUT, the FILMS.TXT line (the menu reads "(lut only" as: stock when 3D LUTs are off)
+# film set: preset id, LUT, the FILMS.TXT line (the menu reads "(lut only" as: stock when 3D LUTs are off). Short: the
+# agent reads the first 2047 characters of the file for the EXIF tag, and these are its last lines
 FILM_LUTS = (
-    (0, "Kodak 5218 Kodak 2383", "Natural          -> Kodak 5218 (Vision3 500T) / Kodak 2383 print   (lut only, kplut fit)"),
-    (4, "Fuji F125 Kodak 2395", "Vibrant          -> Fuji F125 / Kodak 2395 print                   (lut only)"),
-    (9, "Fuji ETERNA 250D Kodak 2395", "Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print            (lut only)"),
+    (0, "Kodak 5218 Kodak 2383", "Natural -> Kodak 5218 (Vision3 500T) / Kodak 2383 print  (lut only)"),
+    (4, "Fuji F125 Kodak 2395", "Vibrant -> Fuji F125 / Kodak 2395 print  (lut only)"),
+    (9, "Fuji ETERNA 250D Kodak 2395", "Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print  (lut only)"),
 )
 DUMPER = """//! writes the five fp/BF profiles of sigma-dp2m-cfw fp_profiles() for kpsets.py (format: its docstring)
 #![allow(dead_code, unused)]
@@ -122,7 +123,7 @@ def main(argv=None):
 
         card = a.out / "KPHB"
         card.mkdir(parents=True, exist_ok=True)
-        for name in ("FILMS", "MODERN", "LUTS", "KF"):      # no stale looks from an earlier build
+        for name in ("FILMS", "PAPER", "MODERN", "LUTS", "KF"):      # no stale looks from an earlier build
             for old in (card / name).glob("*"):
                 if old.suffix in (".LK", ".TN", ".LUT", ".MX", ".BIN", ".TXT"):
                     old.unlink()
