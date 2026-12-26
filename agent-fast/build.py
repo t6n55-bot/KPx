@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Put the faster pixel loops (fastpix.c) into an AGENT.KPH.  Needs clang, ld.lld, llvm-objcopy and llvm-nm (LLVM).
+
+    python3 agent-fast/build.py [IN] [OUT]     IN: AGENT.KPH or kp-card.zip (default web/kp-card.zip)
+                                               OUT: default agent-fast/AGENT.KPH; copy it to KPHB/AGENT.KPH on the card
+
+The agent itself stays as it is. The new code goes behind its memory, and three places in it are changed:
+the first instructions of the LUT loop and of the grain loop (jumps to the new ones), and one call per picture.
+Works with exactly one build of the agent (AGENT_SHA256); for another one the addresses below have to be found again.
+"""
+import hashlib
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+DIR = Path(__file__).resolve().parent
+AGENT_SHA256 = "3140a04b20532982ae45993376afeb18fdf1c470e906553c3d24ad9df4143394"
+BASE = 0x48D00000
+LUT_LOOP, GRAIN_LOOP, BEGIN_CALL, CACHE_SYNC = 0x48D01E4C, 0x48D020A8, 0x48D01C78, 0x48D01E02
+API, LUT_TABLE, GRAIN_ENV = 0x48D0CFE8, 0x48D0CFEC, 0x48D0FAF8
+OLD = {LUT_LOOP: "f04f2de92cd04de2", GRAIN_LOOP: "2de9f04f83b08046", BEGIN_CALL: "00f0c3f8"}
+OLD_SYNC = bytes.fromhex("11b3")   # first instruction at CACHE_SYNC (check.py)
+CFLAGS = ["--target=armv7a-none-eabi", "-mcpu=cortex-a9", "-mfpu=none", "-mfloat-abi=soft", "-marm", "-O2", "-fpie",
+          "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
+          "-mno-unaligned-access", "-Wall", "-Wextra", "-Werror"]
+LD = """SECTIONS {
+    . = @AT@;
+    .text : { *(.text*) *(.rodata*) }
+    . = ALIGN(32);
+    __end = .;
+    .bss (NOLOAD) : { *(.bss*) *(COMMON) }
+    __bss_end = .;
+    /DISCARD/ : { *(.ARM.*) *(.comment*) *(.note*) }
+    ASSERT(!DEFINED(_GLOBAL_OFFSET_TABLE_), "the code must not need a GOT")
+}
+"""
+
+
+def tool(name):
+    for d in ("/opt/homebrew/opt/llvm/bin", "/opt/homebrew/opt/lld/bin", "/usr/local/opt/llvm/bin", "/usr/local/opt/lld/bin"):
+        if (Path(d) / name).exists():
+            return str(Path(d) / name)
+    found = shutil.which(name)
+    if not found:
+        raise SystemExit(f"{name} not found (install LLVM and lld)")
+    return found
+
+
+def run(cmd):
+    r = subprocess.run([tool(cmd[0]), *map(str, cmd[1:])], capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"command failed: {' '.join(map(str, cmd))}\n{r.stderr}")
+    return r.stdout
+
+
+def compile_at(at):
+    """-> (code linked at `at`, padded to its bss; symbols)"""
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        run(["clang", *CFLAGS, "-c", DIR / "fastpix.c", "-o", t / "f.o"])
+        (t / "f.ld").write_text(LD.replace("@AT@", hex(at)))
+        run(["ld.lld", "-T", t / "f.ld", f"--defsym=agent_lut={LUT_TABLE:#x}", f"--defsym=agent_env={GRAIN_ENV:#x}",
+             f"--defsym=agent_api={API:#x}", f"--defsym=agent_cache_sync={CACHE_SYNC | 1:#x}", t / "f.o", "-o", t / "f.elf"])
+        run(["llvm-objcopy", "-O", "binary", "-j", ".text", t / "f.elf", t / "f.bin"])
+        code = (t / "f.bin").read_bytes()
+        syms = {}
+        for line in run(["llvm-nm", t / "f.elf"]).splitlines():
+            f = line.split()
+            if len(f) == 3:
+                syms[f[2]] = int(f[0], 16)
+    return code.ljust(syms["__end"] - at, b"\0"), syms
+
+
+def arm_b(at, to):
+    return struct.pack("<I", 0xEA000000 | ((to - at - 8) >> 2) & 0xFFFFFF)
+
+
+def thumb_blx(at, to):
+    off = to - ((at + 4) & ~3)
+    assert off % 4 == 0 and abs(off) < 1 << 24
+    s, i1, i2 = (off >> 24) & 1, (off >> 23) & 1, (off >> 22) & 1
+    j1, j2 = 1 - (i1 ^ s), 1 - (i2 ^ s)
+    return struct.pack("<HH", 0xF000 | s << 10 | (off >> 12) & 0x3FF, 0xC000 | j1 << 13 | j2 << 11 | (off >> 1) & 0x7FE)
+
+
+def patch(agent):
+    if hashlib.sha256(agent).hexdigest() != AGENT_SHA256:
+        raise SystemExit("this is not the AGENT.KPH these addresses belong to (AGENT_SHA256)")
+    hdr = list(struct.unpack_from("<8I", agent))
+    size, bss = hdr[3], hdr[4]
+    img, relocs = bytearray(agent[32:32 + size]), agent[32 + size:]
+    at = (BASE + size + bss + 31) & ~31
+    code, syms = compile_at(at)
+
+    def put(addr, new):
+        o = addr - BASE
+        old = bytes.fromhex(OLD[addr])
+        assert img[o:o + len(old)] == old, f"unexpected code at {addr:#x}"
+        img[o:o + len(new)] = new
+
+    put(LUT_LOOP, arm_b(LUT_LOOP, syms["fast_lut"]))
+    # called in Thumb state: bx pc; nop -> ARM state at + 4
+    put(GRAIN_LOOP, bytes.fromhex("784700bf") + arm_b(GRAIN_LOOP + 4, syms["fast_grain"]))
+    put(BEGIN_CALL, thumb_blx(BEGIN_CALL, syms["fast_begin"]))
+    img = img.ljust(at - BASE, b"\0") + code        # the old bss becomes zeros in the file
+    hdr[3], hdr[4] = len(img), syms["__bss_end"] - syms["__end"]
+    return struct.pack("<8I", *hdr) + img + relocs, syms
+
+
+def read_agent(path):
+    if path.suffix == ".zip":
+        with zipfile.ZipFile(path) as z:
+            return z.read("2-install/KPHB/AGENT.KPH")
+    return path.read_bytes()
+
+
+def main():
+    a = sys.argv[1:]
+    if any(x.startswith("-") for x in a) or len(a) > 2:
+        raise SystemExit(__doc__)
+    src = Path(a[0]) if a else DIR.parent / "web" / "kp-card.zip"
+    out = Path(a[1]) if len(a) > 1 else DIR / "AGENT.KPH"
+    new, syms = patch(read_agent(src))
+    out.write_bytes(new)
+    print(f"Wrote {out}: {len(new)} B, {struct.unpack_from('<I', new, 16)[0]} B bss")
+
+
+if __name__ == "__main__":
+    main()
