@@ -122,8 +122,9 @@ menu if you used them.
 ## The launcher (KPx)
 
 The launcher is called **KPx**. Hold **AF mode + +/-** to open it; settings › hotkey can change it to GREEN with AF/AE-L, Fx1, Fx2, Fx3 (+/-) or MENU (in Hyper P and M, GREEN resets the exposure). It opens with the tab bar selected: **LEFT/RIGHT**
-change the tab, DOWN goes to the entries, UP on the first entry goes back to the tab bar. On an entry, OK runs or toggles
-and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
+change the tab, DOWN goes to the entries. UP and DOWN go round: from the last entry on to the tab bar, and UP from the
+tab bar to the last entry. On an entry, OK runs or toggles and LEFT/RIGHT change a value. The rear wheel does the same
+as UP/DOWN, the front wheel the same as LEFT/RIGHT. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
 - **looks**: look set, strength, 3D LUTs; below them the look of each Custom Image preset with a description. OK

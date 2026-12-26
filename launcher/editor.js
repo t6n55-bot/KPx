@@ -49,6 +49,7 @@ function upgrade(m) {
   delete m.common.endLutOnly; delete m.common.endLutWith;
   if (m.menu === "5418f6c5ee483a12") from08(m);
   if (m.menu === "7736146864d83744") from09(m);
+  if (m.menu === "b104de8ace1feb8a") m.menu = DEFAULT.menu;   // 0.95 before the wheels: the same texts
   return m;
 }
 
