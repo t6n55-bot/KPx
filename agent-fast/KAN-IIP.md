@@ -21,7 +21,7 @@ the curves can be used twice in one run. Both need a test on a camera.
 | Curves | 6 tables of 1024 entries, one 16-bit value per 32-bit word; the limits in the set-up are 15 bit signed | code, emulator |
 | Curve input | 8, 10 or 12 bit. How 12 bits map to 1024 entries (interpolated or cut) | code; mapping unknown |
 | Matrices (`CSC`) | 4 units, each 4 x 4, 15 bit signed, 0x1000 = 1.0; the fourth input is a constant (offset) | code |
-| Picture formats | YCbCr and RGB, 8, 12 or 16 bit | code |
+| Picture formats | YCbCr and RGB, 8 bit, 12 bit packed (3 bytes for 2 pixels) or 16 bit. `FrameLut` takes 8 to 8, 8 to 12, 12 to 8, 12 to 12, 12 to 16 and 16 to 12 | code |
 | Other parts | 3 loaders, spatial filter, affine, blender, `GPC` (small arithmetic unit), stores | code |
 
 The parts are wired by port numbers, chosen per run: `0`-`2` loaders, `0x0E` store to memory, `0x20` matrix 0, `0x22` curves (three
@@ -66,8 +66,8 @@ longer ones may do better. Each LUT needs its own fit, on a computer, stored on 
 
 ## Before it is worth building
 
-1. **Speed.** Run `FrameLut` once on a small private buffer with a known curve, check every byte and take the time. The unit has to beat
+1. **Speed.** [iip-test](../iip-test/README.md) is an app for this: `FrameLut` on its own buffers with known curves, checked and timed. The unit has to beat
    the [colour table](README.md), which gives exactly the LUT's colours.
-2. **Both curve sets in one run.** Same test with ports `0x22` and `0x23` chained through a matrix.
+2. **Both curve sets in one run.** Not in that app: it needs a chain the firmware never builds, ports `0x22` and `0x23` chained through a matrix.
 3. **Sharing.** The firmware uses the unit for resizing and colour conversion. Its own calls wait for each other; a direct access
    to the registers would not.
