@@ -11,4 +11,14 @@ Build the preview (needs clang with the WebAssembly target, and lld):
     python3 launcher/src/sim/build_sim.py launcher/menu.wasm
 
 Then bring the addresses and the checksum in `launcher/editor-data.mjs` up to date, run it, and compare with
-`node launcher/editor-check.mjs`. The card's `MENU.KPH` is not built from this folder.
+`node launcher/editor-check.mjs`.
+
+Build the card's launcher (needs clang, lld and the LLVM tools):
+
+    python3 launcher/src/build.py
+
+This writes `launcher/src/MENU.KPH`; it goes into `web/kp-card.zip` as `2-install/KPHB/MENU.KPH`. Replace it there after
+every change to the source. The one in the zip is built with Ubuntu clang and LLD 18.1.3; another version gives other
+bytes from the same source. Its SHA-256:
+
+    7850aec53670452698a802759d37dc1c55996422b49da2938d1effad5d94f2ff
