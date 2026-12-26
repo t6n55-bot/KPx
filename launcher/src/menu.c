@@ -6,7 +6,8 @@
  * (not while the shutter is pressed) opens the menu: the stock
  * camera tasks are paused (api->camera_pause), the menu draws on its own OSD1 buffer, and closes with MENU, ERASE, PLAY, a
  * half-press of the shutter (or the power switch) back to the camera. It opens with the tab bar focused: LEFT/RIGHT
- * change the tab, DOWN or OK go into the list, UP from the first row goes back to the tab bar; INFO is the next tab.
+ * change the tab, DOWN or OK go into the list; INFO is the next tab. UP and DOWN go round in a ring: the tab bar, the
+ * first row .. the last row, the tab bar. The rear wheel is UP/DOWN, the front wheel LEFT/RIGHT.
  * Each list tab holds rows of any kind (build_rows): apps of C:\KPHB\APPS.INI (OK runs one full screen and comes
  * back, api->exec_kphb; a bg=1 app is an overlay, OK starts and stops it, api->spawn_kphb, its box filled while it
  * runs), runtime mods of C:\KPHB\MODS.INI (OK on/off, LEFT/RIGHT value, the file written at once, patcher.kphb
@@ -1849,6 +1850,12 @@ static void menu_load(int tab) {
     n_tabs = crash[0] ? 4 : 3;
 }
 
+/* UP (dir -1) or DOWN (dir 1) from `sel` (-1: the tab bar), round in a ring: tab bar, first row .. last row, tab bar */
+static int ring_row(int tab, int sel, int dir) {
+    int to = next_row(tab, sel < 0 && dir < 0 ? tab_rows(tab) : sel, dir);
+    return to < 0 ? -1 : to;   /* past either end (or no rows): the tab bar */
+}
+
 enum { K_UP, K_DOWN, K_LEFT, K_RIGHT, K_OK, K_INFO };
 
 /* One press of UP, DOWN, LEFT, RIGHT, OK or INFO in the open menu (not on the blue screen); updates tab and sel.
@@ -1879,10 +1886,9 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
         }
         return ran;
     }
-    if (k == K_UP && sel >= 0) sel = next_row(tab, sel, -1);   /* above the first row: the tab bar (-1) */
-    else if (k == K_DOWN) {
-        int to = next_row(tab, sel, 1);
-        if (to >= 0) sel = to;   /* past the last row: stays */
+    if (k == K_UP || k == K_DOWN) {
+        *sel_p = ring_row(tab, sel, k == K_UP ? -1 : 1);
+        return 0;
     }
     if (k == K_INFO || (sel < 0 && dir)) {   /* INFO, or LEFT/RIGHT on the tab bar: another tab */
         int next = k == K_INFO || dir > 0;   /* no %: the app links no divide routine */
@@ -1911,6 +1917,45 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
     return ran;
 }
 
+/* The front and rear wheels: signed click counts in bytes 8 and 9 of the switch block (pentax-kp-fw emu/kp/keys.py; +:
+ * to the right). Not known from a camera: whether a count goes back to 0 after each scan of the CC (about 42 ms: a
+ * pulse) or stays and runs on (a counter; also if the stock SwitchService clears it, which is paused here). So this
+ * finds out: a count other than 0 that stays for WHEEL_HELD_MS is a counter. Until then only what both agree on. */
+#define WHEEL_FRONT 8u   /* the rear one is the next byte */
+#define WHEEL_HELD_MS 400u
+#define WHEEL_MAX 8      /* clicks taken at once */
+typedef struct { int last; uint32_t since; } wheel_t;
+static int wheel_counts;   /* known to be a counter: for the rest of the power cycle */
+
+static void wheel_start(wheel_t *w, int v, uint32_t now) {
+    w->last = v;
+    w->since = now;
+}
+
+/* The clicks since the last call, given the byte `v` now */
+static int wheel_step(wheel_t *w, int v, uint32_t now) {
+    int last = w->last, n;
+    if (v == last) {
+        if (v && now - w->since >= WHEEL_HELD_MS) wheel_counts = 1;
+        return 0;
+    }
+    if (last && now - w->since >= WHEEL_HELD_MS) wheel_counts = 1;   /* the menu was busy meanwhile */
+    wheel_start(w, v, now);
+    if (wheel_counts) n = (int8_t)(uint8_t)(v - last);   /* runs over at 127 */
+    else if (!v) n = 0;                                  /* the end of a pulse */
+    else if (!last) n = v;
+    else n = v > 0 ? 1 : -1;                             /* the next pulse, or the count one further */
+    return n > WHEEL_MAX ? WHEEL_MAX : n < -WHEEL_MAX ? -WHEEL_MAX : n;
+}
+
+static int wheel_raw(uint32_t byte) { return (int8_t)api->switch_block[byte]; }
+
+/* n clicks of a wheel as that many key presses: rear UP/DOWN, front LEFT/RIGHT; in the warning both pick cancel or ok */
+static void wheel_keys(int rear, int n, int *tab, int *sel) {
+    int k = rear && !warn_open ? (n < 0 ? K_UP : K_DOWN) : (n < 0 ? K_LEFT : K_RIGHT);
+    for (n = n < 0 ? -n : n; n > 0; n--) menu_key(k, tab, sel);
+}
+
 static void menu_session(int tab) {
     int main_on = api->key_is_down(KPHB_KEY_MAIN) != 0;
     /* Read the card before pausing stock tasks to avoid contending on FileSystemService locks */
@@ -1931,6 +1976,8 @@ static void menu_session(int tab) {
     static const uint8_t nav[6] = {KPHB_KEY_UP, KPHB_KEY_DOWN, KPHB_KEY_LEFT, KPHB_KEY_RIGHT, KPHB_KEY_OK, KPHB_KEY_INFO};
     draw(tab, sel);
     wait_release();
+    wheel_t wheel[2];   /* front, rear */
+    for (uint32_t i = 0; i < 2u; i++) wheel_start(&wheel[i], wheel_raw(WHEEL_FRONT + i), api->ticks_ms());
     for (;;) {
         /* MENU, ERASE, PLAY or a half-press of the shutter close the menu */
         if (api->key_is_down(KPHB_KEY_MENU) || api->key_is_down(KPHB_KEY_ERASE) || api->key_is_down(KPHB_KEY_DISP) ||
@@ -1956,9 +2003,18 @@ static void menu_session(int tab) {
             }
             if (down && !prev[k]) {
                 dirty = 1;
-                if (menu_key(k, &tab, &sel)) down = 0;   /* an app ran full screen: its last key is not a press here */
+                if (menu_key(k, &tab, &sel)) {   /* an app ran full screen: its last key and clicks are not ours */
+                    down = 0;
+                    for (uint32_t i = 0; i < 2u; i++) wheel_start(&wheel[i], wheel_raw(WHEEL_FRONT + i), api->ticks_ms());
+                }
             }
             prev[k] = down;
+        }
+        for (uint32_t i = 0; i < 2u; i++) {
+            int n = wheel_step(&wheel[i], wheel_raw(WHEEL_FRONT + i), api->ticks_ms());
+            if (!n || bsod) continue;   /* the blue screen waits for a key */
+            wheel_keys(i == 1u, n, &tab, &sel);
+            dirty = 1;
         }
         if (dirty) draw(tab, sel);
         keep_osd();
