@@ -2,7 +2,8 @@
 
 Usage: python3 kpfilms.py OUTDIR [--pack film_pack.bin] [--main main.bin] [--luts] [--no-mono]
 Writes OUTDIR/KPHB/LOOK.BIN, OUTDIR/KPHB/FILMS/Pnn.LK + Pnn.TN per film preset, STOCK.LK + STOCK.TN and
-FILMS.TXT (the mapping); with --luts also FILMS/Pnn.LUT (3D LUTs, kplut.py).
+FILMS.TXT (the mapping); with --luts also FILMS/Pnn.LUT (3D LUTs, kplut.py). For the menu's "print paper":
+PAPER/PAPERS.TXT and PAPER/Pnnp.BIN, each colour negative of the set on each of the eight papers.
 Monochrome (preset 11) gets a black-and-white print look (--no-mono keeps it stock)."""
 import struct, sys
 from pathlib import Path
@@ -19,14 +20,21 @@ NEG = ["Portra 160", "Portra 400", "Portra 800", "Portra 800 +1", "Portra 800 +2
        "Superia X-TRA", "Fujicolor C200"]
 PAPER = ["Endura Premier", "Ektacolor Edge", "Supra Endura", "Portra Endura", "Crystal Archive", "Kodak 2383",
          "Kodak 2393", "Ultra Endura"]
+# as they stand in the JPEGs' EXIF tag for a paper that is not the film's own: the agent leaves 10 to 18 characters for
+# "film/paper" (launcher menu.c PAPERS has the papers' short names)
+EXIF_FILM = {"Vision3 500T": "V3 500T", "Vision3 250D": "V3 250D"}
 PRESET = {0: "Natural", 1: "Bright", 2: "Portrait", 3: "Landscape", 4: "Vibrant", 5: "Muted", 6: "Reversal Film",
           7: "Bleach Bypass", 8: "Radiant", 9: "Cross Processing", 10: "Flat", 11: "Monochrome"}
 SLOT = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 10: 6, 5: 7, 6: 8, 7: 9, 8: 10}   # preset id -> ROM matrix entry
 
 # preset id -> (film, paper or None = the pack's default paper for that negative)
-FILMS = {1: ("Gold 200", None), 2: ("Portra 400", None), 3: ("Velvia 100", None), 5: ("Pro 400H", None),
+FILMS = {0: ("Vision3 250D", "Kodak 2383"), 1: ("Gold 200", None), 2: ("Portra 400", None), 3: ("Velvia 100", None),
+         4: ("Ektachrome 100", None), 5: ("Pro 400H", None),
          6: ("Kodachrome 64", None), 7: ("Vision3 500T", "Kodak 2383"), 8: ("Ektar 100", None),
          10: ("Provia 100F", None)}
+# Cross Processing (preset 9): slide film in the chemistry for negatives. The camera has no matrix of its own for it, it takes
+# Vibrant's (preset 4), so the film is the one there; the curves per channel are the camera's; the film's 3D LUT goes on top.
+CROSS_PRESET, CROSS_OF, CROSS_NAME = 9, 4, "Ektachrome X-pro"
 
 # Black-and-white film print for Monochrome (preset 11): a classic contrasty Tri-X look.
 # Negative: Kodak Tri-X 400 (datasheet F-4017), D-76 stock, ~7 min 20 C: base + fog 0.30, contrast index 0.62, toe
@@ -204,6 +212,20 @@ def stock_words(stock_sectors):
     return out
 
 
+def look_of(recipe, curve, stock_sectors):
+    """-> matrix (9 x Q13), .LK, .TN, W(k), gain of a recipe on a preset with this tone curve"""
+    cm, mc, lut, _ = recipe
+    W, gain = film_W(cm, lut)
+    T, W = tone_table(W, curve)
+    return matrix_q13(cm), words_of(mc_words(list(mc), stock_sectors)), struct.pack(f"<{N}H", *T), W, gain
+
+
+def paper_blob(pid, q, lk, tn, l3):
+    """PAPER/Pnnp.BIN (menu.c paper_put): "KPP1", address of the preset's matrix, sizes of .LK, .TN and .LUT, the
+    matrix (9 x int16, 2 bytes to fill up), then the three files"""
+    return (b"KPP1" + struct.pack("<4I9h2x", MAT0 + 18 * SLOT[pid], len(lk), len(tn), len(l3), *q) + lk + tn + l3)
+
+
 def main(argv=None):
     a = sys.argv[1:] if argv is None else [str(x) for x in argv]
     outdir = Path(a[0])
@@ -219,6 +241,8 @@ def main(argv=None):
 
     k = outdir / "KPHB"
     (k / "FILMS").mkdir(parents=True, exist_ok=True)
+    (k / "PAPER").mkdir(exist_ok=True)
+    papers = []
     # boot file: matrices, as whole words (the entries are 2-byte aligned; neighbours keep their stock bytes)
     lo, hi = MAT0 & ~3, (MAT0 + 11 * 18 + 3) & ~3
     region = bytearray(img[lo - RAM:hi - RAM])
@@ -226,26 +250,36 @@ def main(argv=None):
            "Presets not listed stay stock. RAM only: without the card files the camera is stock.", ""]
     for pid, (film, paper) in sorted(FILMS.items()):
         idx = recipe_index(film, paper, neg_default)
-        cm, mc, lut, l3 = recipes[idx]
-        q = matrix_q13(cm)
-        struct.pack_into("<9h", region, MAT0 + 18 * SLOT[pid] - lo, *q)
+        l3 = recipes[idx][3]
         r, g, b, y = curves[pid]
         assert r == g == b == y, f"preset {pid}: channel curves differ"
-        W, gain = film_W(cm, lut)
-        T, W = tone_table(W, g)
-        (k / "FILMS" / f"P{pid:02d}.TN").write_bytes(struct.pack(f"<{N}H", *T))
-        (k / "FILMS" / f"P{pid:02d}.LK").write_bytes(words_of(mc_words(list(mc), stock_sectors)))
+        q, lk, tn, W, gain = look_of(recipes[idx], g, stock_sectors)
+        struct.pack_into("<9h", region, MAT0 + 18 * SLOT[pid] - lo, *q)
+        (k / "FILMS" / f"P{pid:02d}.TN").write_bytes(tn)
+        (k / "FILMS" / f"P{pid:02d}.LK").write_bytes(lk)
         lut_note = ""
         if luts:
             (k / "FILMS" / f"P{pid:02d}.LUT").write_bytes(d2ml_of(l3, lut_tag(film)))
             d = [abs(b - 256 if b > 127 else b) for b in l3]
             lut_note = f", 3D LUT {lut_tag(film)} mean |d| {sum(d) / len(d) / 2:.2f} max {max(d) / 2:.1f} levels"
+        if film in NEG:                                       # the same film on every paper
+            for p in range(len(PAPER)):
+                rec = recipes[recipe_index(film, PAPER[p], neg_default)]
+                blob = paper_blob(pid, *look_of(rec, g, stock_sectors)[:3], d2ml_of(rec[3], lut_tag(film)) if luts else b"")
+                (k / "PAPER" / f"P{pid:02d}{p + 1}.BIN").write_bytes(blob)
+            papers.append(f"{pid:02d} {(idx - 4) % 8 + 1} {film}|{EXIF_FILM.get(film, film)}")
         paper_name = "" if film in REV else f" / {PAPER[idx - 4 - NEG.index(film) * 8]}"
         w8 = [round(W[i]) >> 6 for i in (0, 16, 32, 64, 128, 255)]
-        line = (f"{PRESET[pid]:14s} -> {film}{paper_name}  (recipe {idx}, gain {gain:.3f}, "
-                f"8-bit at k 0/16/32/64/128/255 = {w8}{lut_note})")
+        # the line is short: the agent looks for the film's name (EXIF tag) in the first 2047 characters of the file
+        line = f"{PRESET[pid]:14s} -> {film}{paper_name}  ({'with 3D LUT, ' if luts else ''}recipe {idx})"
         txt.append(line)
-        print(line)
+        print(f"{line} gain {gain:.3f}, 8-bit at k 0/16/32/64/128/255 = {w8}{lut_note}")
+    if luts:
+        film = FILMS[CROSS_OF][0]
+        (k / "FILMS" / f"P{CROSS_PRESET:02d}.LUT").write_bytes(d2ml_of(recipes[recipe_index(film, None, neg_default)][3], "EKTAXPR"))
+    line = f"{PRESET[CROSS_PRESET]:14s} -> {CROSS_NAME}  ({'with 3D LUT, ' if luts else ''}{PRESET[CROSS_OF]}'s matrix, the camera's curves)"
+    txt.append(line)
+    print(line)
     if mono:
         r, g, b, y = curves[MONO_PRESET]
         assert r == g == b == y, "Monochrome: channel curves differ"
@@ -256,16 +290,18 @@ def main(argv=None):
         if luts and (k / "FILMS" / f"P{MONO_PRESET:02d}.LUT").exists():
             (k / "FILMS" / f"P{MONO_PRESET:02d}.LUT").unlink()   # no residual: the planes are grey at the hook
         ks = (0, 1, 4, 8, 16, 32, 64, 128, 255)
-        line = (f"{PRESET[MONO_PRESET]:14s} -> {MONO['name']}  (tone only; 8-bit at k {'/'.join(map(str, ks))} = "
-                f"{[round(W[i]) >> 6 for i in ks]}, stock {[min(255, Ts[min(g[i], N - 1)] >> 6) for i in ks]}). Filter Effect (Yellow, Orange, "
-                f"Red) still sets the film's colour response.")
+        line = f"{PRESET[MONO_PRESET]:14s} -> {MONO['name']}  (tone only; Filter Effect sets the film's colour response)"
         txt.append(line)
-        print(line)
-    boot = [(lo + i, int.from_bytes(region[i:i + 4], "little")) for i in range(0, len(region), 4)
-            if region[i:i + 4] != img[lo - RAM + i:lo - RAM + i + 4]]
+        print(f"{line} 8-bit at k {'/'.join(map(str, ks))} = {[round(W[i]) >> 6 for i in ks]}, "
+              f"stock {[min(255, Ts[min(g[i], N - 1)] >> 6) for i in ks]}")
+    assert len("\r\n".join(txt)) < 2000, "FILMS.TXT: the agent would not see its last films"
+    # all of the region, also words that are stock now: the menu changes a preset's matrix in the file (print paper)
+    boot = [(lo + i, int.from_bytes(region[i:i + 4], "little")) for i in range(0, len(region), 4)]
     (k / "LOOK.BIN").write_bytes(words_of(boot))
     (k / "FILMS" / "STOCK.LK").write_bytes(words_of(stock_words(stock_sectors)))
     (k / "FILMS" / "STOCK.TN").write_bytes(stock_tone)
+    # "<preset id> <its own paper, 1..8> <film>|<film in EXIF>"
+    (k / "PAPER" / "PAPERS.TXT").write_bytes("".join(line + "\r\n" for line in papers).encode())
     # the launcher menu's looks tab presets (pentax-kp-fw menu.c load_films) reads the "<style>  -> <film>  (" lines
     (k / "FILMS.TXT").write_text("\r\n".join(txt) + "\r\n")
     print(f"LOOK.BIN: {len(boot)} words (matrix window {lo:#x}..{hi:#x})")

@@ -6,8 +6,7 @@ Usage: python3 build_looks.py --kp fwdc232b.bin --sigma sigma-dp2m-cfw/ --out CA
 --kp         Pentax KP update file 1.31, from Ricoh (stock tables, matrices, tone curves)
 --sigma      a clone of https://github.com/shaunsingh/sigma-dp2m-cfw (MIT): the film pack and fp/BF colour data
 --kf         optional: Pentax KF update file 1.33, from Ricoh (the "special looks" set)
---luts       optional: your Photoshop folder or its Presets/3DLUTs folder (the "3D LUTs" set and the film
-             set's Natural/Vibrant/Cross LUTs)
+--luts       optional: your Photoshop folder or its Presets/3DLUTs folder (the "3D LUTs" set)
 --out        the card's root; KPHB/ is written there
 
 Needs only Python 3. With Rust (`cargo`) the three fp/BF presets of "modern" are built too."""
@@ -27,12 +26,6 @@ CUBE_FILES = {f"{n} (by Adobe).cube": n for n in (
     "Kodak 5218 Kodak 2383", "Kodak 5218 Kodak 2395", "Fuji REALA 500D Kodak 2393", "Fuji F125 Kodak 2393",
     "Fuji F125 Kodak 2395", "Fuji ETERNA 250D Fuji 3510", "Kodak 5205 Fuji 3510", "Fuji ETERNA 250D Kodak 2395")}
 CUBE_FILES.update({"Candlelight.CUBE": "Candlelight", "NightFromDay.CUBE": "NightFromDay"})
-# film set: preset id, LUT, the FILMS.TXT line (the menu reads "(lut only" as: stock when 3D LUTs are off)
-FILM_LUTS = (
-    (0, "Kodak 5218 Kodak 2383", "Natural          -> Kodak 5218 (Vision3 500T) / Kodak 2383 print   (lut only, kplut fit)"),
-    (4, "Fuji F125 Kodak 2395", "Vibrant          -> Fuji F125 / Kodak 2395 print                   (lut only)"),
-    (9, "Fuji ETERNA 250D Kodak 2395", "Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print            (lut only)"),
-)
 DUMPER = """//! writes the five fp/BF profiles of sigma-dp2m-cfw fp_profiles() for kpsets.py (format: its docstring)
 #![allow(dead_code, unused)]
 #[path = "@SRC@/fp.rs"] mod fp;
@@ -112,17 +105,12 @@ def main(argv=None):
 
         kpfilms.main([build, "--luts", "--pack", pack, "--main", main_bin])
         k = build / "KPHB"
-        if a.luts:
-            for pid, name, _ in FILM_LUTS:
-                shutil.copyfile(lut_fits / f"{name}.BIN", k / "FILMS" / f"P{pid:02d}.LUT")
-            txt = (k / "FILMS.TXT").read_bytes()
-            (k / "FILMS.TXT").write_bytes(txt + "".join(line + "\r\n" for _, _, line in FILM_LUTS).encode())
         kpsets.main([build, "--pack", pack, "--main", main_bin,
                      "--fp", fp or tmp / "none", "--lut-fits", lut_fits, *(["--kf", a.kf] if a.kf else [])])
 
         card = a.out / "KPHB"
         card.mkdir(parents=True, exist_ok=True)
-        for name in ("FILMS", "MODERN", "LUTS", "KF"):      # no stale looks from an earlier build
+        for name in ("FILMS", "PAPER", "MODERN", "LUTS", "KF"):      # no stale looks from an earlier build
             for old in (card / name).glob("*"):
                 if old.suffix in (".LK", ".TN", ".LUT", ".MX", ".BIN", ".TXT"):
                     old.unlink()
