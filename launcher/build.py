@@ -17,18 +17,25 @@ WASM = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "kp-mods/mods/a
 # the look sets as the card builder names them (README tables); "(lut only)": a 3D LUT alone, stock with LUTs off
 LOOKS = {
     "C:\\KPHB\\FILMS.TXT": """KP film looks
-Bright         -> Gold 200 / Ektacolor Edge
-Natural        -> Kodak 5218 (Vision3 500T) / Kodak 2383 print  (lut only)
-Portrait       -> Portra 400 / Portra Endura
-Landscape      -> Velvia 100
-Vibrant        -> Fuji F125 / Kodak 2395 print  (lut only)
-Radiant        -> Ektar 100 / Supra Endura
-Muted          -> Pro 400H / Crystal Archive
-Flat           -> Provia 100F
-Bleach Bypass  -> Vision3 500T / Kodak 2383
-Reversal Film  -> Kodachrome 64
+Bright         -> Gold 200 / Ektacolor Edge  (with 3D LUT)
+Natural        -> Vision3 250D / Kodak 2383  (with 3D LUT)
+Portrait       -> Portra 400 / Portra Endura  (with 3D LUT)
+Landscape      -> Velvia 100  (with 3D LUT)
+Vibrant        -> Ektachrome 100  (with 3D LUT)
+Radiant        -> Ektar 100 / Supra Endura  (with 3D LUT)
+Muted          -> Pro 400H / Crystal Archive  (with 3D LUT)
+Flat           -> Provia 100F  (with 3D LUT)
+Bleach Bypass  -> Vision3 500T / Kodak 2383  (with 3D LUT)
+Reversal Film  -> Kodachrome 64  (with 3D LUT)
 Monochrome     -> Tri-X 400 (D-76) / grade 3 paper
-Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print  (lut only)
+Cross Processing -> Ektachrome X-pro  (with 3D LUT)
+""",
+    "C:\\KPHB\\PAPER\\PAPERS.TXT": """00 6 Vision3 250D|V3 250D
+01 2 Gold 200|Gold 200
+02 4 Portra 400|Portra 400
+05 5 Pro 400H|Pro 400H
+07 6 Vision3 500T|V3 500T
+08 3 Ektar 100|Ektar 100
 """,
     "C:\\KPHB\\MODERN\\FILMS.TXT": """Modern looks
 Natural        -> Rich  (with 3D LUT)
@@ -78,7 +85,8 @@ def main():
         card[path] = text.replace("\n", "\r\n")
     (HERE / "card.js").write_text("// made by launcher/build.py: the card files the preview starts with\n"
                                   "const CARD = " + json.dumps(card, indent=1) + ";\n")
-    shutil.copyfile(WASM, HERE / "menu.wasm")
+    if WASM.resolve() != HERE / "menu.wasm":
+        shutil.copyfile(WASM, HERE / "menu.wasm")
     print(f"launcher/card.js ({len(card)} files), launcher/menu.wasm ({(HERE / 'menu.wasm').stat().st_size} bytes)")
 
 

@@ -23,7 +23,7 @@ function from08(m) {
   for (const r of rows) if (r.id === "about") r.desc = r.desc.replace("KPx v0.8.", "KPx v0.9.");
   if (m.common.version === "v0.8  fw 1.31") m.common.version = DEFAULT.common.version;
   for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) m[g][k] ??= DEFAULT[g][k];
-  m.menu = DEFAULT.menu;
+  m.menu = "b104de8ace1feb8a";                   // as 0.95 had it: from095 goes on
 }
 
 /** a file made for KPx 0.9, in place: its texts stay; only the version number moves on */
@@ -31,6 +31,30 @@ function from09(m) {
   for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "about") r.desc = r.desc.replace("KPx v0.9.", "KPx v0.95.");
   if (m.common.version === "v0.9  fw 1.31") m.common.version = DEFAULT.common.version;
   for (const k of ["endOverlay", "endApp", "endMod"]) delete m.common[k];   // the launcher adds no key hints now
+  m.menu = "b104de8ace1feb8a";                   // as 0.95 had it: from095 goes on
+}
+
+/** a file made for KPx 0.95, in place: its texts stay; what 0.96 added or made another film comes as the launcher has it */
+function from095(m) {
+  const looks = m.tabs.find(t => t.id === "looks")?.rows;
+  if (looks && !looks.some(r => r.id === "paper"))
+    looks.splice(looks.findIndex(r => r.id === "luts") + 1, 0, copyOf(originalRow("paper")));
+  for (const r of looks || []) {                  // the films' rows have the papers' short names now
+    const now = originalRow(r.id)?.looks?.film, k = r.looks?.film;
+    if (now?.long && k && k.film === now.long) Object.assign(k, { film: now.film, long: now.long });
+  }
+  if (looks && !looks.some(r => r.id === "lutsize"))
+    looks.splice(looks.findIndex(r => r.id === "luts") + 1, 0, copyOf(originalRow("lutsize")));
+  const was = { Natural: "Kodak 5218 / Kodak 2383", Vibrant: "Fuji F125 / Kodak 2395", "Cross Processing": "Fuji ETERNA 250D / Kodak 2395" };
+  for (const r of looks || []) {
+    const old = was[r.id.replace("preset:", "")];
+    if (old && r.looks?.film?.film === old) r.looks.film = copyOf(originalRow(r.id).looks.film);
+    else if (r.kind === "preset" && r.looks?.film && originalRow(r.id)?.looks.film.lut === "with" && !r.looks.film.lut)
+      Object.assign(r.looks.film, { lut: "with", desc: r.looks.film.desc + "\nWith a `3D LUT`." });   // the launcher says so now
+    if (r.id === "luts") r.desc = r.desc.replace("adds circa 4 s per shot", "adds circa 2.5 s per shot");
+  }
+  for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "about") { r.label = r.label.replace(/^KPx v0\.\d+,/, "KPx v0.96,"); r.desc = r.desc.replace("KPx v0.95.", "KPx v0.96."); }
+  if (m.common.version === "v0.95  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -49,6 +73,7 @@ function upgrade(m) {
   delete m.common.endLutOnly; delete m.common.endLutWith;
   if (m.menu === "5418f6c5ee483a12") from08(m);
   if (m.menu === "7736146864d83744") from09(m);
+  if (m.menu === "b104de8ace1feb8a") from095(m);
   return m;
 }
 
@@ -349,7 +374,7 @@ function layoutPage() {
 }
 
 /** the launcher picks a message's colour by how it begins: red, white ("note") or the theme's text colour */
-const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "red" : /^(3D LUTs|theme|look set|mods o|started|saved|strength)/.test(s) ? "note" : "text";
+const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "red" : /^(3D LUTs|LUT quality|theme|look set|mods o|started|saved|strength|paper)/.test(s) ? "note" : "text";
 const NAMES = {
   common: { version: "version", hint: "hint on tab bar", on: "value on", off: "value off", tagOverlay: "tag on/off app", tagApp: "tag app", tagMod: "tag mod", stock: "no look", stockDesc: "start, no look" },
   dialog: { title: "title", line1: "line 1", line2: "line 2", line3: "line 3", cancel: "left button", ok: "right button" },

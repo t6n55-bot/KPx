@@ -87,9 +87,10 @@ function texts(m) {
   row(m, "preset:Bright").label = "Sunny"; row(m, "preset:Bright").longLabel = "Sunny Days";
   row(m, "preset:Natural").looks.modern.desc = "Plain and calm." + (row(m, "preset:Natural").looks.modern.lut === "with" ? "\nWith a `3D LUT`." : "");
   const mod = row(m, "mod:afc_sensitivity"); mod.label = "AF Grip"; mod.desc = "How hard AF holds on."; mod.value.options[3] = "4:quick";
-  for (const [id, name] of [["lookset", "Film set"], ["strength", "Amount"], ["luts", "LUTs"], ["theme", "Colours"], ["boot", "Mods on boot"],
+  for (const [id, name] of [["lookset", "Film set"], ["strength", "Amount"], ["luts", "LUTs"], ["lutsize", "LUT table"], ["theme", "Colours"], ["boot", "Mods on boot"],
     ["launch", "Open at start"], ["hotkey", "Shortcut"], ["usb", "Cable"], ["label", "Debug label"], ["keys", "Buttons"]]) row(m, id).label = name;
   row(m, "theme").desc = "Colours of this menu."; row(m, "usb").value.options = ["host", "plain"];
+  row(m, "lutsize").value.options = ["quick", "medium", "exact"]; row(m, "lutsize").desc = "How exact the `3D LUT` is.";
   Object.assign(m.common, { version: "Mine 2.0", on: "yes", off: "no", tagMod: "reboot", stock: "none", hint: "left/right: move   down: pick" });
   Object.assign(m.dialog, { title: "Careful!", line1: "New and unproven.", ok: "go", cancel: "back" });
   m.messages.lookset = "set changed: pick the Custom Image again";
