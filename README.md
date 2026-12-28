@@ -46,10 +46,10 @@ the same menu program as on the camera, with every tab, entry and theme.
   - With **Look in EXIF** on (the start; settings tab), each JPEG also names its film, strength and set in the Artist
     field, or in Copyright if Artist holds your name. Switch it off if you do not want that in your files. With film
     grain on, the grain code follows (ws, wl, ss, sl: weak or strong, small or large); long film names are
-    shortened to fit.
+    shortened to fit. A print paper that is not the film's default is named after the film (*Portra 400/Crystal*).
 - While the card's agent runs, plugging in USB switches the camera to a mode in which the connected computer can
   read and write the camera's memory. Do not connect it to a computer you do not trust.
-- Charge the battery. Any SD card with about 2 MB free will do; your photos can stay on it.
+- Charge the battery. Any SD card with about 4 MB free will do; your photos can stay on it.
 
 ## Install
 
@@ -122,11 +122,13 @@ menu if you used them.
 ## The launcher (KPx)
 
 The launcher is called **KPx**. Hold **AF mode + +/-** to open it; settings › hotkey can change it to GREEN with AF/AE-L, Fx1, Fx2, Fx3 (+/-) or MENU (in Hyper P and M, GREEN resets the exposure). It opens with the tab bar selected: **LEFT/RIGHT**
-change the tab, DOWN goes to the entries, UP on the first entry goes back to the tab bar. On an entry, OK runs or toggles
-and LEFT/RIGHT change a value. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
+change the tab, DOWN goes to the entries. UP and DOWN go round: from the last entry on to the tab bar, and UP from the
+tab bar to the last entry. On an entry, OK runs or toggles and LEFT/RIGHT change a value. The rear wheel does the same
+as UP/DOWN, the front wheel the same as LEFT/RIGHT. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
-- **looks**: look set, strength, 3D LUTs; below them the look of each Custom Image preset with a description. OK
+- **looks**: look set, strength, 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), print paper (film set, for the
+  Custom Image in use: *default* or one of seven other papers for its colour negative); below them the look of each Custom Image preset with a description. OK
   on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a 3D LUT look. LEFT/RIGHT on a
   preset set its film grain (off, weak or strong, small or large; JPEGs only).
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
@@ -169,7 +171,7 @@ python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw --out /
 | `--kp` (needed) | Pentax KP firmware 1.31 update file, from Ricoh | the camera's own looks, the base of every set |
 | `--sigma` (needed) | a clone of [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw) (tested with `e15757f` and `9ae4b6e`) | `film`, and most of `modern` |
 | `--kf` | Pentax KF firmware 1.33 update file, from Ricoh | the special looks |
-| `--luts` | your Photoshop folder, or its `Presets/3DLUTs` folder | the 3D LUTs, and the LUTs on Natural, Vibrant and Cross Processing of `film` |
+| `--luts` | your Photoshop folder, or its `Presets/3DLUTs` folder | the `luts` set: ten film LUTs |
 | Rust 1.88+ installed | `cargo` | three more presets of `modern` (Natural, Bright, Flat); without it they stay stock |
 
 Whether your licence allows converting Photoshop's LUTs for your own camera is for you to check.
@@ -181,17 +183,17 @@ In the order of the camera's Custom Image menu:
 | Custom Image | Film / paper |
 |---|---|
 | Bright | Kodak Gold 200 / Ektacolor Edge |
-| Natural | stock (with `--luts`: Kodak 5218 / 2383, LUT only) |
+| Natural | Kodak Vision3 250D / 2383 print |
 | Portrait | Kodak Portra 400 / Portra Endura |
 | Landscape | Fuji Velvia 100 |
-| Vibrant | stock (with `--luts`: Fuji F125 / Kodak 2395, LUT only) |
+| Vibrant | Kodak Ektachrome 100 |
 | Radiant | Kodak Ektar 100 / Supra Endura |
 | Muted | Fuji Pro 400H / Crystal Archive |
 | Flat | Fuji Provia 100F |
 | Bleach Bypass | Kodak Vision3 500T / 2383 print |
 | Reversal Film | Kodak Kodachrome 64 |
 | Monochrome | Kodak Tri-X 400 (D-76) on grade 3 paper |
-| Cross Processing | stock (with `--luts`: Fuji ETERNA 250D / Kodak 2395, LUT only) |
+| Cross Processing | Kodak Ektachrome 100, cross-processed: its colours on the camera's own cross curves; each shot can differ |
 
 Each look has two layers.
 
@@ -199,7 +201,15 @@ Each look has two layers.
 It is an approximation of the film.
 
 **With 3D LUT** (entry **3D LUTs** on, the default): a small correction table is applied to each still before the JPEG is written, for a
-closer match. It adds about 4.4 s per shot and does not affect live view.
+closer match. It does not affect live view.
+
+**LUT quality** (looks tab) sets how exactly the LUT's colours are kept, and how long you wait. It works from the next shot:
+
+| Value | Extra time per shot | Colours |
+|---|---|---|
+| fast | the shortest (not timed on a camera yet) | rounded the most; a smooth sky can show faint bands, above all without grain |
+| balanced (the start) | about 2.5 s | rounded a little, not visible in most photos |
+| precise | about 3 s | exact |
 
 Monochrome is tone only and has no LUT. The camera's Filter Effect still sets which colours print dark.
 
@@ -239,6 +249,13 @@ you built are offered. The name in brackets is the one the launcher shows.
 Each preset keeps its own (`KPHB/GRAIN.CFG`), on JPEGs only. Together with the camera's own sliders (INFO in the
 Custom Image menu: saturation, hue, key, contrast, sharpness) this makes a recipe per preset.
 
+**Print paper.** *looks › print paper* prints the colour negative of the Custom Image in use (film set: Bright, Natural,
+Portrait, Muted, Bleach Bypass, Radiant) on another paper: Endura Premier, Ektacolor Edge, Supra Endura, Portra Endura, Crystal
+Archive, Kodak 2383, Kodak 2393 or Ultra Endura. *default* is the paper in the table above. The looks change when the
+launcher closes; then re-select the Custom Image. Each preset keeps its own (`KPHB/PAPER.CFG`). Looks built before this
+was added have no papers: build them again. `launcher/paper-check.mjs` compares every choice with looks built on that
+paper directly.
+
 ## Where the looks come from
 
 - The colour films and their 3D LUTs come from the film pack of
@@ -255,7 +272,6 @@ the film and menu additions.
 
 ## Still open
 
-- Faster LUT pass (about 4.4 s per still).
 - A comparison of each look with its film on the same scenes.
 
 ## Tools
@@ -264,6 +280,7 @@ the film and menu additions.
 |------|-----------|
 | `tools/build_looks.py` | Builds every look set from your own files (above). |
 | `tools/kplut.py` | `.cube` → KP 3D LUT. |
+| `agent-fast/` | The faster 3D LUT and grain code of the card's `AGENT.KPH`, and its check. |
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
 | `launcher/src/` | Source of the launcher menu (`menu.c`, GPL-2.0) and of its preview build. |
 | other `tools/*.py` | Modules used by `build_looks.py` and the web page. |

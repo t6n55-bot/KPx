@@ -29,7 +29,7 @@ def main():
                     "-Wall", "-Wno-unused-function", "-I", str(DIR.parent), "-c", str(DIR / "sim.c"), "-o", str(obj)],
                    check=True)
     subprocess.run([tool("wasm-ld"), "--no-entry", "--export-dynamic", "--initial-memory=16777216",
-                    "-z", "stack-size=262144", "--strip-all", str(obj), "-o", str(out)], check=True)
+                    "--stack-first", "-z", "stack-size=262144", "--strip-all", str(obj), "-o", str(out)], check=True)
     obj.unlink()
     print(f"built {out} ({out.stat().st_size} bytes)")
 

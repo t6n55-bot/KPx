@@ -35,7 +35,9 @@ __attribute__((import_module("env"), import_name("js_app"))) void js_app(const c
 
 /* --- the SD card --- */
 #define N_FILES  40
+#ifndef FILE_MAX   /* paper-check.mjs: larger, for the looks' own files */
 #define FILE_MAX 8192
+#endif
 typedef struct {
     char path[64];
     uint8_t data[FILE_MAX];
@@ -237,7 +239,10 @@ __attribute__((export_name("sim_open"))) void sim_open(void) {
 }
 
 __attribute__((export_name("sim_close"))) void sim_close(void) {
-    if (s_open) ci_apply();   /* as menu_session: the chosen preset goes to the camera at close */
+    if (s_open) {   /* as menu_session: the chosen papers and preset go to the camera at close */
+        paper_apply();
+        ci_apply();
+    }
     s_open = 0;
 }
 __attribute__((export_name("sim_is_open"))) int sim_is_open(void) { return s_open; }
@@ -247,6 +252,13 @@ __attribute__((export_name("sim_key"))) void sim_key(int k) {
     if (!s_open || k < 0 || k > 5) return;
     if (bsod) bsod = 0;
     else menu_key(k, &s_tab, &s_sel);
+    draw(s_tab, s_sel);
+}
+
+/* n clicks of the rear (1) or front (0) wheel, + to the right (menu.c wheel_keys) */
+__attribute__((export_name("sim_wheel"))) void sim_wheel(int rear, int n) {
+    if (!s_open || bsod || !n) return;
+    wheel_keys(rear, n, &s_tab, &s_sel);
     draw(s_tab, s_sel);
 }
 
@@ -298,6 +310,8 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
 __attribute__((export_name("sim_frame"))) uint32_t *sim_frame(void) { return shown ? shown : frame[0]; }
 /* the theme in use (menu.c THEMES[].cfg) and the selected tab, for the page */
 __attribute__((export_name("sim_tab"))) int sim_tab(void) { return s_tab; }
+/* the selected row, -1 = the tab bar */
+__attribute__((export_name("sim_sel"))) int sim_sel(void) { return s_sel; }
 
 /* the page's theme picker wrote THEME.CFG: read it again and redraw, on the same tab and entry */
 __attribute__((export_name("sim_theme"))) void sim_theme(void) {

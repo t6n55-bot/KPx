@@ -31,8 +31,9 @@ function menuDesc(model, row, view) {
   if (row.kind === "preset") {
     const name = (row.longLabel || row.label) + ": ", k = lookOf(row, view.set);
     if (!k) return name + c.stockDesc + row.looks.stock.desc;
-    return k.film + ". " + k.desc;
+    return (k.long || k.film) + ". " + k.desc;
   }
+  if (row.id === "paper" && view.set !== "film") return row.noneDesc;
   return menuFill(model, row.desc, view);
 }
 
@@ -151,7 +152,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     const look = r.kind === "preset" ? lookOf(r, view.set) : null;
     const firstPreset = r.kind === "preset" && r === rows.find(q => q.kind === "preset");
     const check = r.kind === "overlay" || r.kind === "mod" ? false : r.kind === "preset" ? firstPreset : r.check;
-    const dim = r.kind === "mod" || (r.kind === "preset" && !look) || r.check === false || (r.id === "strength" && view.set === "stock");
+    const dim = r.kind === "mod" || (r.kind === "preset" && !look) || r.check === false || (r.id === "strength" && view.set === "stock") || (r.id === "paper" && view.set !== "film");
     const col = on ? th[C.bg] : th[dim ? C.dim : C.text];
     if (check !== undefined) {
       frame(68, y + mid, 83, y + mid + 15, 2, col, th[on ? C.bar : C.panel]);
@@ -203,6 +204,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
 function menuValue(model, row, view) {
   const v = row.value;
   if (row.id === "lookset") return v.options[SETIDS.indexOf(view.set)];
+  if (row.id === "paper" && view.set !== "film") return row.none;
   if (row.id === "theme") return (model.themes[view.theme] || model.themes[0]).name;
   return v.options ? v.options[v.show] : v.word ? model.common[v.word] : v.number;
 }
