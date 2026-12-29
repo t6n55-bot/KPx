@@ -74,6 +74,34 @@ function from096(m) {
     if (r.id === "about") { r.label = r.label.replace(/^KPx v0\.\d+,/, "KPx v0.97,"); r.desc = r.desc.replace("KPx v0.96.", "KPx v0.97."); }
   }
   if (m.common.version === "v0.96  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "d52a760b10f51c8c";                   // from097 goes on
+}
+
+/** a file made for the first editor of KPx 0.97, in place: settings is the second tab and starts with 3D LUTs, LUT quality, the
+ *  custom look set and Look in EXIF; texts that were still the launcher's follow it, the others stay */
+function from097(m) {
+  const tab = id => m.tabs.find(t => t.id === id), settings = tab("settings")?.rows, moved = [];
+  if (m.tabs.map(t => t.id).join() === "looks,mods,settings,crash") m.tabs = DEFAULT.tabs.map(t => tab(t.id));
+  for (const t of m.themes) if (t.mix?.length === 4) t.mix = [t.mix[0], t.mix[2], t.mix[1], t.mix[3]];   // one theme per tab
+  for (const id of ["luts", "lutsize", "customset", "exif"]) {
+    const at = m.tabs.find(t => t.rows?.some(r => r.id === id)), row = at?.rows.find(r => r.id === id);
+    if (row) at.rows.splice(at.rows.indexOf(row), 1);
+    moved.push(row || copyOf(originalRow(id)));
+  }
+  settings?.unshift(...moved);
+  const was = { settings: "Theme and general settings, a key code displayer.",
+    lutsize: "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.",
+    lookset: "look set changed: re-select Custom Image", strength: "strength changed: re-select Custom Image" };
+  if (tab("settings")?.desc === was.settings) tab("settings").desc = DEFAULT.tabs.find(t => t.id === "settings").desc;
+  for (const r of m.tabs.flatMap(t => t.rows || [])) {
+    if (r.id === "lutsize" && r.desc === was.lutsize) r.desc = originalRow("lutsize").desc;
+    if (r.id === "lookset" && r.value?.options?.length === 6) {
+      r.value.options.splice(5, 0, originalRow("lookset").value.options[5]);
+      if (r.value.show > 4) r.value.show++;
+    }
+  }
+  for (const k of ["lookset", "strength"]) if (m.messages[k] === was[k]) m.messages[k] = DEFAULT.messages[k];
+  for (const k in DEFAULT.messages) m.messages[k] ??= DEFAULT.messages[k];
   m.menu = DEFAULT.menu;
 }
 
@@ -94,6 +122,7 @@ function upgrade(m) {
   if (m.menu === "7736146864d83744") from09(m);
   if (m.menu === "b104de8ace1feb8a") from095(m);
   if (m.menu === "27c5fef97f72f54d") from096(m);
+  if (m.menu === "d52a760b10f51c8c") from097(m);
   return m;
 }
 
@@ -453,7 +482,7 @@ function themeBox(theme, i) {
     box.append(line);
   };
   if (theme.mix) {
-    for (const [n, tab] of ["looks", "mods", "settings", "crash"].entries()) {
+    for (const [n, tab] of ["looks", "settings", "mods", "crash"].entries()) {
       const e = make("select", {}, ...model.themes.filter(o => !o.mix).map(o => make("option", { value: o.id, textContent: o.name })));
       e.value = theme.mix[n];
       e.setAttribute("aria-label", `Theme of the ${tab} tab`);
@@ -547,7 +576,7 @@ function changes() {
     swatch(`${o.id}, name`, q(o.name), q(t.name));
     if (!t.mix) COLOURS.forEach((l, n) => swatch(`${o.id}, ${l}`, o.c[n], t.c[n]));
     swatch(`${o.id}, star`, o.star, t.star);
-    t.mix?.forEach((id, n) => swatch(`${o.id}, ${["looks", "mods", "settings", "crash"][n]} tab`, o.mix[n], id));
+    t.mix?.forEach((id, n) => swatch(`${o.id}, ${["looks", "settings", "mods", "crash"][n]} tab`, o.mix[n], id));
   }
   for (const o of DEFAULT.themes) if (!model.themes.some(t => t.id === o.id)) themes.push(`- theme ${o.id} deleted`);
   const tabs = m => m.tabs.map(t => t.id).join(", ");

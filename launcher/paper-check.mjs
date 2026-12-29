@@ -49,7 +49,7 @@ function camera(S) {
   ["LOOK.BIN", "FILMS.TXT", ...["FILMS", "PAPER", "FILMS2", "PAPER2"].flatMap(d => fs.readdirSync(`${own}/${d}`).map(x => `${d}/${x}`))].forEach(put_);
   put("STYLE.CFG", S.style + " 100\r\n");
   const keys = (...a) => a.forEach(k => s.sim_key(k));
-  const paperRow = () => { s.sim_open(); keys(DOWN, DOWN, DOWN, DOWN, DOWN); };
+  const paperRow = () => { s.sim_open(); keys(DOWN, DOWN, DOWN); };
   // from the closed menu: choose the preset, then step to the paper (1..8; its own: "default")
   const choose = (name, paper) => {
     paperRow();
@@ -139,6 +139,24 @@ for (const S of [FILM, FILMS2]) {
     f.put("STYLE.CFG", "modern 100\r\n"); f.paperRow(); f.keys(RIGHT); f.close();
     check("another look set: no choice", f.get(S.cfg) === null);
   }
+}
+{ // the look set custom: Bright has Portra 400 (film), Portrait has Verita 200D (films 2), Muted a look without papers
+  const c = camera(FILM);
+  c.put("STYLE.CFG", "custom 100\r\n"); c.put("CUSTOM.CFG", "100 102 508 103 104 203 106 107 108 109 110 111\r\n");
+  const step = (at, n) => { c.paperRow(); for (let i = 0; i < at; i++) c.keys(DOWN); c.keys(OK); for (let i = 0; i < at; i++) c.keys(UP); for (let i = 0; i < n; i++) c.keys(RIGHT); c.close(); };
+  step(1, 1);
+  check("custom: the paper of Bright's look", c.get("PAPER.CFG")?.toString() === "001000000000\r\n");
+  same("custom, Bright", c, 1, ["Portrait"]);
+  same("custom, Bright: film's own Bright stays", c, "own", ["Bright"]);
+  check("custom: the look is loaded again", c.log.filter(l => l.includes("look reload")).length === 1 && c.s.sim_custom_image() === 1);
+  c.paperRow(); c.keys(RIGHT); c.close();
+  check("custom: a second paper, same preset: loaded again", c.log.filter(l => l.includes("look reload")).length === 2 && c.s.sim_custom_image() === 1);
+  step(3, 1);   // Verita 200D is on paper 1 itself: the next is 2
+  check("custom: the paper of Portrait's look", c.get("PAPER2.CFG")?.toString() === "000000002000\r\n");
+  same("custom, Portrait", c, 2, ["Radiant"], FILMS2);
+  const before = c.get("PAPER.CFG").toString() + c.get("PAPER2.CFG");
+  step(7, 1);
+  check("custom, Muted: no papers", c.get("PAPER.CFG").toString() + c.get("PAPER2.CFG") === before);
 }
 { // PAPER.CFG of a card with KPx 0.96: its digit for Natural, no colour negative of "film" now, changes nothing
   const c = camera(FILM);

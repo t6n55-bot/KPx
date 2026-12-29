@@ -104,6 +104,7 @@ def main():
             card["C:\\KPHB\\" + name] = z.read("2-install/KPHB/" + name).decode()
         assert "2-install/KPHB/PATCHER.KPH" in z.namelist()
     card["C:\\KPHB\\PATCHER.KPH"] = "(the mods' patcher: present on the card)"
+    card["C:\\KPHB\\FILMS\\CURVES.BIN"] = "(the presets' tone curves: present on the card)"
     for path, text in LOOKS.items():
         card[path] = text.replace("\n", "\r\n")
     (HERE / "card.js").write_text("// made by launcher/build.py: the card files the preview starts with\n"

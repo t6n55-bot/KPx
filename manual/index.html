@@ -140,7 +140,7 @@ it can start KPx from the card. You set it once per camera and can switch it off
 Kodachrome, Ektachrome, Vision3, Tri-X, Double-X; Fuji Velvia, Provia, Pro 400H, Superia and more. Optional 3D LUT grading for a closer match.</td>
 <td><a href="#ch11">Film Guide</a></td></tr>
 <tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>films 2</i>, <i>modern</i>,
-<i>pntx special</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %, eight print
+<i>pntx special</i> (special looks) and <i>luts</i>, or make your own set, <i>custom</i>. A strength dial from 0 to 100 %, eight print
 papers for the colour negatives, and film grain per preset.</td>
 <td><a href="#ch06">Looks</a></td></tr>
 <tr><td>Launcher</td><td>The KPx menu, opened with <span class="b">AF mode</span> + <span class="b">+/-</span> (the hotkey can be changed in settings): three tabs,
@@ -401,7 +401,7 @@ file in <i>KPHB/FILMS/</i> on the card.</p>
 <tr><td>P04.LUT</td><td>Vibrant</td><td>P10.LUT</td><td>Flat</td></tr>
 <tr><td>P05.LUT</td><td>Muted</td><td></td><td>(Monochrome has no LUT)</td></tr>
 </table>
-<p> It is applied with <i>looks › 3D LUTs</i> on and the <i>film</i> set
+<p> It is applied with <i>settings › 3D LUTs</i> on and the <i>film</i> set
 selected.</p>
 <div class="note">
 <p class="nt">NOTE</p>
@@ -414,10 +414,10 @@ selected.</p>
 the apps and mods, and the launcher's own settings.</p>
 
 <div class="figs">
-<div class="lcd"><img src="../images/launcher-mods-mixed.png" alt="The KPx launcher, mods tab"/>
-<p class="cap">The mods tab, mixed theme.</p></div>
 <div class="lcd"><img src="../images/launcher-settings-mixed.png" alt="The KPx launcher, settings tab"/>
 <p class="cap">The settings tab, mixed theme.</p></div>
+<div class="lcd"><img src="../images/launcher-mods-mixed.png" alt="The KPx launcher, mods tab"/>
+<p class="cap">The mods tab, mixed theme.</p></div>
 </div>
 
 <h2 id="ch05-open-close">Opening and closing</h2>
@@ -434,7 +434,7 @@ button. Switching off works too.</td></tr>
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
 <p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.97 fw 1.31</span></p>
-<p class="s-tabs"><span>01 looks</span><span class="s-on">02 mods</span><span>03 settings</span></p>
+<p class="s-tabs"><span>01 looks</span><span>02 settings</span><span class="s-on">03 mods</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
 <p class="s-entry">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
@@ -444,13 +444,13 @@ button. Switching off works too.</td></tr>
 <table><thead><tr><th>Part</th><th>What it shows</th></tr></thead>
 <tr><td>Header</td><td>The KPx name, the open tab, the KPx version and the camera's firmware. <i>restart</i> in
 the header means a setting changed that takes effect at the next power-on.</td></tr>
-<tr><td>Tab bar</td><td>looks, mods, settings. A fourth tab, <b>crash</b>, appears only after an
+<tr><td>Tab bar</td><td>looks, settings, mods. A fourth tab, <b>crash</b>, appears only after an
 error.</td></tr>
 <tr><td>Entries</td><td>The entries of the tab, up to six at a time; the entries scroll. An entry has a number, a check box (for
 things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
 <i>restart</i> for camera mods.</td></tr>
 <tr><td>Console</td><td>The bottom third explains the selected entry, and shows what just happened (for example
-<i>strength changed: re-select Custom Image</i>).</td></tr>
+<i>strength changed: loads at close</i>).</td></tr>
 </table>
 <p>Upright text is something you can change. <i>Slanted</i> text is only to read: the Custom Image presets at the
 bottom of the looks tab (where <span class="b">OK</span> selects that Custom Image, applied when the launcher closes,
@@ -466,8 +466,8 @@ tab</td></tr>
 <tr><td><span class="b arrow" title="DOWN">▼</span> or <span class="b">OK</span></td><td>Go to the entries</td></tr>
 <tr><td><span class="b arrow" title="UP">▲</span></td><td>Go to the last entry</td></tr>
 <tr><td rowspan="3">Anywhere</td><td><span class="b">INFO</span></td><td>Next tab</td></tr>
-<tr><td>Rear wheel</td><td>As <span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td></tr>
-<tr><td>Front wheel</td><td>As <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td></tr>
+<tr><td>Front wheel</td><td>As <span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td></tr>
+<tr><td>Rear wheel</td><td>As <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td></tr>
 <tr><td rowspan="3">Entries</td><td><span class="b arrow" title="UP">▲</span> <span class="b arrow" title="DOWN">▼</span></td><td>Select an entry;
 <span class="b arrow" title="UP">▲</span> on the first entry and <span class="b arrow" title="DOWN">▼</span> on the last one go to the tab bar</td></tr>
 <tr><td><span class="b">OK</span></td><td>Run or toggle the entry (start or stop an app, switch a mod on or off, step a
@@ -475,7 +475,7 @@ value)</td></tr>
 <tr><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the entry's value</td></tr>
 </table>
 <p><b>Every change is saved on the card at once.</b> There is no separate save step. A new look set,
-strength or print paper shows once you re-select the Custom Image (<a href="#ch06-change">Looks</a>); <i>3D LUTs</i>,
+strength or print paper is loaded when you close the launcher (<a href="#ch06-change">Looks</a>); <i>3D LUTs</i>,
 <i>LUT quality</i> and grain work from the next shot; camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
 
 <h2 id="ch05-themes">Menu themes</h2>
@@ -487,7 +487,7 @@ when it is built.</p>
 <tr><td>plasma blue</td><td>Blue on black.</td><td>yellow</td></tr>
 <tr><td>signal yellow</td><td>Warm yellow on black.</td><td>blue</td></tr>
 <tr><td>midnight</td><td>Deep blue-black with an aqua selection.</td><td>hot pink</td></tr>
-<tr><td>mixed</td><td>One colour per tab: looks blue, mods mint, settings yellow, crash pink.</td><td>per tab, as above</td></tr>
+<tr><td>mixed</td><td>One colour per tab: looks blue, settings yellow, mods mint, crash pink.</td><td>per tab, as above</td></tr>
 </table>
 <p>The apps with a screen of their own (Fine focus, User box, Grad ND, Astro process) use the theme too; with
 <i>mixed</i> they take the mods tab's colour. The accent colour marks the <b>*</b> of a 3D LUT look in the presets list (<a href="#ch07-presets">The
@@ -520,32 +520,29 @@ selected <b>look set</b>.</li>
 
 <h2 id="ch06-tab">The looks tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
-<tr><td>Look set</td><td>pentax, film, films 2, modern, luts, pntx special</td><td>Which looks the presets get. Only the sets on
+<tr><td>Look set</td><td>pentax, film, films 2, modern, luts, pntx special, custom</td><td>Which looks the presets get. Only the sets on
 the card are offered.</td></tr>
 <tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
 the camera's own look, 100 % the full set.</td></tr>
-<tr><td>3D LUTs</td><td>on / off</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
-time per shot (<i>balanced</i>). Not supported by all looks. Works at once.</td></tr>
-<tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
-long you wait after a shot (<a href="#quality">below</a>). From the next shot. Has no effect with <i>3D LUTs</i> off.</td></tr>
 <tr><td>Print paper</td><td>default, or one of seven other papers</td><td>The paper the film of the Custom Image in use
-is printed on (<a href="#paper">below</a>). Only in the sets <i>film</i> and <i>films 2</i>, for colour negatives.</td></tr>
+is printed on (<a href="#paper">below</a>). Only for the colour negatives of <i>film</i> and <i>films 2</i>, in <i>custom</i> too.</td></tr>
 </table>
-<p>Below these five entries the tab lists the twelve Custom Image presets and the look each one carries;
+<p>Below these three entries the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes. <span class="b arrow" title="LEFT">◀</span>
 <span class="b arrow" title="RIGHT">▶</span> on one set its film grain (<a href="#ch07">Custom Image Presets</a>).</p>
 <p><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> change a value; <span class="b">OK</span> steps it
 forward (<i>Strength</i> goes up in tens and wraps round to 0).</p>
+<p>The other look settings, <i>3D LUTs</i>, <i>LUT quality</i>, <i>Custom look set</i> and <i>Look in EXIF</i>, are at the top of
+the <a href="#ch10-entries">settings tab</a>.</p>
 
 <h2 id="ch06-change">Changing the look set or strength</h2>
 <ol class="steps">
 <li>Hold <span class="b">AF mode</span> + <span class="b">+/-</span>. The launcher opens.</li>
 <li>Go to the <b>looks</b> tab and press <span class="b arrow" title="DOWN">▼</span>.</li>
 <li>On <i>Look set</i> or <i>Strength</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. The
-console says <i>look set changed: re-select Custom Image</i>.</li>
-<li>Close the launcher with a half-press.</li>
-<li><b>Re-select the Custom Image in the camera menu to apply</b> (pick another one and back, or the same one
-again). Only then does the camera take the new look.</li>
+console says <i>look set changed: loads at close</i>.</li>
+<li>Close the launcher with a half-press. KPx then loads the Custom Image in use again: it switches to another preset
+and back, which takes a few seconds. Wait for it before you take a picture.</li>
 </ol>
 <p>The camera starts with <i>film</i> at 100 % on a card that has it. The choice is kept on the card for the next
 power-on.</p>
@@ -558,11 +555,11 @@ Monochrome and Cross Processing. Each can be printed on any of eight papers (<a 
 <li>In the looks tab, <span class="b">OK</span> on the preset, if it is not the Custom Image in use.</li>
 <li>On <i>Print paper</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. <i>default</i> is the
 film's usual paper. The console describes the paper.</li>
-<li>Close the launcher. Only then are the looks changed on the card; wait a moment before you switch the camera off.</li>
-<li>Re-select the Custom Image in the camera menu.</li>
+<li>Close the launcher. Only then are the looks changed on the card and loaded; wait a few seconds before you take a
+picture or switch the camera off.</li>
 </ol>
 <p>Each preset keeps its own paper, in each of the two sets (<i>KPHB/PAPER.CFG</i>, <i>PAPER2.CFG</i>), and <i>Look in EXIF</i> names it if it is not the default. The
-value is <i>not available</i> for slide films, black and white, the 3D LUT looks and the other look sets. A card built before the
+value is <i>not available</i> for slide films, black and white, the 3D LUT looks and the looks of the other sets. A card built before the
 papers were added needs its looks built again.</p>
 
 <h2 id="ch06-sets">The look sets</h2>
@@ -578,9 +575,33 @@ and more.</td><td>KP firmware zip</td></tr>
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
 <tr><td>Special looks</td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
 Fuyuno (winter).</td><td>KP + KF firmware zips</td></tr>
+<tr><td>Custom</td><td>custom</td><td>Your own choice from the other sets, preset by preset (<a href="#custom">below</a>).</td><td>Any
+of the sets above</td></tr>
 </table>
 <p>Which look sits on which preset, set by set: <a href="#ch11">Film Guide</a>. On the camera:
 the presets at the bottom of the <i>looks</i> tab.</p>
+
+<h2 id="ch06-custom">Your own look set</h2>
+<p><i>settings › Custom look set</i> gives each Custom Image preset a look of your choice, from all sets on the card.</p>
+<ol class="steps">
+<li>In the settings tab, press <span class="b">OK</span> on <i>Custom look set</i>. The twelve presets open, each with its look. At
+first these are the looks of <i>film</i>.</li>
+<li>On a preset, <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> step through the looks it can have; <span class="b">OK</span>
+opens the whole list, sorted by set. There, <span class="b">OK</span> chooses a look and goes back.</li>
+<li><i>back</i>, the first entry, returns to the settings.</li>
+<li>In the looks tab, set <i>Look set</i> to <i>custom</i>.</li>
+</ol>
+<p><i>Strength</i>, <i>Print paper</i> and the grain of each preset are those of the looks tab. A film keeps the paper you chose
+for it in its own set, and a paper chosen in <i>custom</i> changes that film there too. Grain belongs to the preset, not to
+the film.</p>
+<table><thead><tr><th>Preset</th><th>Looks it can have</th></tr></thead>
+<tr><td>Monochrome</td><td>The black-and-white looks</td></tr>
+<tr><td>Cross Processing</td><td>The looks made for Cross Processing in <i>film</i>, <i>films 2</i> and <i>luts</i></td></tr>
+<tr><td>All others</td><td>Any colour look not made for Cross Processing</td></tr>
+</table>
+<p>Every preset can also stay <i>stock</i>. A look made for another preset is fitted to the tone curve of the new one. The camera's own
+sliders of the preset, its sharpness for example, stay as they are. A card built before this was added offers only the looks made for
+the same preset: build its looks again. The choice is kept in <i>KPHB/CUSTOM.CFG</i>.</p>
 
 <h2 id="ch06-luts">3D LUTs: two layers</h2>
 <p>Every look has a base layer done by the camera's own image processing, at no extra shooting time. It is an
@@ -596,6 +617,8 @@ still before the JPEG is written, for a closer match.</p>
 camera's own look.</p>
 
 <h2 id="ch06-quality">LUT quality</h2>
+<p><i>settings › LUT quality</i> works from the next shot, and only with <i>3D LUTs</i> on and a look that has a 3D LUT. The entry is
+dimmed when it has no effect.</p>
 <table><thead><tr><th>Value</th><th>Extra time per shot</th><th>Colours</th></tr></thead>
 <tr><td>fast</td><td>The shortest; not timed on a camera yet</td><td>Rounded the most. A smooth sky can show faint bands,
 above all without grain.</td></tr>
@@ -626,7 +649,7 @@ says which look the preset carries in the selected look set, with a short descri
 <p class="quote">Portra 400 / Portra Endura. Portrait colour negative: warm skin tones, low contrast, soft highlights. With a 3D
 LUT.</p>
 <p>A <b>*</b> in front of a film name, in the theme's accent colour, marks a 3D LUT look: it is a 3D LUT and nothing else, so
-with <i>looks › 3D LUTs</i> off the preset shows the camera's own look. The console mentions the 3D LUT only for a look that
+with <i>settings › 3D LUTs</i> off the preset shows the camera's own look. The console mentions the 3D LUT only for a look that
 has one: <i>A 3D LUT look.</i>, or for a look that adds a LUT to its base, <i>With a 3D LUT.</i> (with LUTs off: <i>Its
 3D LUT is off: base look only.</i>). With the <i>pentax</i> set, the entries describe the camera's own looks.</p>
 
@@ -980,10 +1003,20 @@ href="#ch13-apps">More Apps &amp; Tools</a>). Without them the entry says <i>fai
 restarting, and again for "out") and <i>DebugMode label</i> are on the settings tab: see <a
 href="#ch10">Settings &amp; USB</a>.</p>
 </section><section id="ch10" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
-<p class="lead">The settings tab holds the launcher's own settings. Every change is saved at once.</p>
+<p class="lead">The settings tab holds the settings for 3D LUTs, your own look set and the launcher itself. Every change is saved at once.</p>
 
 <h2 id="ch10-entries">The settings tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
+<tr><td>3D LUTs</td><td>on / off</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
+time per shot (<i>balanced</i>). Not supported by all looks. Works at once.</td></tr>
+<tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
+long you wait after a shot (<a href="#ch06-quality">LUT quality</a>). From the next shot. Only with <i>3D LUTs</i> on and a look that has a 3D LUT.</td></tr>
+<tr><td>Custom look set</td><td>OK: edit</td><td>Choose a look for each Custom Image preset, for the look set <i>custom</i>
+(<a href="#ch06-custom">Your own look set</a>).</td></tr>
+<tr><td>Look in EXIF</td><td>on / off (on)</td><td>Writes film, strength, look set and grain into each JPEG's Artist field, or
+into Copyright if Artist holds your name. If both are yours, nothing is written. A print paper other than the film's default is named too:
+<i>Portra 400/Crystal</i> (shortened if there is no room). Grain is the code of the presets list: <i>ws</i>, <i>wl</i>,
+<i>ss</i>, <i>sl</i>.</td></tr>
 <tr><td>Theme</td><td>electric mint, baby pink, plasma blue, signal yellow, midnight, mixed</td><td>The colours of the
 launcher (<a href="#ch05-themes">Menu themes</a>). Works at once.</td></tr>
 <tr><td>Mods at boot</td><td>on / off (off)</td><td>Apply the camera mods (entries tagged <i>restart</i>) at power-on.
@@ -999,10 +1032,6 @@ first.</td></tr>
 <tr><td>USB</td><td>debug / stock (debug); OK: connect</td><td>LEFT/RIGHT: with a USB cable in, the camera is a
 debug connection (PC DEBUG) or, with <i>stock</i>, a normal drive or PTP device. After a restart, with <i>Mods at
 boot</i> on. OK starts a PTP connection now, without a restart (the former <i>USB connect</i>).</td></tr>
-<tr><td>Look in EXIF</td><td>on / off (on)</td><td>Writes film, strength, look set and grain into each JPEG's Artist field, or
-into Copyright if Artist holds your name. If both are yours, nothing is written. A print paper other than the film's default is named too:
-<i>Portra 400/Crystal</i> (shortened if there is no room). Grain is the code of the presets list: <i>ws</i>, <i>wl</i>,
-<i>ss</i>, <i>sl</i>.</td></tr>
 <tr><td>KPx, board, uptime</td><td>to read</td><td>Version, board and uptime (<a href="#board">below</a>).</td></tr>
 <tr><td>Key tester</td><td>to read</td><td>Shows the buttons held (<a href="#keys">below</a>).</td></tr>
 </table>
@@ -1029,7 +1058,7 @@ not trust.</p>
 the card out and use a card reader.</p>
 </section><section id="ch11" class="chap"><h1><span class="tab">FILM GUIDE</span>Film Guide</h1>
 <p class="lead">What each look is, preset by preset and set by set, and which one to reach for. Looks marked
-<b>*</b> are 3D LUT looks: they need <i>looks › 3D LUTs</i> on, and show the camera's own look without it. Most of the other film looks add
+<b>*</b> are 3D LUT looks: they need <i>settings › 3D LUTs</i> on, and show the camera's own look without it. Most of the other film looks add
 a LUT to a base that also works alone.</p>
 
 <h2 id="ch11-how-simulated">How film is simulated</h2>
@@ -1268,17 +1297,17 @@ starts KPx, but no setting is saved and the camera cannot take pictures on it.</
 <i>KPHB</i> and <i>script</i> are at the top level of the card and the red label shows. Hold both buttons a moment,
 without touching the shutter button. Check that the camera has firmware 1.31: on any other version KPx does not
 start and the camera runs stock.</td></tr>
-<tr><td>The JPEGs look stock.</td><td>Re-select the Custom Image in the camera menu after changing the look set, strength or print paper. Keep
-Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
+<tr><td>The JPEGs look stock.</td><td>After a change of look set, strength or print paper, wait a few seconds once the launcher is closed; if in doubt, select
+another Custom Image and go back. Keep Shadow Correction on. Check <i>looks › Look set</i> and <i>Strength</i> (0 % is stock). A <b>*</b> look needs <i>3D
 LUTs</i> on.</td></tr>
 <tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
 again with the zip dropped on the web page, and copy the new <i>2-install</i>.</td></tr>
-<tr><td><i>Print paper</i> says <i>not available</i>.</td><td>The Custom Image in use has no colour negative, or the look set is not
+<tr><td><i>Print paper</i> says <i>not available</i>.</td><td>The Custom Image in use has no colour negative, or its look is not from
 <i>film</i> or <i>films 2</i>. <i>Not on this card</i>: build the looks again and copy the new <i>2-install</i>.</td></tr>
 <tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
 support page, for the right camera and version.</td></tr>
 <tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
-<tr><td>Each shot takes about 2.5 s longer.</td><td>That is the 3D LUT pass. Set <i>looks › LUT quality</i> to <i>fast</i>, or
+<tr><td>Each shot takes about 2.5 s longer.</td><td>That is the 3D LUT pass. Set <i>settings › LUT quality</i> to <i>fast</i>, or
 switch <i>3D LUTs</i> off for full speed.</td></tr>
 <tr><td>A mod does not work.</td><td>Switch <i>settings › Mods at boot</i> on and restart the camera.</td></tr>
 <tr><td>The camera behaves oddly after switching on a mod.</td><td>Switch the mod off in the launcher, or start once
@@ -1433,9 +1462,9 @@ your own risk; KPx never does this.</li>
 <tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
 <tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i>,
-<i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>PAPER2.CFG</i>, <i>LUTSIZE.CFG</i>, <i>GRAIN.CFG</i>,
+<i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>PAPER2.CFG</i>, <i>LUTSIZE.CFG</i>, <i>CUSTOM.CFG</i>, <i>GRAIN.CFG</i>,
 <i>EXIF.OFF</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
-mods at boot off, auto launch on, the hotkey, print papers, LUT quality, film grain, Look in EXIF off. Written by the launcher.</td></tr>
+mods at boot off, auto launch on, the hotkey, print papers, LUT quality, your own look set, film grain, Look in EXIF off. Written by the launcher.</td></tr>
 <tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
 <tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
 </table>

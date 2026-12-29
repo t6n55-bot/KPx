@@ -6,7 +6,7 @@
  *   - keys: the key tester sees what the page holds down (sim_hold);
  *   - apps: an overlay starts and stops, a full-screen app "runs" at once and the page is told (js_app);
  *   - the Custom Image: OK on a preset (looks tab) chooses it; at close (sim_close) the menu writes AGENT.IN
- *     `shell camctl_setci N`, as on the camera; here that sets it.
+ *     `shell camctl_setci N`, as on the camera; here that sets it. A changed look of the one in use: another, then back.
  */
 #include <stdint.h>
 #include <stdarg.h>
@@ -70,7 +70,7 @@ static int make(const char *path) {
 }
 
 static uint32_t ci = 1;   /* the camera's Custom Image, internal preset id (1 = Bright) */
-uint32_t sim_custom_image(void) { return ci; }
+__attribute__((export_name("sim_custom_image"))) uint32_t sim_custom_image(void) { return ci; }
 /* camctl_setci's N -> internal preset id (QEMU, fw 1.31; menu.c STYLE_SETCI) */
 static const uint8_t SETCI_ID[13] = {0, 1, 2, 3, 4, 8, 5, 7, 6, 11, 9, 12, 10};
 
@@ -241,7 +241,7 @@ __attribute__((export_name("sim_open"))) void sim_open(void) {
 __attribute__((export_name("sim_close"))) void sim_close(void) {
     if (s_open) {   /* as menu_session: the chosen papers and preset go to the camera at close */
         paper_apply();
-        ci_apply();
+        ci_apply(1);
     }
     s_open = 0;
 }
@@ -285,7 +285,7 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
         for (int i = 0; i < n_tabs; i++) {
             int tx = 8 + i * (tw + 5);
             if (x >= tx && x < tx + tw) {
-                if (i != s_tab) { s_tab = i; s_sel = -1; status[0] = 0; }
+                if (i != s_tab) { leave_page(); s_tab = i; s_sel = -1; status[0] = 0; }
                 else s_sel = -1;
                 draw(s_tab, s_sel);
                 return 1;
@@ -302,6 +302,7 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
         draw(s_tab, s_sel);
         return 1;
     }
+    if (rows[s_tab][i].kind == R_BACK || rows[s_tab][i].kind == R_PICK) { sim_key(K_OK); return 1; }
     sim_key(x >= VAL_X && x < 600 ? K_LEFT : x >= 600 ? K_RIGHT : K_OK);
     return 1;
 }

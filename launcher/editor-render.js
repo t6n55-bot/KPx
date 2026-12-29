@@ -15,11 +15,12 @@ function menuFill(model, text, view) {            // {placeholders} that the cam
     set: set ? set.value.options[SETIDS.indexOf(view.set)] : "",
   })[k] ?? all);
 }
-const PAPER_SETS = ["film", "films2"];   // the sets with colour negatives
-const SETIDS = ["film", "films2", "modern", "luts", "kf", "stock"];   // in the order of the look set's values
+const PAPER_SETS = ["film", "films2", "custom"];   // the sets with colour negatives
+// "custom" starts with the looks of "film"
+const SETIDS = ["film", "films2", "modern", "luts", "kf", "custom", "stock"];   // in the order of the look set's values
 
 /** the look of a preset row in a set; none: the camera's own */
-const lookOf = (row, set) => row.looks[set] && set !== "stock" ? row.looks[set] : null;
+const lookOf = (row, set) => (set !== "stock" && row.looks[set === "custom" ? "film" : set]) || null;
 
 /** an entry's name: its own setting, else as the launcher has it or as set for its kind */
 const nameItalic = (L, r) => r.italic ?? (r.kind === "preset" ? L.lookItalic : r.slant || L.labelItalic);
@@ -35,7 +36,7 @@ function menuDesc(model, row, view) {
     return (k.long || k.film) + ". " + k.desc;
   }
   if (row.id === "paper" && !PAPER_SETS.includes(view.set)) return row.noneDesc;
-  if (row.id === "paper" && view.set !== "film") {   // the text is for Bright's film in "film": the launcher names the set's own
+  if (row.id === "paper" && view.set === "films2") {   // the text is for Bright's film in "film": the launcher names the set's own
     const film = s => model.tabs.flatMap(t => t.rows).find(r => r.id === "preset:Bright")?.looks[s]?.film.split(" / ")[0];
     return film(view.set) ? row.desc.replace(film("film"), film(view.set)) : row.desc;
   }
@@ -61,7 +62,7 @@ function menuWrap(text, n) {
   return out;
 }
 
-/** a description in max lines: its note (the last line, on the 3D LUT or the default paper) is never cut off; it moves up beside the text,
+/** a description in max lines: its note (the last line, on 3D LUTs or the default paper) is never cut off; it moves up beside the text,
  * then the text loses its last words */
 function menuFit(text, n, max) {
   const at = /\n([^\n]*`3D LUT`[^\n]*|The `default` for [^\n]*)$/.exec(text)?.index ?? -1;   // the looks and the print paper have one
@@ -157,7 +158,8 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     const look = r.kind === "preset" ? lookOf(r, view.set) : null;
     const firstPreset = r.kind === "preset" && r === rows.find(q => q.kind === "preset");
     const check = r.kind === "overlay" || r.kind === "mod" ? false : r.kind === "preset" ? firstPreset : r.check;
-    const dim = r.kind === "mod" || (r.kind === "preset" && !look) || r.check === false || (r.id === "strength" && view.set === "stock") || (r.id === "paper" && !PAPER_SETS.includes(view.set));
+    const dim = r.kind === "mod" || (r.kind === "preset" && !look) || r.check === false || (r.id === "strength" && view.set === "stock") || (r.id === "paper" && !PAPER_SETS.includes(view.set))
+      || (r.id === "lutsize" && !lookOf(model.tabs.flatMap(t => t.rows).find(q => q.id === "preset:Bright"), view.set)?.lut);   // the preset in use has none
     const col = on ? th[C.bg] : th[dim ? C.dim : C.text];
     if (check !== undefined) {
       frame(68, y + mid, 83, y + mid + 15, 2, col, th[on ? C.bar : C.panel]);
@@ -210,6 +212,7 @@ function menuValue(model, row, view) {
   const v = row.value;
   if (row.id === "lookset") return v.options[SETIDS.indexOf(view.set)];
   if (row.id === "paper" && !PAPER_SETS.includes(view.set)) return row.none;
+  if (row.id === "customset") return v.options[view.set === "custom" ? 1 : 0];
   if (row.id === "theme") return (model.themes[view.theme] || model.themes[0]).name;
   return v.options ? v.options[v.show] : v.word ? model.common[v.word] : v.number;
 }

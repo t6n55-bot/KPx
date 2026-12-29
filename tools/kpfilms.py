@@ -325,6 +325,8 @@ def main(argv=None):
     look, txt = film_set(k / "FILMS", k / "PAPER",
                          ["KP film looks (Custom Image preset -> film). Shadow Correction must stay on. Select the preset after boot.",
                           "Presets not listed stay stock. RAM only: without the card files the camera is stock.", ""], FILMS, None, MONO)
+    # look set "custom": the agent fits a look's tone table to another preset with these (12 x 256 u16, by preset id)
+    (k / "FILMS" / "CURVES.BIN").write_bytes(b"".join(struct.pack("<256H", *curves[pid][1]) for pid in range(12)))
     (k / "LOOK.BIN").write_bytes(look)
     (k / "FILMS.TXT").write_text(txt)
     look, txt = film_set(k / "FILMS2", k / "PAPER2", ["KP film looks, films 2", ""], FILMS2, CROSS_NAME, MONO2)

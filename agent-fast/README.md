@@ -6,8 +6,9 @@ adds them to `AGENT-base.KPH`; the result is in `web/kp-card.zip`. Nothing is fl
     python3 agent-fast/build.py            # needs LLVM (clang, lld); writes agent-fast/AGENT.KPH
     python3 agent-fast/check.py            # needs: pip install unicorn numpy
 
-`AGENT-base.KPH` is the agent of KPx 0.95 with one change, `films2.patch`: it knows the look set *films 2*
-(`KPHB/FILMS2`). Apply the patch to its source and build it as before. `build.py` works with that one build of the agent only
+`AGENT-base.KPH` is the agent of KPx 0.95 with `looks.patch`: it knows the look sets *films 2* (`KPHB/FILMS2`) and *custom*
+(`KPHB/CUSTOM.CFG`: a look of any set for each preset). For *custom* it puts the look's colour matrix on the preset's own, and
+fits the look's tone table to the preset's tone curve (`KPHB/FILMS/CURVES.BIN`, written by `tools/build_looks.py`). Apply the patch to its source and build it as before. `build.py` works with that one build of the agent only
 and checks its SHA-256.
 
 ## What it does
@@ -38,8 +39,8 @@ The smaller grain table changes brightness by 1 level of 255 at most. Strength a
 
 `check.py` runs the old and the new code in an ARM emulator, with the agent moved in memory as the loader does it. *precise*
 must equal the old loop byte for byte; *balanced* and *fast* must equal the same rounding done in numpy. It also covers the
-switch between the sizes, the setting file, and a still without memory for the table. `check.py fast` runs one part
-(`none`, `balanced`, `fast`, `precise`, `other`).
+switch between the sizes, the setting file, a still without memory for the table, and the tone tables of *custom* (against
+`tools/kpfilms.py`). `check.py fast` runs one part (`none`, `balanced`, `fast`, `precise`, `custom`, `other`).
 
 GPL-2.0, like the agent.
 

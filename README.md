@@ -17,10 +17,10 @@ command. The download contains code only.
 
 | | |
 |---|---|
-| ![The looks tab, mixed theme](images/launcher-looks-mixed.png) | ![The mods tab, mixed theme](images/launcher-mods-mixed.png) |
-| ![The settings tab, mixed theme](images/launcher-settings-mixed.png) | ![The end of the modern look set, midnight theme](images/launcher-looks-modern-midnight.png) |
+| ![The looks tab, mixed theme](images/launcher-looks-mixed.png) | ![The settings tab, mixed theme](images/launcher-settings-mixed.png) |
+| ![The mods tab, mixed theme](images/launcher-mods-mixed.png) | ![The end of the modern look set, midnight theme](images/launcher-looks-modern-midnight.png) |
 
-The launcher's screens, rendered from its own code: looks, mods and settings in the mixed theme, and the end of the
+The launcher's screens, rendered from its own code: looks, settings and mods in the mixed theme, and the end of the
 modern look set in midnight.
 
 **Try the launcher** in your browser: [t6n55-bot.github.io/KPx/launcher](https://t6n55-bot.github.io/KPx/launcher/),
@@ -123,25 +123,26 @@ menu if you used them.
 
 The launcher is called **KPx**. Hold **AF mode + +/-** to open it; settings › hotkey can change it to GREEN with AF/AE-L, Fx1, Fx2, Fx3 (+/-) or MENU (in Hyper P and M, GREEN resets the exposure). It opens with the tab bar selected: **LEFT/RIGHT**
 change the tab, DOWN goes to the entries. UP and DOWN go round: from the last entry on to the tab bar, and UP from the
-tab bar to the last entry. On an entry, OK runs or toggles and LEFT/RIGHT change a value. The rear wheel does the same
-as UP/DOWN, the front wheel the same as LEFT/RIGHT. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
+tab bar to the last entry. On an entry, OK runs or toggles and LEFT/RIGHT change a value. The front wheel does the same
+as UP/DOWN, the rear wheel the same as LEFT/RIGHT. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
-- **looks**: look set, strength, 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), print paper (sets film and films 2, for the
-  Custom Image in use: *default* or one of seven other papers for its colour negative); below them the look of each Custom Image preset with a description. OK
+- **looks**: look set, strength, print paper (for the colour negative of the Custom Image in use: *default* or one of seven
+  other papers); below them the look of each Custom Image preset with a description. OK
   on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a 3D LUT look. LEFT/RIGHT on a
   preset set its film grain (off, weak or strong, small or large; JPEGs only).
+- **settings**: 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), the custom look set (below) and Look in EXIF; then
+  menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
+  the hotkey (AF mode + +/-, or GREEN with AF/AE-L, Fx1, Fx2, Fx3 or MENU), the DebugMode label, USB; at the end the board and a key tester.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start. What drives the focus motor, the stabiliser or the movie
   encoder (Fine focus, Focus stack, Star AF, Astrotracer T3, MJPEG video, the AF speed, focus limit, bitrate and
   AstroTracer mods) is untested on a camera: a red *Untested! Proceed with caution!* box asks first (cancel / ok).
-- **settings**: menu theme, mods at boot, auto launch (opens the menu by itself after power-on; off by default),
-  the hotkey (AF mode + +/-, or GREEN with AF/AE-L, Fx1, Fx2, Fx3 or MENU), the DebugMode label, USB, Look in EXIF; at the end the board and a key tester.
 
 A **crash** tab shows only after an error.
 
-Menu themes (settings tab, first entry): electric mint, baby pink, plasma blue, signal yellow, midnight and mixed (looks
-blue, mods mint, settings yellow, crash pink). Each card you build gets the web page's theme, picked at random: mint,
+Menu themes (settings tab): electric mint, baby pink, plasma blue, signal yellow, midnight and mixed (looks
+blue, settings yellow, mods mint, crash pink). Each card you build gets the web page's theme, picked at random: mint,
 pink, blue or mixed.
 
 **Apps** (mods tab, from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw)): Histogram, Tone curve
@@ -214,13 +215,13 @@ Twelve more films are in the set `films 2`:
 
 Each look has two layers.
 
-**Without 3D LUT** (looks tab, entry **3D LUTs** off): the camera's own image processing does the look, at no extra shooting time.
+**Without 3D LUT** (settings tab, entry **3D LUTs** off): the camera's own image processing does the look, at no extra shooting time.
 It is an approximation of the film.
 
 **With 3D LUT** (entry **3D LUTs** on, the default): a small correction table is applied to each still before the JPEG is written, for a
 closer match. It does not affect live view.
 
-**LUT quality** (looks tab) sets how exactly the LUT's colours are kept, and how long you wait. It works from the next shot:
+**LUT quality** (settings tab) sets how exactly the LUT's colours are kept, and how long you wait. It works from the next shot, and only with 3D LUTs on and a look that has a 3D LUT:
 
 | Value | Extra time per shot | Colours |
 |---|---|---|
@@ -237,7 +238,8 @@ Only share LUTs whose licence allows it.
 
 ## Look sets and strength
 
-Looks tab, entry 1 **Look set**, entry 2 **Strength** (LEFT/RIGHT). Then re-select the Custom Image in the camera menu to apply. Strength
+Looks tab, entry 1 **Look set**, entry 2 **Strength** (LEFT/RIGHT). When you close the launcher, it loads the Custom Image in use again
+(it switches to another preset and back, a few seconds), so the new look is there at once. Strength
 blends from the camera's own look (0 %) to the full set (100 %). The camera starts with `film` at 100 %. Only the sets
 you built are offered. The name in brackets is the one the launcher shows.
 
@@ -247,6 +249,7 @@ you built are offered. The name in brackets is the one the launcher shows.
 - **Modern** (`modern`): punchier, less retro looks (table below).
 - **Special looks** (`pntx special`): the six looks of the Pentax KF (table below).
 - **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy.
+- **Custom** (`custom`): your own choice from all of these, preset by preset (below). It starts with the looks of `film`.
 
 | Custom Image | Modern | Special looks |
 |---|---|---|
@@ -263,6 +266,13 @@ you built are offered. The name in brackets is the one the launcher shows.
 | Monochrome | black and white, grade 4 punch | stock |
 | Cross Processing | Sunset Red colours, the camera's cross curves | stock |
 
+**Your own look set.** *settings › custom look set* lists the twelve Custom Image presets. LEFT/RIGHT step through the looks a preset
+can have, OK opens the whole list, sorted by set. The look set `custom` then shows your choice, with the strength, print paper and
+grain of the looks tab. A colour preset can have any colour look on the card; Monochrome only the black-and-white ones, and Cross
+Processing only those made for it. A look made for another preset is fitted to the new one's tone curve. The choice is kept in
+`KPHB/CUSTOM.CFG`. Looks built before this was added offer
+only the looks made for the same preset: build them again.
+
 **Film grain.** On a preset's row in the looks tab, LEFT/RIGHT set its grain: off, weak or strong, small or large.
 Each preset keeps its own (`KPHB/GRAIN.CFG`), on JPEGs only. Together with the camera's own sliders (INFO in the
 Custom Image menu: saturation, hue, key, contrast, sharpness) this makes a recipe per preset.
@@ -270,8 +280,7 @@ Custom Image menu: saturation, hue, key, contrast, sharpness) this makes a recip
 **Print paper.** *looks › print paper* prints the colour negative of the Custom Image in use on another paper: Endura Premier,
 Ektacolor Edge, Supra Endura, Portra Endura, Crystal Archive, Kodak 2383, Kodak 2393 or Ultra Endura. The colour negatives
 are Bright, Portrait, Muted, Bleach Bypass and Radiant in `film`; in `films 2` all but Vibrant, Monochrome and Cross
-Processing. *default* is the paper in the tables above. The looks change when the launcher closes; then re-select the
-Custom Image. Each set and preset keeps its own (`KPHB/PAPER.CFG`, `PAPER2.CFG`). Looks built before this
+Processing. *default* is the paper in the tables above. The looks change when the launcher closes. Each set and preset keeps its own (`KPHB/PAPER.CFG`, `PAPER2.CFG`). Looks built before this
 was added have no papers: build them again. `launcher/paper-check.mjs` compares every choice with looks built on that
 paper directly.
 

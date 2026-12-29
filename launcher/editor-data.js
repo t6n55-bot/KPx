@@ -105,15 +105,15 @@ const DEFAULT = {
    "star": "#ffd60a",
    "mix": [
     "blue",
-    "mint",
     "yellow",
+    "mint",
     "pink"
    ]
   }
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "d52a760b10f51c8c",
+ "menu": "b2ada8b6881acafd",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -153,6 +153,7 @@ const DEFAULT = {
        "modern",
        "luts",
        "pntx special",
+       "custom",
        "pentax"
       ],
       "show": 0
@@ -166,32 +167,6 @@ const DEFAULT = {
      "desc": "How much of the look is applied on top of the camera's own look.",
      "value": {
       "number": "100%"
-     }
-    },
-    {
-     "id": "luts",
-     "type": "entry",
-     "kind": "setting",
-     "label": "3D LUTs",
-     "desc": "Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!",
-     "check": true,
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "lutsize",
-     "type": "entry",
-     "kind": "setting",
-     "label": "LUT quality",
-     "desc": "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.",
-     "value": {
-      "options": [
-       "fast",
-       "balanced",
-       "precise"
-      ],
-      "show": 1
      }
     },
     {
@@ -636,6 +611,170 @@ const DEFAULT = {
    ]
   },
   {
+   "id": "settings",
+   "name": "settings",
+   "desc": "3D LUTs, your custom look set, theme and general settings, a key code displayer.",
+   "rows": [
+    {
+     "id": "luts",
+     "type": "entry",
+     "kind": "setting",
+     "label": "3D LUTs",
+     "desc": "Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!",
+     "check": true,
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "lutsize",
+     "type": "entry",
+     "kind": "setting",
+     "label": "LUT quality",
+     "desc": "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look.",
+     "value": {
+      "options": [
+       "fast",
+       "balanced",
+       "precise"
+      ],
+      "show": 1
+     }
+    },
+    {
+     "id": "customset",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Custom look set",
+     "desc": "Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks.",
+     "value": {
+      "options": [
+       "edit",
+       "in use"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "exif",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Look in EXIF",
+     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
+     "check": true,
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "theme",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Theme",
+     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
+     "value": {
+      "options": [
+       "electric mint",
+       "baby pink",
+       "plasma blue",
+       "signal yellow",
+       "midnight",
+       "mixed"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "boot",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Mods at boot",
+     "desc": "automatically apply the activated mods at power-on. \n\n",
+     "check": false,
+     "value": {
+      "word": "off"
+     }
+    },
+    {
+     "id": "launch",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Auto launch",
+     "desc": "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.",
+     "check": false,
+     "value": {
+      "word": "off"
+     }
+    },
+    {
+     "id": "hotkey",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Hotkey",
+     "desc": "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n{hotkey}. Works at once.",
+     "value": {
+      "options": [
+       "af mode + +/-",
+       "green+af/ae-l",
+       "green+fx1",
+       "green+fx2",
+       "green+fx3",
+       "green+menu"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "label",
+     "type": "entry",
+     "kind": "setting",
+     "label": "DebugMode label",
+     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
+     "tag": "restart",
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "usb",
+     "type": "entry",
+     "kind": "setting",
+     "label": "USB",
+     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
+     "tag": "restart",
+     "value": {
+      "options": [
+       "debug",
+       "stock"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "sec:board",
+     "type": "section",
+     "text": "board & keys"
+    },
+    {
+     "id": "about",
+     "type": "entry",
+     "kind": "setting",
+     "label": "KPx v0.97, board, uptime",
+     "desc": "KPx v0.97. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "slant": true
+    },
+    {
+     "id": "keys",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Key tester",
+     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE, PLAY, half-press close the menu).",
+     "slant": true,
+     "dimDesc": true
+    }
+   ]
+  },
+  {
    "id": "mods",
    "name": "mods",
    "desc": "Apps and camera mods by topic. \nApps start at once; mods apply at the next start, with mods at boot on. \n`Not fully tested on camera!`",
@@ -908,130 +1047,6 @@ const DEFAULT = {
    ]
   },
   {
-   "id": "settings",
-   "name": "settings",
-   "desc": "Theme and general settings, a key code displayer.",
-   "rows": [
-    {
-     "id": "theme",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Theme",
-     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
-     "value": {
-      "options": [
-       "electric mint",
-       "baby pink",
-       "plasma blue",
-       "signal yellow",
-       "midnight",
-       "mixed"
-      ],
-      "show": 0
-     }
-    },
-    {
-     "id": "boot",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Mods at boot",
-     "desc": "automatically apply the activated mods at power-on. \n\n",
-     "check": false,
-     "value": {
-      "word": "off"
-     }
-    },
-    {
-     "id": "launch",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Auto launch",
-     "desc": "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.",
-     "check": false,
-     "value": {
-      "word": "off"
-     }
-    },
-    {
-     "id": "hotkey",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Hotkey",
-     "desc": "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n{hotkey}. Works at once.",
-     "value": {
-      "options": [
-       "af mode + +/-",
-       "green+af/ae-l",
-       "green+fx1",
-       "green+fx2",
-       "green+fx3",
-       "green+menu"
-      ],
-      "show": 0
-     }
-    },
-    {
-     "id": "label",
-     "type": "entry",
-     "kind": "setting",
-     "label": "DebugMode label",
-     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
-     "tag": "restart",
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "usb",
-     "type": "entry",
-     "kind": "setting",
-     "label": "USB",
-     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
-     "tag": "restart",
-     "value": {
-      "options": [
-       "debug",
-       "stock"
-      ],
-      "show": 0
-     }
-    },
-    {
-     "id": "exif",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Look in EXIF",
-     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
-     "check": true,
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "sec:board",
-     "type": "section",
-     "text": "board & keys"
-    },
-    {
-     "id": "about",
-     "type": "entry",
-     "kind": "setting",
-     "label": "KPx v0.97, board, uptime",
-     "desc": "KPx v0.97. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
-     "slant": true
-    },
-    {
-     "id": "keys",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Key tester",
-     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE, PLAY, half-press close the menu).",
-     "slant": true,
-     "dimDesc": true
-    }
-   ]
-  },
-  {
    "id": "crash",
    "name": "crash",
    "desc": "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
@@ -1060,8 +1075,11 @@ const DEFAULT = {
  "messages": {
   "restart": "saved: restart the camera to apply",
   "bootoff": "saved, but mods at boot is off (settings)",
-  "lookset": "look set changed: re-select Custom Image",
-  "strength": "strength changed: re-select Custom Image",
+  "lookset": "look set changed: loads at close",
+  "strength": "strength changed: loads at close",
+  "paper": "paper changed: loads at close",
+  "look": "look changed: loads at close",
+  "customsaved": "saved for the look set custom",
   "lutson": "3D LUTs on (now and after restart)",
   "lutsoff": "3D LUTs off (now and after restart)",
   "modson": "mods on after restart",
