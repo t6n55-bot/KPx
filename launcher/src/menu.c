@@ -89,10 +89,10 @@ static const char *const TAB_DESC[N_TAB_IDS] = {
 };
 /* The mods tab's topics, in this order; an app (APPS.INI cat=) or a mod (MOD_CAT) is in one of them, or on settings */
 enum { CAT_LIVE, CAT_FOCUS, CAT_ASTRO, CAT_MOVIE, CAT_IMAGE, CAT_TOOLS, N_CATS, CAT_SETTINGS = 0xFE, CAT_NONE = 0xFF };
-/* the list headings: the topics, then the presets (looks) and the board (settings) */
-enum { HEAD_PRESETS = N_CATS, HEAD_BOARD, N_HEADS };
+/* the list headings: the topics, then the presets (looks) and the groups of the settings */
+enum { HEAD_PRESETS = N_CATS, HEAD_BOARD, HEAD_CAMERA, HEAD_MENU, N_HEADS };
 static const char *const CAT_NAME[N_HEADS] = {"live view", "focus & af", "astro", "movie", "image", "tools",
-                                              "custom image presets", "board & keys"};
+                                              "custom image presets", "board & keys", "camera", "menu"};
 static int n_tabs;   /* 4 while there is a crash record (or was, at open), else 3 */
 
 typedef struct {
@@ -1600,10 +1600,8 @@ static void build_rows(void) {
     add_row(TAB_SETTINGS, R_LUTSIZE, 0);
     add_row(TAB_SETTINGS, R_CUSTOM, 0);
     add_row(TAB_SETTINGS, R_EXIF, 0);
-    add_row(TAB_SETTINGS, R_THEME, 0);
+    add_row(TAB_SETTINGS, R_HEAD, HEAD_CAMERA);   /* the label and USB need mods at boot */
     add_row(TAB_SETTINGS, R_MASTER, 0);
-    add_row(TAB_SETTINGS, R_AUTO, 0);
-    add_row(TAB_SETTINGS, R_HOTKEY, 0);
     add_row(TAB_SETTINGS, R_DEBUG, MOD_DEBUG);
     /* USB: one row for the USB as stock mod (LEFT/RIGHT, at the next start) and the USB connect app (OK, now) */
     usb_app = -1;
@@ -1614,6 +1612,10 @@ static void build_rows(void) {
         if (apps[i].cat == CAT_SETTINGS && i != usb_app) add_row(TAB_SETTINGS, R_APP, i);
     for (int m = 0; m < N_MODS; m++)
         if (MOD_CAT[m] == CAT_SETTINGS && m != MOD_USB) add_row(TAB_SETTINGS, R_MOD, m);
+    add_row(TAB_SETTINGS, R_HEAD, HEAD_MENU);
+    add_row(TAB_SETTINGS, R_AUTO, 0);
+    add_row(TAB_SETTINGS, R_HOTKEY, 0);
+    add_row(TAB_SETTINGS, R_THEME, 0);
     add_row(TAB_SETTINGS, R_HEAD, HEAD_BOARD);
     add_row(TAB_SETTINGS, R_BOARD, 0);
     add_row(TAB_SETTINGS, R_KEYS, 0);
@@ -2021,7 +2023,7 @@ static void draw_rows(int tab, int sel) {
             setting(y, "LUT quality", LUTSIZE_LABEL[lut_size], lut_on && k >= 0 && (film_lut[k] || film_lut_only[k]) ? c : off);
             break;
         }
-        case R_CUSTOM: setting(y, "Custom look set", style_set == STYLE_CUSTOM ? "in use" : "edit", c); break;
+        case R_CUSTOM: setting(y, "Custom look set", "edit", c); break;
         case R_BACK: label(100, y, "back", c, 2); break;
         case R_CUST:
         case R_PICK: {   /* a preset and its look; or a look that can be chosen, "*" in front: a 3D LUT alone */

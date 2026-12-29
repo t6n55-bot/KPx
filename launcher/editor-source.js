@@ -59,7 +59,7 @@ function editorSource(model, DEF, SOURCES, Source) {
       if (v === def.value.options[i] || row.id === "theme") return;
       limit(`${row.id}, value`, v, 20);
       if (row.id === "lookset") item("STYLE_LABEL", [1, 2, 3, 4, 5, 6, 0][i], v);
-      else if (row.id === "customset") patch('style_set == STYLE_CUSTOM ? "in use" : "edit"', i ? '"in use"' : '"edit"', enc(v));
+      else if (row.id === "customset") patch('"Custom look set", "edit"', '"edit"', enc(v));
       else if (row.id === "lutsize") item("LUTSIZE_LABEL", i, v);
       else if (row.id === "hotkey") item("HK_NAME", i, v);
       else if (row.id === "usb") patch('mod_on[MOD_USB] ? "stock" : "debug"', i ? '"stock"' : '"debug"', enc(v));

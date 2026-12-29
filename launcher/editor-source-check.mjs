@@ -97,7 +97,7 @@ function texts(m) {
     ["launch", "Open at start"], ["hotkey", "Shortcut"], ["usb", "Cable"], ["label", "Debug label"], ["keys", "Buttons"]]) row(m, id).label = name;
   row(m, "theme").desc = "Colours of this menu."; row(m, "usb").value.options = ["host", "plain"];
   row(m, "lutsize").value.options = ["quick", "medium", "exact"]; row(m, "lutsize").desc = "How exact the `3D LUT` is.\nNot for every `3D LUT` look.";
-  row(m, "customset").value.options = ["change", "active"];
+  row(m, "customset").value.options = ["change"];
   Object.assign(m.common, { version: "Mine 2.0", on: "yes", off: "no", tagMod: "reboot", stock: "none", hint: "left/right: move   down: pick" });
   Object.assign(m.dialog, { title: "Careful!", line1: "New and unproven.", ok: "go", cancel: "back" });
   m.messages.bootoff = "kept, but Mods on boot is off";

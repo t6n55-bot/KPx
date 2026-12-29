@@ -116,6 +116,20 @@ function from097c(m) {
   const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
   if (about) { about.label = about.label.replace(/^KPx v0\.\d+,/, "KPx v0.99,"); about.desc = about.desc.replace("KPx v0.97.", "KPx v0.99."); }
   if (m.common.version === "v0.97  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "986f1c96d0d774cf";                   // from099 goes on
+}
+
+/** a file made for the first editor of KPx 0.99, in place: the settings are in groups, unless the file has an order of its own;
+ *  "Custom look set" always says the same */
+function from099(m) {
+  const settings = m.tabs.find(t => t.id === "settings"), now = DEFAULT.tabs.find(t => t.id === "settings").rows;
+  const row = settings?.rows.find(r => r.id === "customset");
+  if (row?.value?.options) Object.assign(row.value, { options: row.value.options.slice(0, 1), show: 0 });
+  const was = "luts,lutsize,customset,exif,theme,boot,launch,hotkey,label,usb,sec:board,about,keys", known = r => now.some(d => d.id === r.id);
+  if (settings?.rows.filter(known).map(r => r.id).join() === was) {
+    const own = settings.rows.filter(r => !known(r));   // apps on this tab: below USB, as in the launcher
+    settings.rows = now.flatMap(d => [settings.rows.find(r => r.id === d.id) || copyOf(d), ...(d.id === "usb" ? own : [])]);
+  }
   m.menu = DEFAULT.menu;
 }
 
@@ -139,6 +153,7 @@ function upgrade(m) {
   if (m.menu === "d52a760b10f51c8c") from097(m);
   if (m.menu === "b2ada8b6881acafd") from097b(m);
   if (m.menu === "12e024915ee1a417") from097c(m);
+  if (m.menu === "986f1c96d0d774cf") from099(m);
   return m;
 }
 

@@ -115,7 +115,7 @@ for (let tab = 0; tab < 3; tab++) {
     new Uint8Array(s.memory.buffer, s.sim_io(), 300).set(Buffer.from(K + f + "\0")); return s.sim_get() >= 0;
   };
   const go = (tab, row) => { const s = boot(); for (let i = 0; i < tab; i++) s.sim_key(INFO); while (s.sim_sel() !== row) s.sim_key(DOWN); return s; };
-  for (const [tab, row] of [[0, 0], [0, 1], [0, 2], [1, 1], [1, 4], [1, 7]]) {   // set, strength, paper; quality, theme, hotkey
+  for (const [tab, row] of [[0, 0], [0, 1], [0, 2], [1, 1], [1, 10], [1, 11]]) {   // set, strength, paper; quality, hotkey, theme
     const s = go(tab, row), was = Uint32Array.from(frame(s)), changed = () => frame(s).some((v, i) => v !== was[i]);
     s.sim_key(OK); assert.ok(!changed(), `OK on tab ${tab}, row ${row}`);
     s.sim_key(row === 1 && !tab ? LEFT : RIGHT); assert.ok(changed(), `LEFT/RIGHT on tab ${tab}, row ${row}`);
@@ -124,7 +124,7 @@ for (let tab = 0; tab < 3; tab++) {
   s.sim_key(LEFT); assert.ok(has(s, "LUT.OFF")); s.sim_key(LEFT); assert.ok(has(s, "LUT.OFF"));
   s.sim_key(RIGHT); assert.ok(!has(s, "LUT.OFF")); s.sim_key(OK); assert.ok(has(s, "LUT.OFF"));
   s.sim_wheel(REAR, 1); assert.ok(!has(s, "LUT.OFF"));
-  const label = go(1, 8), shot = () => Buffer.from(Uint32Array.from(frame(label)).slice(720 * 90, 720 * 320).buffer), on = shot();   // DebugMode label
+  const label = go(1, 6), shot = () => Buffer.from(Uint32Array.from(frame(label)).slice(720 * 90, 720 * 320).buffer), on = shot();   // DebugMode label
   label.sim_key(RIGHT); assert.ok(shot().equals(on)); label.sim_key(LEFT); const off = shot(); assert.ok(!off.equals(on));
   label.sim_key(LEFT); assert.ok(shot().equals(off)); label.sim_key(OK); assert.ok(shot().equals(on));
   // overlays: RIGHT starts, LEFT stops, neither does it twice

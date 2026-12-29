@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "986f1c96d0d774cf",
+ "menu": "d99be1e2df0d230c",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -649,8 +649,7 @@ const DEFAULT = {
      "desc": "Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks.",
      "value": {
       "options": [
-       "edit",
-       "in use"
+       "edit"
       ],
       "show": 0
      }
@@ -667,22 +666,9 @@ const DEFAULT = {
      }
     },
     {
-     "id": "theme",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Theme",
-     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
-     "value": {
-      "options": [
-       "electric mint",
-       "baby pink",
-       "plasma blue",
-       "signal yellow",
-       "midnight",
-       "mixed"
-      ],
-      "show": 0
-     }
+     "id": "sec:camera",
+     "type": "section",
+     "text": "camera"
     },
     {
      "id": "boot",
@@ -694,6 +680,38 @@ const DEFAULT = {
      "value": {
       "word": "off"
      }
+    },
+    {
+     "id": "label",
+     "type": "entry",
+     "kind": "setting",
+     "label": "DebugMode label",
+     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
+     "check": true,
+     "tag": "restart",
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "usb",
+     "type": "entry",
+     "kind": "setting",
+     "label": "USB",
+     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
+     "tag": "restart",
+     "value": {
+      "options": [
+       "debug",
+       "stock"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "sec:menu",
+     "type": "section",
+     "text": "menu"
     },
     {
      "id": "launch",
@@ -725,28 +743,19 @@ const DEFAULT = {
      }
     },
     {
-     "id": "label",
+     "id": "theme",
      "type": "entry",
      "kind": "setting",
-     "label": "DebugMode label",
-     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
-     "check": true,
-     "tag": "restart",
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "usb",
-     "type": "entry",
-     "kind": "setting",
-     "label": "USB",
-     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
-     "tag": "restart",
+     "label": "Theme",
+     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
      "value": {
       "options": [
-       "debug",
-       "stock"
+       "electric mint",
+       "baby pink",
+       "plasma blue",
+       "signal yellow",
+       "midnight",
+       "mixed"
       ],
       "show": 0
      }
