@@ -1,6 +1,7 @@
 <h1>Film Guide</h1>
 <p class="lead">What each look is, preset by preset and set by set, and which one to reach for. Looks marked
-<b>*</b> are 3D LUT looks: they need <i>looks › 3D LUTs</i> on, and show the camera's own look without it.</p>
+<b>*</b> are 3D LUT looks: they need <i>looks › 3D LUTs</i> on, and show the camera's own look without it. Most of the other film looks add
+a LUT to a base that also works alone.</p>
 
 <h2 id="how-simulated">How film is simulated</h2>
 <p>A film look has two parts: how the film turns light into colour and density, and how that is printed or viewed.
@@ -99,8 +100,8 @@ The descriptions follow the film pack's data, averaged over the five films of th
 <p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
 <table>
 <tr><th>Custom Image</th><th>Look</th><th>Character</th></tr>
-<tr><td>Bright</td><td>Warm Gold *</td><td>A warm golden cast over everything.</td></tr>
-<tr><td>Natural</td><td>Rich *</td><td>Deep, dense colour.</td></tr>
+<tr><td>Bright</td><td>Warm Gold</td><td>A warm golden cast over everything.</td></tr>
+<tr><td>Natural</td><td>Rich</td><td>Deep, dense colour.</td></tr>
 <tr><td>Portrait</td><td>Soft Punch</td><td>Gentle contrast with a little more colour. Kind to people.</td></tr>
 <tr><td>Landscape</td><td>Forest Green</td><td>Rich greens and earthy tones.</td></tr>
 <tr><td>Vibrant</td><td>Sunset Red</td><td>Warm reds and oranges, glowing evening light.</td></tr>
@@ -110,12 +111,13 @@ The descriptions follow the film pack's data, averaged over the five films of th
 <tr><td>Bleach Bypass</td><td>Cinema</td><td>Muted, filmic colour with soft contrast.</td></tr>
 <tr><td>Reversal Film</td><td>FOV Classic Yellow</td><td>A warm, nostalgic yellow cast.</td></tr>
 <tr><td>Monochrome</td><td>B&amp;W, grade 4 punch</td><td>Black and white on grade 4 paper: hard, punchy
-contrast.</td></tr>
+contrast. The Filter Effect still works.</td></tr>
 <tr><td>Cross Processing</td><td>Sunset Red colours</td><td>Sunset red colours on the camera's cross-processing curves:
 shifted, surreal tones.</td></tr>
 </table>
 <p>Warm Gold, Rich and 709 Look are built only by the command-line build with Rust installed
-(<a href="ch04.xhtml">Building Looks on Your Computer</a>). From the web page these three presets stay stock. Most
+(<a href="ch04.xhtml">Building Looks on Your Computer</a>). From the web page these three presets stay stock.
+Warm Gold and Rich add a 3D LUT to their base; the other modern looks have none. Most
 modern looks come from the Sigma project; Soft Punch, Clean Punch and the black and white are KPx's own.</p>
 
 <h2 id="kf">The special looks (pntx special)</h2>

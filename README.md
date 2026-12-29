@@ -148,7 +148,7 @@ pink, blue or mixed.
 and Subject tracker for live view; Focus stack, Fine focus and AF point H/V; Star full width half max, Star AF, Astrotracer T3 and
 Astro process; MJPEG video (up to 3K, slow motion); Grad ND; Fx while pressed, User box and Doom; on the settings
 tab, USB (stock or debug at the next start; OK connects now). Doom's files are not included: put your own build as `KPHB/APPS/DOOM.KPH` and the shareware
-`DOOM1.WAD` as `KPHB/DOOM1.WAD` on the card (manual, chapter 12). Apps tagged *on/off* are overlays: OK starts and stops them, one at a time, and they show in live view.
+`DOOM1.WAD` as `KPHB/DOOM1.WAD` on the card (manual, *More Apps & Tools*). Apps tagged *on/off* are overlays: OK starts and stops them, one at a time, and they show in live view.
 Apps tagged *run* take the screen until you leave them. Most are tested in the emulator, not all on a camera; Focus
 stack, Fine focus, Star AF and Astrotracer T3 drive the focus motor or the stabiliser.
 

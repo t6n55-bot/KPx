@@ -230,6 +230,17 @@ def tab_svg(active, tabdir):
     return p.as_uri()
 
 
+def tab_strip(active, tabdir):
+    """the thumb index of a chapter: the strip, with a link on each tab to the tab's first chapter"""
+    h = (TAB_H - GAP * (len(TABS) - 1)) / len(TABS)
+    first = {}
+    for n in CH[1:]:
+        first.setdefault(TAB_OF[n], n)
+    links = "".join(f'<a href="#{first[i]}" title="{esc(name)}" style="top: {i * (h + GAP):.2f}mm; height: {h:.2f}mm"></a>'
+                    for i, name in enumerate(TABS))
+    return f'<div class="tabs"><img src="{tab_svg(active, tabdir)}" alt=""/>{links}</div>'
+
+
 PRINT_CSS = f"""
 @page {{ size: 148mm 210mm; margin: 16mm 15mm 16mm 12mm;
   @top-left {{ content: string(chap); font: 7.5pt Arial, sans-serif; color: #444; }}
@@ -265,6 +276,10 @@ ol.steps > li::before {{ content: counter(st); position: absolute; left: -6mm; t
 .figs > .lcd:first-child {{ padding-left: 0; }} .figs > .lcd:last-child {{ padding-right: 0; }}
 .lcd img {{ border-radius: 1.6mm; }}
 .screen {{ font-size: 7pt; border-radius: 1.6mm; break-inside: avoid; }}
+/* the thumb index: a running element, so that its links work on every page */
+.tabs {{ position: running(tabs); width: {TAB_W}mm; height: {TAB_H}mm; margin: 0 0 0 auto; }}
+.tabs img {{ display: block; width: {TAB_W}mm; height: {TAB_H}mm; }}
+.tabs a {{ position: absolute; right: 0; width: {TAB_W}mm; }}
 section.cover {{ page: cover; }}
 /* the cover: the e-reader cover's design at A5 */
 section.cover, div.cover {{ background: #000; color: #fff; width: 148mm; height: 210mm; position: relative; padding: 0;
@@ -294,11 +309,12 @@ a {{ color: #000; text-decoration-color: {MINT}; }}
 def build_pdf(out):
     tabdir = tempfile.mkdtemp(prefix="kpx-tabs-")
     tab_pages = "".join(
-        f"@page tab{i} {{ @right-middle {{ content: url('{tab_svg(i, tabdir)}'); width: 12mm; text-align: right; "
-        f"vertical-align: middle; }} }}\n" for i in range(len(TABS)))
+        f"@page tab{i} {{ @right-middle {{ content: element(tabs); width: 12mm; vertical-align: middle; }} }}\n"
+        for i in range(len(TABS)))
     chapters = []
     for n in CH[1:]:
-        chapters.append(f'<section id="{n}" class="chap" style="page: tab{TAB_OF[n]}">{merged(n)}</section>')
+        chapters.append(f'<section id="{n}" class="chap" style="page: tab{TAB_OF[n]}">'
+                        f'{tab_strip(TAB_OF[n], tabdir)}{merged(n)}</section>')
     cover = (f'<section class="cover"><div class="k">KP<i>x</i></div><div class="sub">{SUB}</div><div class="rule"></div>'
              f'<div class="man">USER\'S MANUAL</div><div class="fw">FOR PENTAX KP FIRMWARE 1.31 ONLY</div>'
              f'<div class="ed">PRINT EDITION · {EDITION.upper()} · KPx V{VERSION}</div></section>')
