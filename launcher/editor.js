@@ -138,6 +138,14 @@ function from099b(m) {
   const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
   if (about) { about.label = about.label.replace(/^KPx v0\.\d+,/, "KPx v1.0,"); about.desc = about.desc.replace("KPx v0.99.", "KPx v1.0."); }
   if (m.common.version === "v0.99  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "ec57d39f03e4ec42";                   // from100 goes on
+}
+
+/** a file made for the editor of KPx 1.0, in place: only the version changed, to 1.00 */
+function from100(m) {
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v1\.0,/, "KPx v1.00,"); about.desc = about.desc.replace("KPx v1.0.", "KPx v1.00."); }
+  if (m.common.version === "v1.0  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -163,6 +171,7 @@ function upgrade(m) {
   if (m.menu === "12e024915ee1a417") from097c(m);
   if (m.menu === "986f1c96d0d774cf") from099(m);
   if (m.menu === "d99be1e2df0d230c") from099b(m);
+  if (m.menu === "ec57d39f03e4ec42") from100(m);
   return m;
 }
 

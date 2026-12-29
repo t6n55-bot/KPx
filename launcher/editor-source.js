@@ -156,8 +156,8 @@ function editorSource(model, DEF, SOURCES, Source) {
     if (k === "version") {   // right-aligned, the header's rule ends before it
       const vx = 672 - 8 * v.length;
       patch('"v" KPX_VERSION "  fw 1.31"', '"v" KPX_VERSION "  fw 1.31"', enc(v));
-      patch("text(568, 14,", "568", String(vx));
-      patch("(unsaved ? 560 : 556) - hx", "556", String(vx - 12));
+      patch("text(560, 14,", "560", String(vx));
+      patch("(unsaved ? 560 : 548) - hx", "548", String(vx - 12));
     }
     else if (k === "on" || k === "off") {
       const src = SOURCES["menu.c"];
@@ -168,7 +168,7 @@ function editorSource(model, DEF, SOURCES, Source) {
     } else if (k === "tagMod") {
       patch('label(576, 6, "restart"', '"restart"', enc(v));   // the header's mark: right-aligned too
       patch('label(576, 6, "restart"', "576", String(688 - 16 * v.length));
-      patch("(unsaved ? 560 : 556) - hx", "560", String(672 - 16 * v.length));
+      patch("(unsaved ? 560 : 548) - hx", "560", String(672 - 16 * v.length));
       for (const m of SOURCES["menu.c"].matchAll(/label\(628, y \+ 8, "restart"/g)) {
         const start = m.index + m[0].indexOf('"');
         put({ file: "menu.c", start, end: start + 9 }, enc(v));

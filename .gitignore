@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
-.claude/
 
 # Copyrighted firmware / third-party material
 *.bin
