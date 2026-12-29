@@ -49,7 +49,7 @@ the same menu program as on the camera, with every tab, entry and theme.
     shortened to fit. A print paper that is not the film's default is named after the film (*Portra 400/Crystal*).
 - While the card's agent runs, plugging in USB switches the camera to a mode in which the connected computer can
   read and write the camera's memory. Do not connect it to a computer you do not trust.
-- Charge the battery. Any SD card with about 4 MB free will do; your photos can stay on it.
+- Charge the battery. Any SD card with about 16 MB free will do; your photos can stay on it.
 
 ## Install
 
@@ -127,7 +127,7 @@ tab bar to the last entry. On an entry, OK runs or toggles and LEFT/RIGHT change
 as UP/DOWN, the front wheel the same as LEFT/RIGHT. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
-- **looks**: look set, strength, 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), print paper (film set, for the
+- **looks**: look set, strength, 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), print paper (sets film and films 2, for the
   Custom Image in use: *default* or one of seven other papers for its colour negative); below them the look of each Custom Image preset with a description. OK
   on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a 3D LUT look. LEFT/RIGHT on a
   preset set its film grain (off, weak or strong, small or large; JPEGs only).
@@ -169,31 +169,48 @@ python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw --out /
 | Option | What you supply | What it gives |
 |---|---|---|
 | `--kp` (needed) | Pentax KP firmware 1.31 update file, from Ricoh | the camera's own looks, the base of every set |
-| `--sigma` (needed) | a clone of [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw) (tested with `e15757f` and `9ae4b6e`) | `film`, and most of `modern` |
+| `--sigma` (needed) | a clone of [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw) (tested with `e15757f` and `9ae4b6e`) | `film`, `films 2`, and most of `modern` |
 | `--kf` | Pentax KF firmware 1.33 update file, from Ricoh | the special looks |
-| `--luts` | your Photoshop folder, or its `Presets/3DLUTs` folder | the `luts` set: ten film LUTs |
+| `--luts` | your Photoshop folder, or its `Presets/3DLUTs` folder | the `luts` set: ten film LUTs; and the LUTs on Natural, Vibrant and Cross Processing of `film` |
 | Rust 1.88+ installed | `cargo` | three more presets of `modern` (Natural, Bright, Flat); without it they stay stock |
 
 Whether your licence allows converting Photoshop's LUTs for your own camera is for you to check.
 
 ## The film simulations
 
-In the order of the camera's Custom Image menu:
+The set `film`, in the order of the camera's Custom Image menu:
 
 | Custom Image | Film / paper |
 |---|---|
 | Bright | Kodak Gold 200 / Ektacolor Edge |
-| Natural | Kodak Vision3 250D / 2383 print |
+| Natural | stock (with `--luts`: Kodak 5218 / 2383, LUT only) |
 | Portrait | Kodak Portra 400 / Portra Endura |
 | Landscape | Fuji Velvia 100 |
-| Vibrant | Kodak Ektachrome 100 |
+| Vibrant | stock (with `--luts`: Fuji F125 / Kodak 2395, LUT only) |
 | Radiant | Kodak Ektar 100 / Supra Endura |
 | Muted | Fuji Pro 400H / Crystal Archive |
 | Flat | Fuji Provia 100F |
 | Bleach Bypass | Kodak Vision3 500T / 2383 print |
 | Reversal Film | Kodak Kodachrome 64 |
 | Monochrome | Kodak Tri-X 400 (D-76) on grade 3 paper |
-| Cross Processing | Kodak Ektachrome 100, cross-processed: its colours on the camera's own cross curves; each shot can differ |
+| Cross Processing | stock (with `--luts`: Fuji ETERNA 250D / Kodak 2395, LUT only) |
+
+Twelve more films are in the set `films 2`:
+
+| Custom Image | Film / paper |
+|---|---|
+| Bright | Kodak UltraMax 400 / Ektacolor Edge |
+| Natural | Kodak Vision3 250D / 2383 print |
+| Portrait | Kodak Portra 160 / Portra Endura |
+| Landscape | Fuji Superia X-TRA 400 / Crystal Archive |
+| Vibrant | Kodak Ektachrome 100 |
+| Radiant | Kodak Verita 200D / Endura Premier |
+| Muted | Fuji C200 / Crystal Archive |
+| Flat | Kodak Portra 800 / Portra Endura |
+| Bleach Bypass | Kodak Vision3 200T / 2383 print |
+| Reversal Film | Kodak Vision3 50D / 2393 print |
+| Monochrome | Kodak Double-X 5222 on grade 2 paper |
+| Cross Processing | Kodak Ektachrome 100, cross-processed: its colours on the camera's own cross curves, not measured from cross-processed film; each shot can differ |
 
 Each look has two layers.
 
@@ -225,7 +242,8 @@ blends from the camera's own look (0 %) to the full set (100 %). The camera star
 you built are offered. The name in brackets is the one the launcher shows.
 
 - **Pentax** (`pentax`): the camera's own looks.
-- **Film** (`film`): the film simulations above.
+- **Film** (`film`): the first table above.
+- **Film 2** (`films 2`): the second table above, twelve more films.
 - **Modern** (`modern`): punchier, less retro looks (table below).
 - **Special looks** (`pntx special`): the six looks of the Pentax KF (table below).
 - **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy.
@@ -249,10 +267,11 @@ you built are offered. The name in brackets is the one the launcher shows.
 Each preset keeps its own (`KPHB/GRAIN.CFG`), on JPEGs only. Together with the camera's own sliders (INFO in the
 Custom Image menu: saturation, hue, key, contrast, sharpness) this makes a recipe per preset.
 
-**Print paper.** *looks › print paper* prints the colour negative of the Custom Image in use (film set: Bright, Natural,
-Portrait, Muted, Bleach Bypass, Radiant) on another paper: Endura Premier, Ektacolor Edge, Supra Endura, Portra Endura, Crystal
-Archive, Kodak 2383, Kodak 2393 or Ultra Endura. *default* is the paper in the table above. The looks change when the
-launcher closes; then re-select the Custom Image. Each preset keeps its own (`KPHB/PAPER.CFG`). Looks built before this
+**Print paper.** *looks › print paper* prints the colour negative of the Custom Image in use on another paper: Endura Premier,
+Ektacolor Edge, Supra Endura, Portra Endura, Crystal Archive, Kodak 2383, Kodak 2393 or Ultra Endura. The colour negatives
+are Bright, Portrait, Muted, Bleach Bypass and Radiant in `film`; in `films 2` all but Vibrant, Monochrome and Cross
+Processing. *default* is the paper in the tables above. The looks change when the launcher closes; then re-select the
+Custom Image. Each set and preset keeps its own (`KPHB/PAPER.CFG`, `PAPER2.CFG`). Looks built before this
 was added have no papers: build them again. `launcher/paper-check.mjs` compares every choice with looks built on that
 paper directly.
 
@@ -264,7 +283,8 @@ paper directly.
   paper profiles.
 - Most of the modern set comes from the same project. Soft Punch and Clean Punch are KPx's own.
 - The special looks are read from the KF firmware file you supply.
-- The Tri-X look is this project's own: a simulated negative and print from datasheet values.
+- The black-and-white looks are this project's own: simulated negatives and prints. Tri-X uses datasheet values; the Double-X curve
+  is fitted to [Kodak's datasheet](https://www.kodak.com/content/products-brochures/Film/DOUBLEX-Technical-Data-EN.pdf), its grade 2 paper is this project's choice.
 - Film and paper names are trademarks of their owners and only say what a look imitates. No endorsement.
 
 The launcher and the loader are from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw) (GPL-2.0), with

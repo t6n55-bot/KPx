@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 IMAGES = HERE.parent / "images"
-VERSION = "0.96"
+VERSION = "0.97"
 EDITION = "December 2026"
 TITLE = "KPx: mods and film simulations for the Pentax KP"
 SUB = "Mods and film simulations for the Pentax KP"

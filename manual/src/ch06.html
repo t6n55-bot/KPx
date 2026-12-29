@@ -14,7 +14,7 @@ selected <b>look set</b>.</li>
 <h2 id="tab">The looks tab</h2>
 <table>
 <tr><th>Entry</th><th>Values</th><th>What it does</th></tr>
-<tr><td>Look set</td><td>pentax, film, modern, pntx special, luts</td><td>Which looks the presets get. Only the sets on
+<tr><td>Look set</td><td>pentax, film, films 2, modern, luts, pntx special</td><td>Which looks the presets get. Only the sets on
 the card are offered.</td></tr>
 <tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
 the camera's own look, 100 % the full set.</td></tr>
@@ -23,7 +23,7 @@ time per shot. Not supported by all looks. Works at once.</td></tr>
 <tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
 long you wait after a shot (<a href="#quality">below</a>). From the next shot. Has no effect with <i>3D LUTs</i> off.</td></tr>
 <tr><td>Print paper</td><td>default, or one of seven other papers</td><td>The paper the film of the Custom Image in use
-is printed on (<a href="#paper">below</a>). Only in the <i>film</i> set, for colour negatives.</td></tr>
+is printed on (<a href="#paper">below</a>). Only in the sets <i>film</i> and <i>films 2</i>, for colour negatives.</td></tr>
 </table>
 <p>Below these five entries the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes (<a href="ch07.xhtml">Custom Image Presets</a>).</p>
@@ -44,9 +44,9 @@ again). Only then does the camera take the new look.</li>
 power-on.</p>
 
 <h2 id="paper">Choosing the print paper</h2>
-<p>A colour negative gets its final colour and contrast from the paper it is printed on. Six looks of the <i>film</i> set
-are colour negatives: Bright, Natural, Portrait, Muted, Bleach Bypass and Radiant. Each can be printed on any of eight papers
-(<a href="ch11.xhtml#papers">Film Guide</a>).</p>
+<p>A colour negative gets its final colour and contrast from the paper it is printed on. Five looks of the <i>film</i> set
+are colour negatives: Bright, Portrait, Muted, Bleach Bypass and Radiant. In <i>films 2</i> it is all but Vibrant,
+Monochrome and Cross Processing. Each can be printed on any of eight papers (<a href="ch11.xhtml#papers">Film Guide</a>).</p>
 <ol class="steps">
 <li>In the looks tab, <span class="b">OK</span> on the preset, if it is not the Custom Image in use.</li>
 <li>On <i>Print paper</i>, press <span class="b">LEFT</span> or <span class="b">RIGHT</span>. <i>default</i> is the
@@ -54,7 +54,7 @@ film's usual paper. The console describes the paper.</li>
 <li>Close the launcher. Only then are the looks changed on the card; wait a moment before you switch the camera off.</li>
 <li>Re-select the Custom Image in the camera menu.</li>
 </ol>
-<p>Each preset keeps its own paper (<i>KPHB/PAPER.CFG</i>), and <i>Look in EXIF</i> names it if it is not the default. The
+<p>Each preset keeps its own paper, in each of the two sets (<i>KPHB/PAPER.CFG</i>, <i>PAPER2.CFG</i>), and <i>Look in EXIF</i> names it if it is not the default. The
 value is <i>not available</i> for slide films, black and white, the 3D LUT looks and the other look sets. A card built before the
 papers were added needs its looks built again.</p>
 
@@ -64,6 +64,8 @@ papers were added needs its looks built again.</p>
 <tr><td>Pentax</td><td>pentax</td><td>The camera's own looks.</td><td>Always there</td></tr>
 <tr><td>Film</td><td>film</td><td>Film simulations: colour negative, slide, cinema and black-and-white
 film.</td><td>KP firmware zip</td></tr>
+<tr><td>Film 2</td><td>films 2</td><td>Twelve more films: UltraMax, Portra 160 and 800, Superia, Vision3, Ektachrome,
+Double-X and others.</td><td>KP firmware zip</td></tr>
 <tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
 and more.</td><td>KP firmware zip</td></tr>
 <tr><td>Special looks</td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),

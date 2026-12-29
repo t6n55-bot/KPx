@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPx manual</title>
-<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.96.">
+<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v0.97.">
 <style>
 :root { --fg: #f2f2f2; --dim: #9a9a9a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; --panel: #141414; }
 html[data-theme="pink"] { --hi: #ff91a4; }
@@ -91,24 +91,24 @@ ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem;
 <div class="wrap">
 <nav class="side">
   <a class="logo" href="../">KP<em>x</em></a>
-  <div class="ver">manual · v0.96 · firmware 1.31 only</div>
+  <div class="ver">manual · v0.97 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
   <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Film Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li></ol>
 </nav>
 <main>
 <header class="top">
   <h1>KP<em>x</em> manual</h1>
-  <p>Mods and film simulations for the Pentax KP. Version 0.96, December 2026.</p>
+  <p>Mods and film simulations for the Pentax KP. Version 0.97, December 2026.</p>
   <div class="dl"><a href="KPx-Manual.pdf" download>PDF (A5)</a><a href="KPx-Manual.epub" download>EPUB</a>
     <a class="ghost" href="../">Build your card</a></div>
 </header>
 <section id="about" class="chap"><h1>About this manual</h1>
-<p><b>Unofficial community document.</b> This manual describes KPx v0.96, an open-source launcher, mod loader and
+<p><b>Unofficial community document.</b> This manual describes KPx v0.97, an open-source launcher, mod loader and
 set of film simulations for the Pentax KP (<a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>).
 It is not produced, reviewed or endorsed by any camera or software maker. It supplements, and does not replace, the
 camera's original operating manual. Using KPx is at your own risk: read <a href="#ch02">Read before you use
 it</a> first.</p>
-<p>Edition: December 2026, for KPx v0.96. Pentax KP with firmware <b>1.31 only</b>.</p>
+<p>Edition: December 2026, for KPx v0.97. Pentax KP with firmware <b>1.31 only</b>.</p>
 <div class="note">
 <p class="nt">KPx MAY HAVE CHANGED SINCE THIS MANUAL WAS WRITTEN</p>
 <ul>
@@ -136,10 +136,10 @@ it can start KPx from the card. You set it once per camera and can switch it off
 
 <h2 id="ch01-at-a-glance">Features at a glance</h2>
 <table><thead><tr><th>Area</th><th>What KPx adds</th><th>Chapter</th></tr></thead>
-<tr><td>Film simulations</td><td>Twelve Custom Image presets re-graded as film stocks: Kodak Gold, Portra, Ektar,
-Kodachrome, Ektachrome, Vision3, Tri-X; Fuji Velvia, Provia, Pro 400H and more. Optional 3D LUT grading for a closer match.</td>
+<tr><td>Film simulations</td><td>Two sets of twelve Custom Image presets re-graded as film stocks: Kodak Gold, Portra, Ektar,
+Kodachrome, Ektachrome, Vision3, Tri-X, Double-X; Fuji Velvia, Provia, Pro 400H, Superia and more. Optional 3D LUT grading for a closer match.</td>
 <td><a href="#ch11">Film Guide</a></td></tr>
-<tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>modern</i>,
+<tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>films 2</i>, <i>modern</i>,
 <i>pntx special</i> (special looks) and <i>luts</i>. A strength dial from 0 to 100 %.</td>
 <td><a href="#ch06">Looks</a></td></tr>
 <tr><td>Launcher</td><td>The KPx menu, opened with <span class="b">AF mode</span> + <span class="b">+/-</span> (the hotkey can be changed in settings): three tabs,
@@ -161,8 +161,8 @@ command on your computer.</td><td><a href="#ch03">Installation</a></td></tr>
 <h2 id="ch01-what-you-need">What you need</h2>
 <ul>
 <li>A Pentax KP with firmware <b>1.31</b>. Check it in the set-up menu (the wrench tab).</li>
-<li>An SD card, and a charged battery. KPx's files take less than 4 MB on the card (about 2.5 MB with the film and
-modern looks); the rest stays free for your photos, which can stay on it.</li>
+<li>An SD card, and a charged battery. KPx's files take less than 16 MB on the card, with every look set;
+the rest stays free for your photos, which can stay on it.</li>
 <li>A computer with a web browser. For the film looks: the KP firmware 1.31 zip. Optional:
 the KF firmware 1.33 zip (special looks) and Photoshop's <i>Presets/3DLUTs</i> folder (3D LUTs).</li>
 </ul>
@@ -221,7 +221,7 @@ camera a normal drive again (<a href="#ch10-usb">Settings tab</a>).</p>
 <h2 id="ch02-before-you-start">Before you start</h2>
 <ul>
 <li>Charge the battery.</li>
-<li>Any SD card with about 4 MB free will do. Your photos can stay on it.</li>
+<li>Any SD card with about 16 MB free will do. Your photos can stay on it.</li>
 <li>Keep the camera's own operating manual at hand: KPx changes nothing about how the camera itself is used.</li>
 </ul>
 
@@ -247,11 +247,12 @@ camera</td></tr>
 for the card in your browser. Every file you drop on it is optional and adds looks:</p>
 <table><thead><tr><th>You drop</th><th>You get</th></tr></thead>
 <tr><td>nothing</td><td>The launcher, the mods and the camera's own looks.</td></tr>
-<tr><td>The KP firmware 1.31 zip</td><td>The <i>film</i> and <i>modern</i> look
+<tr><td>The KP firmware 1.31 zip</td><td>The <i>film</i>, <i>films 2</i> and <i>modern</i> look
 sets: it enables the looks from the Sigma Merrill Custom Firmware.</td></tr>
 <tr><td>The KF firmware 1.33 zip (needs the KP zip too)</td><td>The <i>pntx special</i> set: the six special
 looks of the Pentax KF.</td></tr>
-<tr><td>Photoshop's <i>Presets/3DLUTs</i> folder, whole (needs the KP zip too)</td><td>The <i>luts</i> set: ten film LUTs.</td></tr>
+<tr><td>Photoshop's <i>Presets/3DLUTs</i> folder, whole (needs the KP zip too)</td><td>The <i>luts</i> set: ten film LUTs; and the
+3D LUTs on Natural, Vibrant and Cross Processing of <i>film</i>.</td></tr>
 </table>
 <ol class="steps">
 <li>Download the firmware zips you want from Ricoh's support pages (links on the KPx page). Do not unpack them.</li>
@@ -375,12 +376,12 @@ card files of <i>2-install</i> first (<a href="#ch03-setup">Putting KPx on the c
 <table><thead><tr><th>Option</th><th>What you supply</th><th>What it gives</th></tr></thead>
 <tr><td><code>--kp</code> (needed)</td><td>The Pentax KP firmware 1.31 update file, from Ricoh</td><td>The camera's own
 looks, the base of every set</td></tr>
-<tr><td><code>--sigma</code> (needed)</td><td>A clone of shaunsingh/sigma-dp2m-cfw</td><td><i>film</i>, and most of
+<tr><td><code>--sigma</code> (needed)</td><td>A clone of shaunsingh/sigma-dp2m-cfw</td><td><i>film</i>, <i>films 2</i>, and most of
 <i>modern</i></td></tr>
 <tr><td><code>--kf</code></td><td>The Pentax KF firmware 1.33 update file, from Ricoh</td><td>The special looks
 (<i>pntx special</i>)</td></tr>
 <tr><td><code>--luts</code></td><td>Your Photoshop folder, or its <i>Presets/3DLUTs</i> folder</td><td>The <i>luts</i>
-set: ten film LUTs</td></tr>
+set: ten film LUTs; and the LUTs on Natural, Vibrant and Cross Processing of <i>film</i></td></tr>
 <tr><td>Rust 1.88 or newer installed</td><td><code>cargo</code></td><td>Three more presets of <i>modern</i> (Natural,
 Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
 </table>
@@ -431,7 +432,7 @@ button. Switching off works too.</td></tr>
 
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.96 fw 1.31</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.97 fw 1.31</span></p>
 <p class="s-tabs"><span>01 looks</span><span class="s-on">02 mods</span><span>03 settings</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
@@ -516,7 +517,7 @@ selected <b>look set</b>.</li>
 
 <h2 id="ch06-tab">The looks tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
-<tr><td>Look set</td><td>pentax, film, modern, pntx special, luts</td><td>Which looks the presets get. Only the sets on
+<tr><td>Look set</td><td>pentax, film, films 2, modern, luts, pntx special</td><td>Which looks the presets get. Only the sets on
 the card are offered.</td></tr>
 <tr><td>Strength</td><td>0–100 %, in steps of 10</td><td>How much of the look set replaces the camera's look. 0 % is
 the camera's own look, 100 % the full set.</td></tr>
@@ -525,7 +526,7 @@ time per shot. Not supported by all looks. Works at once.</td></tr>
 <tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
 long you wait after a shot (<a href="#quality">below</a>). From the next shot. Has no effect with <i>3D LUTs</i> off.</td></tr>
 <tr><td>Print paper</td><td>default, or one of seven other papers</td><td>The paper the film of the Custom Image in use
-is printed on (<a href="#paper">below</a>). Only in the <i>film</i> set, for colour negatives.</td></tr>
+is printed on (<a href="#paper">below</a>). Only in the sets <i>film</i> and <i>films 2</i>, for colour negatives.</td></tr>
 </table>
 <p>Below these five entries the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes (<a href="#ch07">Custom Image Presets</a>).</p>
@@ -546,9 +547,9 @@ again). Only then does the camera take the new look.</li>
 power-on.</p>
 
 <h2 id="ch06-paper">Choosing the print paper</h2>
-<p>A colour negative gets its final colour and contrast from the paper it is printed on. Six looks of the <i>film</i> set
-are colour negatives: Bright, Natural, Portrait, Muted, Bleach Bypass and Radiant. Each can be printed on any of eight papers
-(<a href="#ch11-papers">Film Guide</a>).</p>
+<p>A colour negative gets its final colour and contrast from the paper it is printed on. Five looks of the <i>film</i> set
+are colour negatives: Bright, Portrait, Muted, Bleach Bypass and Radiant. In <i>films 2</i> it is all but Vibrant,
+Monochrome and Cross Processing. Each can be printed on any of eight papers (<a href="#ch11-papers">Film Guide</a>).</p>
 <ol class="steps">
 <li>In the looks tab, <span class="b">OK</span> on the preset, if it is not the Custom Image in use.</li>
 <li>On <i>Print paper</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. <i>default</i> is the
@@ -556,7 +557,7 @@ film's usual paper. The console describes the paper.</li>
 <li>Close the launcher. Only then are the looks changed on the card; wait a moment before you switch the camera off.</li>
 <li>Re-select the Custom Image in the camera menu.</li>
 </ol>
-<p>Each preset keeps its own paper (<i>KPHB/PAPER.CFG</i>), and <i>Look in EXIF</i> names it if it is not the default. The
+<p>Each preset keeps its own paper, in each of the two sets (<i>KPHB/PAPER.CFG</i>, <i>PAPER2.CFG</i>), and <i>Look in EXIF</i> names it if it is not the default. The
 value is <i>not available</i> for slide films, black and white, the 3D LUT looks and the other look sets. A card built before the
 papers were added needs its looks built again.</p>
 
@@ -565,6 +566,8 @@ papers were added needs its looks built again.</p>
 <tr><td>Pentax</td><td>pentax</td><td>The camera's own looks.</td><td>Always there</td></tr>
 <tr><td>Film</td><td>film</td><td>Film simulations: colour negative, slide, cinema and black-and-white
 film.</td><td>KP firmware zip</td></tr>
+<tr><td>Film 2</td><td>films 2</td><td>Twelve more films: UltraMax, Portra 160 and 800, Superia, Vision3, Ektachrome,
+Double-X and others.</td><td>KP firmware zip</td></tr>
 <tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
 and more.</td><td>KP firmware zip</td></tr>
 <tr><td>Special looks</td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
@@ -1029,22 +1032,24 @@ printed on a cinema print film (2383, 2395).</p>
 (shaunsingh/sigma-dp2m-cfw), fitted to the colour tables of your own KP firmware. The camera's processing gives each
 look its colour and tone curve at no extra time; the optional 3D LUT adds the finer colour shifts a simple colour
 table cannot do.</p>
-<p>The Tri-X look is KPx's own: a simulated negative and print from datasheet values (Tri-X 400 in D-76, printed on
-grade 3 paper).</p>
+<p>The black-and-white looks are KPx's own: simulated negatives and prints. Tri-X 400 (in D-76, on grade 3 paper) uses
+datasheet values. The Double-X curve is fitted to
+<a href="https://www.kodak.com/content/products-brochures/Film/DOUBLEX-Technical-Data-EN.pdf">Kodak's
+datasheet</a>; its grade 2 paper is KPx's choice.</p>
 
 <h2 id="ch11-film">The film set (film)</h2>
 <p>The set the camera starts with.</p>
 <table><thead><tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr></thead>
 <tr><td>Bright</td><td>Kodak Gold 200 / Ektacolor Edge</td><td>Warm consumer colour negative: golden light, warm
 skin, gentle contrast. The holiday snapshot.</td></tr>
-<tr><td>Natural</td><td>Kodak Vision3 250D / 2383 print</td><td>Daylight movie negative on a cinema print: warm skin,
-calm blues, deep blacks.</td></tr>
+<tr><td>Natural</td><td>stock; with LUTs: Kodak 5218 / 2383 *</td><td>Tungsten movie negative on a warm cinema print:
+rich and contrasty.</td></tr>
 <tr><td>Portrait</td><td>Kodak Portra 400 / Portra Endura</td><td>Portrait colour negative: true, warm skin tones, low
 contrast, soft highlights.</td></tr>
 <tr><td>Landscape</td><td>Fuji Velvia 100</td><td>Landscape slide film: deep, saturated greens and blues, strong
 contrast.</td></tr>
-<tr><td>Vibrant</td><td>Kodak Ektachrome 100</td><td>Clean slide film: calm blues, warm yellows, deep
-blacks.</td></tr>
+<tr><td>Vibrant</td><td>stock; with LUTs: Fuji F125 / Kodak 2395 *</td><td>Daylight negative on a cooler, softer
+print.</td></tr>
 <tr><td>Radiant</td><td>Kodak Ektar 100 / Supra Endura</td><td>Fine-grain colour negative, the most saturated: vivid
 and crisp.</td></tr>
 <tr><td>Muted</td><td>Fuji Pro 400H / Crystal Archive</td><td>Airy pastel colour, cool greens, soft
@@ -1057,24 +1062,54 @@ shadows, warm skin, a soft roll-off.</td></tr>
 shadows.</td></tr>
 <tr><td>Monochrome</td><td>Kodak Tri-X 400 (D-76) on grade 3 paper</td><td>Classic black and white. The Filter Effect
 (yellow, orange, red) still works.</td></tr>
+<tr><td>Cross Processing</td><td>stock; with LUTs: Fuji ETERNA 250D / Kodak 2395 *</td><td>Low-saturation cinema
+negative on a cooler print: muted, cross-printed colour.</td></tr>
+</table>
+<p>The LUTs on Natural, Vibrant and Cross Processing come from Photoshop's 3DLUTs folder: without it, these three stay
+stock.</p>
+
+<h2 id="ch11-films2">The second film set (films 2)</h2>
+<p>Twelve more films. It needs only the KP firmware zip, like <i>film</i>.</p>
+<table><thead><tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td>Kodak UltraMax 400 / Ektacolor Edge</td><td>Everyday colour negative: punchy contrast, warm,
+cheerful colour.</td></tr>
+<tr><td>Natural</td><td>Kodak Vision3 250D / 2383 print</td><td>Daylight movie negative on a cinema print: clean colour,
+deep blacks, soft highlights.</td></tr>
+<tr><td>Portrait</td><td>Kodak Portra 160 / Portra Endura</td><td>Fine-grain portrait negative: soft contrast, natural
+skin, quiet colour.</td></tr>
+<tr><td>Landscape</td><td>Fuji Superia X-TRA 400 / Crystal Archive</td><td>High-contrast colour negative: deep shadows,
+fresh greens, bright lights.</td></tr>
+<tr><td>Vibrant</td><td>Kodak Ektachrome 100</td><td>Clean slide film: calm blues, warm yellows, deep
+blacks.</td></tr>
+<tr><td>Radiant</td><td>Kodak Verita 200D / Endura Premier</td><td>Daylight movie negative: strong contrast, clean,
+bright highlights.</td></tr>
+<tr><td>Muted</td><td>Fuji C200 / Crystal Archive</td><td>Everyday colour negative: strong contrast, modest colour, cool
+greens.</td></tr>
+<tr><td>Flat</td><td>Kodak Portra 800 / Portra Endura</td><td>Fast portrait negative: open shadows, warm skin, gentle
+contrast.</td></tr>
+<tr><td>Bleach Bypass</td><td>Kodak Vision3 200T / 2383 print</td><td>Tungsten movie negative on a cinema print: cool
+shadows, soft highlights.</td></tr>
+<tr><td>Reversal Film</td><td>Kodak Vision3 50D / 2393 print</td><td>Fine-grain daylight movie negative on a cinema print:
+deep blacks, clear blues.</td></tr>
+<tr><td>Monochrome</td><td>Kodak Double-X 5222 on grade 2 paper</td><td>Cinema black and white. The Filter Effect
+(yellow, orange, red) still works.</td></tr>
 <tr><td>Cross Processing</td><td>Ektachrome X-pro</td><td>Slide film in the wrong chemistry: purple
 shadows, pale green highlights. Each shot can differ.</td></tr>
 </table>
 <p>Cross Processing puts the colours of Ektachrome 100 on the camera's own cross-processing curves. They are not measured from
-cross-processed film. Up to KPx 0.95, Natural, Vibrant and Cross Processing carried Photoshop LUTs; these are now on
-the same presets of the <a href="#luts"><i>luts</i> set</a>.</p>
+cross-processed film.</p>
 
 <h2 id="ch11-papers">The print papers</h2>
-<p>For the six colour negatives of the film set, chosen with <a href="#ch06-paper"><i>looks › Print paper</i></a>.
-The descriptions follow the film pack's data, averaged over five of the films.</p>
+<p>For the colour negatives of the two film sets (five in <i>film</i>, nine in <i>films 2</i>), chosen with <a href="#ch06-paper"><i>looks › Print paper</i></a>.
+The descriptions follow the film pack's data, averaged over the five films of the <i>film</i> set.</p>
 <table><thead><tr><th>Paper</th><th>Default for</th><th>Character</th></tr></thead>
-<tr><td>Endura Premier</td><td></td><td>High-contrast lab paper: strong, saturated colour and deep shadows.</td></tr>
-<tr><td>Ektacolor Edge</td><td>Gold 200</td><td>Bright photo lab paper: clear colour, golden skin, lifted shadows.</td></tr>
+<tr><td>Endura Premier</td><td>Verita 200D</td><td>High-contrast lab paper: strong, saturated colour and deep shadows.</td></tr>
+<tr><td>Ektacolor Edge</td><td>Gold 200, UltraMax 400</td><td>Bright photo lab paper: clear colour, golden skin, lifted shadows.</td></tr>
 <tr><td>Supra Endura</td><td>Ektar 100</td><td>All-round lab paper: balanced contrast, calm yellows and blues.</td></tr>
-<tr><td>Portra Endura</td><td>Portra 400</td><td>Portrait paper: soft contrast, open shadows, quiet colour.</td></tr>
-<tr><td>Crystal Archive</td><td>Pro 400H</td><td>The classic Fuji paper: fresh greens, muted blues, golden skin.</td></tr>
-<tr><td>Kodak 2383</td><td>Vision3 250D, Vision3 500T</td><td>Cinema print film: dense blacks, warm reds, soft highlights.</td></tr>
-<tr><td>Kodak 2393</td><td></td><td>High-contrast cinema print film: the deepest blacks, clear blue skies.</td></tr>
+<tr><td>Portra Endura</td><td>Portra 400, 160, 800</td><td>Portrait paper: soft contrast, open shadows, quiet colour.</td></tr>
+<tr><td>Crystal Archive</td><td>Pro 400H, Superia, C200</td><td>The classic Fuji paper: fresh greens, muted blues, golden skin.</td></tr>
+<tr><td>Kodak 2383</td><td>Vision3 500T, 250D, 200T</td><td>Cinema print film: dense blacks, warm reds, soft highlights.</td></tr>
+<tr><td>Kodak 2393</td><td>Vision3 50D</td><td>High-contrast cinema print film: the deepest blacks, clear blue skies.</td></tr>
 <tr><td>Ultra Endura</td><td></td><td>Vivid lab paper: strong yellows and blues, olive greens.</td></tr>
 </table>
 
@@ -1175,15 +1210,15 @@ print: muted, cross-printed colour.</td></tr>
 
 <h2 id="ch11-choosing">Choosing a look</h2>
 <table><thead><tr><th>You shoot</th><th>Try</th></tr></thead>
-<tr><td>People, portraits, weddings</td><td>Portrait (Portra 400) in <i>film</i>; Soft Punch in <i>modern</i></td></tr>
-<tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200); Radiant (Ektar 100) for more colour</td></tr>
+<tr><td>People, portraits, weddings</td><td>Portrait (Portra 400) in <i>film</i>, Portra 160 in <i>films 2</i>; Soft Punch in <i>modern</i></td></tr>
+<tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200); Radiant (Ektar 100) for more colour; Bright (UltraMax) in <i>films 2</i></td></tr>
 <tr><td>Landscape, nature</td><td>Landscape (Velvia 100) for drama; Flat (Provia 100F) for accurate colour; Forest
 Green in <i>modern</i></td></tr>
 <tr><td>Soft, airy light, flowers</td><td>Muted (Pro 400H)</td></tr>
-<tr><td>Street, night city, film stills</td><td>Bleach Bypass (Vision3 500T), Natural (Vision3 250D) by day; Teal &amp; Orange or Cinema in
+<tr><td>Street, night city, film stills</td><td>Bleach Bypass (Vision3 500T); by day Natural (Vision3 250D) in <i>films 2</i>; Teal &amp; Orange or Cinema in
 <i>modern</i></td></tr>
-<tr><td>Strong, classic colour</td><td>Reversal Film (Kodachrome 64); Vibrant (Ektachrome 100) for a cleaner slide</td></tr>
-<tr><td>Black and white</td><td>Monochrome: Tri-X (grade 3) in <i>film</i>, harder grade 4 in <i>modern</i></td></tr>
+<tr><td>Strong, classic colour</td><td>Reversal Film (Kodachrome 64); Vibrant (Ektachrome 100) in <i>films 2</i> for a cleaner slide</td></tr>
+<tr><td>Black and white</td><td>Monochrome: Tri-X (grade 3) in <i>film</i>, softer Double-X (grade 2) in <i>films 2</i>, harder grade 4 in <i>modern</i></td></tr>
 <tr><td>Editing later</td><td>The <i>pentax</i> set, Flat; or shoot RAW + JPEG</td></tr>
 </table>
 
@@ -1229,7 +1264,7 @@ LUTs</i> on.</td></tr>
 <tr><td>Only <i>pentax</i> is offered as look set.</td><td>The card was built without the KP firmware zip. Build it
 again with the zip dropped on the web page, and copy the new <i>2-install</i>.</td></tr>
 <tr><td><i>Print paper</i> says <i>not available</i>.</td><td>The Custom Image in use has no colour negative, or the look set is not
-<i>film</i>. <i>Not on this card</i>: build the looks again and copy the new <i>2-install</i>.</td></tr>
+<i>film</i> or <i>films 2</i>. <i>Not on this card</i>: build the looks again and copy the new <i>2-install</i>.</td></tr>
 <tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
 support page, for the right camera and version.</td></tr>
 <tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
@@ -1383,11 +1418,12 @@ your own risk; KPx never does this.</li>
 <tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
 <tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
 <tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
-<tr><td><i>KPHB/PAPER/</i></td><td>The colour negatives of the <i>film</i> set on each print paper.</td></tr>
+<tr><td><i>KPHB/FILMS2/</i></td><td>The <i>films 2</i> set.</td></tr>
+<tr><td><i>KPHB/PAPER/</i>, <i>PAPER2/</i></td><td>The colour negatives of <i>film</i> and <i>films 2</i> on each print paper.</td></tr>
 <tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
 <tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i>,
-<i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>LUTSIZE.CFG</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
+<i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>PAPER2.CFG</i>, <i>LUTSIZE.CFG</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
 mods at boot off, auto launch on, the hotkey, print papers, LUT quality. Written by the launcher.</td></tr>
 <tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
 <tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
@@ -1410,7 +1446,7 @@ data and the 3D LUT method. The colour films and their 3D LUTs come from its fil
 with the KPx film and menu additions. Its other apps and tools: <a href="#ch13">More Apps &amp; Tools</a>. The licence text is in the card zip (<i>LICENSE-GPL-2.0.txt</i>).</li>
 <li><a href="https://github.com/hcarvalhoalves/pentax-rom">hcarvalhoalves/pentax-rom</a>: Pentax firmware tools.</li>
 </ul>
-<p>The special looks are read from the KF firmware file you supply. The Tri-X look, Soft Punch and Clean Punch are
+<p>The special looks are read from the KF firmware file you supply. The Tri-X and Double-X looks, Soft Punch and Clean Punch are
 KPx's own.</p>
 
 <h2 id="ch14-trademarks">Trademarks</h2>
