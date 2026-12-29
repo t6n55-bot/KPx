@@ -130,6 +130,14 @@ function from099(m) {
     const own = settings.rows.filter(r => !known(r));   // apps on this tab: below USB, as in the launcher
     settings.rows = now.flatMap(d => [settings.rows.find(r => r.id === d.id) || copyOf(d), ...(d.id === "usb" ? own : [])]);
   }
+  m.menu = "d99be1e2df0d230c";                   // from099b goes on
+}
+
+/** a file made for the last editor of KPx 0.99, in place: only the version changed */
+function from099b(m) {
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v0\.\d+,/, "KPx v1.0,"); about.desc = about.desc.replace("KPx v0.99.", "KPx v1.0."); }
+  if (m.common.version === "v0.99  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -154,6 +162,7 @@ function upgrade(m) {
   if (m.menu === "b2ada8b6881acafd") from097b(m);
   if (m.menu === "12e024915ee1a417") from097c(m);
   if (m.menu === "986f1c96d0d774cf") from099(m);
+  if (m.menu === "d99be1e2df0d230c") from099b(m);
   return m;
 }
 
