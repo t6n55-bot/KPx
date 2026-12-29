@@ -322,7 +322,7 @@ def main(parts, files):
         u.mem_write(STACK + 0x60, b"\x05\x20\x70\x47")          # api->ticks_ms: 5
         w4(STACK + 12, STACK + 0x61)
         d = a.d
-        for at, v in ((0x48D0CE08, 1), (0x48D0CFD0, 1), (0x48D0CFD4, STACK), (0x48D0CFD8, TILE), (0x48D0FF10, 1)):
+        for at, v in ((0x48D0CE28, 1), (0x48D0CFF0, 1), (0x48D0CFF4, STACK), (0x48D0CFF8, TILE), (0x48D0FF30, 1)):
             w4(at + d, v)
         w4(STACK, 1)
         job, arg, req = STACK + 0x100, STACK + 0x140, STACK + 0x180
@@ -331,8 +331,8 @@ def main(parts, files):
         steps.append((job, arg, req))
 
     def still(a, grain, picture):
-        a.u.mem_write(0x48D0CFDC + a.d, bytes([grain] * 12))
-        a.u.mem_write(0x48D0FEF8 + a.d, struct.pack("<I", max(grain - 1, 0)))   # pictures with grain so far: part of the seed
+        a.u.mem_write(0x48D0CFFC + a.d, bytes([grain] * 12))
+        a.u.mem_write(0x48D0FF18 + a.d, struct.pack("<I", max(grain - 1, 0)))   # pictures with grain so far: part of the seed
         load(a, *picture)
         a.call(0x48D01B34 | 1, *steps[0])
         return result(a, yp.size)
@@ -390,7 +390,7 @@ def main(parts, files):
             assert opened == [size_file, grain_file] and len(closed) == len(files), opened
             assert struct.unpack("<I", u.mem_read(syms["want_size"] + new.d, 4))[0] == want, text
             assert u.reg_read(UC_ARM_REG_R0) == int(grain is not None and b"4" in grain)
-            assert bytes(u.mem_read(0x48D0CFDC + new.d, 12)) == bytes(c - 48 for c in (grain or b"0" * 12)[:12])
+            assert bytes(u.mem_read(0x48D0CFFC + new.d, 12)) == bytes(c - 48 for c in (grain or b"0" * 12)[:12])
     # both places in the agent that load the grain settings go through it
     for at in (build.LOAD_BOOT, build.LOAD_COMMAND):
         h0, h1 = struct.unpack("<HH", bytes(u.mem_read(at + new.d, 4)))

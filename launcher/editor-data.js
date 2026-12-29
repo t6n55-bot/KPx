@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "27c5fef97f72f54d",
+ "menu": "d52a760b10f51c8c",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -149,6 +149,7 @@ const DEFAULT = {
      "value": {
       "options": [
        "film",
+       "films 2",
        "modern",
        "luts",
        "pntx special",
@@ -206,7 +207,7 @@ const DEFAULT = {
       "show": 0
      },
      "none": "not available",
-     "noneDesc": "The paper a colour negative is printed on.\nOnly in the look set `film`."
+     "noneDesc": "The paper a colour negative is printed on.\nOnly in the look sets `film` and `films 2`."
     },
     {
      "id": "sec:presets",
@@ -224,6 +225,12 @@ const DEFAULT = {
        "film": "Gold 200 / Ektacolor",
        "long": "Gold 200 / Ektacolor Edge",
        "desc": "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "UltraMax / Ektacolor",
+       "long": "UltraMax / Ektacolor Edge",
+       "desc": "\nEveryday colour negative: \npunchy contrast, warm, cheerful colour.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "modern": {
@@ -254,6 +261,11 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
+       "film": "Kodak 5218 / Kodak 2383",
+       "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.",
+       "lut": "only"
+      },
+      "films2": {
        "film": "Vision3 250D / 2383",
        "long": "Vision3 250D / Kodak 2383",
        "desc": "\n`Daylight movie` negative on a cinema print: clean colour, deep blacks, soft highlights.\nWith a `3D LUT`.",
@@ -287,6 +299,12 @@ const DEFAULT = {
        "desc": "`Portrait colour negative:` warm skin tones, low contrast, soft highlights.\nWith a `3D LUT`.",
        "lut": "with"
       },
+      "films2": {
+       "film": "Portra 160 / Portra",
+       "long": "Portra 160 / Portra Endura",
+       "desc": "\n`Fine-grain portrait negative:`\nsoft contrast, natural skin, quiet colour.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "Soft Punch",
        "desc": "\nGentle contrast with a little more colour. Kind to people.",
@@ -312,6 +330,12 @@ const DEFAULT = {
       "film": {
        "film": "Velvia 100",
        "desc": "\n`Landscape slide film:`\ndeep, saturated greens and blues, \nstrong contrast.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Fuji Superia / Crystal",
+       "long": "Fuji Superia / Crystal Archive",
+       "desc": "\n`High-contrast colour negative:`\ndeep shadows, fresh greens, bright lights.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "modern": {
@@ -342,6 +366,11 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
+       "film": "Fuji F125 / Kodak 2395",
+       "desc": "\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look.",
+       "lut": "only"
+      },
+      "films2": {
        "film": "Ektachrome 100",
        "desc": "\n`Clean slide film:`\ncalm blues, warm yellows, deep blacks.\nWith a `3D LUT`.",
        "lut": "with"
@@ -372,6 +401,12 @@ const DEFAULT = {
        "film": "Ektar 100 / Supra",
        "long": "Ektar 100 / Supra Endura",
        "desc": "`Fine-grain colour negative:`\nvery saturated, vivid and crisp.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Verita 200D / Premier",
+       "long": "Verita 200D / Endura Premier",
+       "desc": "\n`Daylight movie` negative: strong contrast, clean, bright highlights.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "modern": {
@@ -407,6 +442,12 @@ const DEFAULT = {
        "desc": "\nAiry pastel colour, cool greens, \nsoft contrast.\nWith a `3D LUT`.",
        "lut": "with"
       },
+      "films2": {
+       "film": "Fuji C200 / Crystal",
+       "long": "Fuji C200 / Crystal Archive",
+       "desc": "\nEveryday colour negative: \nstrong contrast, modest colour, cool greens.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "Clean Punch",
        "desc": "\nCrisp contrast and clean, saturated colour.",
@@ -439,6 +480,12 @@ const DEFAULT = {
        "desc": "`Neutral slide film:`\n accurate colour, clean contrast, clear skies.\nWith a `3D LUT`.",
        "lut": "with"
       },
+      "films2": {
+       "film": "Portra 800 / Portra",
+       "long": "Portra 800 / Portra Endura",
+       "desc": "\n`Fast portrait negative:`\nopen shadows, warm skin, gentle contrast.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "709 Look",
        "desc": "\nFlat video-standard rendering, made for grading later.",
@@ -467,6 +514,12 @@ const DEFAULT = {
        "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nWith a `3D LUT`.",
        "lut": "with"
       },
+      "films2": {
+       "film": "Vision3 200T / 2383",
+       "long": "Vision3 200T / Kodak 2383",
+       "desc": "\n`Tungsten movie` negative on a cinema print: cool shadows, soft highlights.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "Cinema",
        "desc": "\nMuted, filmic colour with soft contrast.",
@@ -492,6 +545,12 @@ const DEFAULT = {
       "film": {
        "film": "Kodachrome 64",
        "desc": "\n`Classic slide film:`\nrich reds, deep blues, dense shadows.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Vision3 50D / 2393",
+       "long": "Vision3 50D / Kodak 2393",
+       "desc": "\n`Fine-grain daylight movie` negative on a cinema print: deep blacks, clear blues.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "modern": {
@@ -526,6 +585,11 @@ const DEFAULT = {
        "desc": "`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works.",
        "lut": ""
       },
+      "films2": {
+       "film": "Double-X / grade 2",
+       "desc": "`Cinema black and white` on grade 2 paper. \nFilter Effect (yellow, orange, red) still works.",
+       "lut": ""
+      },
       "modern": {
        "film": "B&W, grade 4 punch",
        "desc": "\n`Black and white on grade 4 paper:`\nhard, punchy contrast.",
@@ -544,6 +608,11 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
+       "film": "Fuji ETERNA 250D / Kodak 2395",
+       "desc": "`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look.",
+       "lut": "only"
+      },
+      "films2": {
        "film": "Ektachrome X-pro",
        "desc": "\n`Slide film in the wrong chemistry:`\npurple shadows, pale green highlights. Each shot can differ.\nWith a `3D LUT`.",
        "lut": "with"
@@ -947,8 +1016,8 @@ const DEFAULT = {
      "id": "about",
      "type": "entry",
      "kind": "setting",
-     "label": "KPx v0.96, board, uptime",
-     "desc": "KPx v0.96. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "label": "KPx v0.97, board, uptime",
+     "desc": "KPx v0.97. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
      "slant": true
     },
     {
@@ -970,7 +1039,7 @@ const DEFAULT = {
   }
  ],
  "common": {
-  "version": "v0.96  fw 1.31",
+  "version": "v0.97  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",

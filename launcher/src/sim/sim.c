@@ -34,7 +34,7 @@ __attribute__((import_module("env"), import_name("js_app"))) void js_app(const c
 #include "../menu.c"
 
 /* --- the SD card --- */
-#define N_FILES  40
+#define N_FILES  64
 #ifndef FILE_MAX   /* paper-check.mjs: larger, for the looks' own files */
 #define FILE_MAX 8192
 #endif

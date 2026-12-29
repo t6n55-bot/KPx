@@ -1,14 +1,14 @@
 # Faster 3D LUT and grain
 
 The pixel loops of the card's agent (`KPHB/AGENT.KPH`), which put the 3D LUT and the film grain on a still. `build.py`
-adds them to the agent of KPx 0.95; the result is in `web/kp-card.zip`. Nothing is flashed.
+adds them to `AGENT-base.KPH`; the result is in `web/kp-card.zip`. Nothing is flashed.
 
-    git show d84cbf9:web/kp-card.zip > old.zip                                          # KPx 0.95
-    unzip -p old.zip 2-install/KPHB/AGENT.KPH > agent-fast/AGENT-base.KPH
     python3 agent-fast/build.py            # needs LLVM (clang, lld); writes agent-fast/AGENT.KPH
     python3 agent-fast/check.py            # needs: pip install unicorn numpy
 
-`build.py` works with that one build of the agent only and checks its SHA-256.
+`AGENT-base.KPH` is the agent of KPx 0.95 with one change, `films2.patch`: it knows the look set *films 2*
+(`KPHB/FILMS2`). Apply the patch to its source and build it as before. `build.py` works with that one build of the agent only
+and checks its SHA-256.
 
 ## What it does
 

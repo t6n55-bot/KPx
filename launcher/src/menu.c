@@ -275,7 +275,7 @@ static int slant(int x, int y, const char *s, uint32_t c, int sc) { return glyph
 /* The header's KPx (the launcher's name): heavy geometric letters, italic, the x's down stroke with an inline stripe.
  * Runs per row (count, then start/length pairs), made by logo/kpx.py. The former KPX+ is kept in logo/kpxplus.h. */
 #include "logo/kpx.h"
-#define KPX_VERSION "0.96"
+#define KPX_VERSION "0.97"
 static int logo(int x, int y, uint32_t c) {
     const uint8_t *q = LOGO_RUNS;
     for (int r = 0; r < LOGO_H; r++)
@@ -687,10 +687,10 @@ static int n_films;                       /* -1: no FILMS.TXT on the card */
 
 /* --- look set and strength (agent `style`; KPHB\STYLE.CFG = "<set> <pct>", no file = film 100) --- */
 #define STYLE_CFG "C:\\KPHB\\STYLE.CFG"
-#define STYLE_N   5
-static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "modern", "luts", "kf"};
-static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "modern", "luts", "pntx special"};
-static const char *const STYLE_LIST[STYLE_N] = {0, "C:\\KPHB\\FILMS.TXT", "C:\\KPHB\\MODERN\\FILMS.TXT",
+#define STYLE_N   6
+static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "films2", "modern", "luts", "kf"};
+static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "films 2", "modern", "luts", "pntx special"};
+static const char *const STYLE_LIST[STYLE_N] = {0, "C:\\KPHB\\FILMS.TXT", "C:\\KPHB\\FILMS2\\FILMS.TXT", "C:\\KPHB\\MODERN\\FILMS.TXT",
                                                 "C:\\KPHB\\LUTS\\FILMS.TXT", "C:\\KPHB\\KF\\FILMS.TXT"};
 static uint8_t style_set = 1, style_pct = 100, style_have[STYLE_N];
 
@@ -960,17 +960,21 @@ static int set_lutsize(int v) {
 }
 
 /* --- print paper per Custom Image preset (looks tab, "Print paper": for the chosen preset) ---
- * The colour negatives of the film set on another paper than their own. kpfilms.py writes PAPER\\PAPERS.TXT (the presets
+ * The colour negatives of the two film sets on another paper than their own. films 2 has its own files: PAPER2\\, PAPER2.CFG,
+ * FILMS2\\ (with MATRIX.BIN for LOOK.BIN); below, the film set's names. kpfilms.py writes PAPER\\PAPERS.TXT (the presets
  * with a colour negative: "<preset id> <own paper 1..8> <film>|<film in EXIF>") and PAPER\\Pnnp.BIN (preset nn on paper
  * p). The choice is kept in PAPER.CFG, one digit per preset id like GRAIN.CFG: 0 = the film's own paper ("default"),
  * else 1..8. When the menu closes, paper_apply() puts the chosen files over FILMS\\Pnn.* and the matrix into LOOK.BIN,
  * then the film's line into FILMS.TXT, last: that line says which paper the files are of, so whatever was interrupted,
  * or built anew, is put right at the next close. The agent reads the film for the EXIF tag there too, up to a space
  * and a "/": "Gold 200 / Ektacolor Edge" is tagged "Gold 200", "Gold 200/Crystal" with its paper. */
-#define PAPER_CFG "C:\\KPHB\\PAPER.CFG"
-#define PAPER_LIST "C:\\KPHB\\PAPER\\PAPERS.TXT"
-#define LOOK_BIN "C:\\KPHB\\LOOK.BIN"
 #define STYLE_FILM 1
+#define STYLE_FILMS2 2
+#define N_PSETS 2
+static const struct { uint8_t set; const char *dir, *cfg, *looks, *matrix; } PSETS[N_PSETS] = {
+    {STYLE_FILM, "C:\\KPHB\\PAPER\\", "C:\\KPHB\\PAPER.CFG", "C:\\KPHB\\FILMS\\", "C:\\KPHB\\LOOK.BIN"},
+    {STYLE_FILMS2, "C:\\KPHB\\PAPER2\\", "C:\\KPHB\\PAPER2.CFG", "C:\\KPHB\\FILMS2\\", "C:\\KPHB\\FILMS2\\MATRIX.BIN"},
+};
 #define N_PAPERS 8
 /* name; in the preset's row and in EXIF; the value; what it does (measured over the five films) */
 static const struct { const char *name, *tag, *value, *text; } PAPERS[N_PAPERS] = {
@@ -984,16 +988,23 @@ static const struct { const char *name, *tag, *value, *text; } PAPERS[N_PAPERS] 
     {"Ultra Endura", "Ultra", "Ultra Endura", "\001Vivid lab paper:\001\nstrong yellows and blues, olive greens."},
 };
 /* all by STYLES index; papers 1..8, own 0 = no colour negative */
-static uint8_t paper_own[N_STYLES], paper_want[N_STYLES], paper_card[N_STYLES];
-static char paper_film[N_STYLES][20], paper_exif[N_STYLES][12];
-static uint8_t paper_any;    /* the card has the papers */
+typedef struct {
+    uint8_t own[N_STYLES], want[N_STYLES], card[N_STYLES], any;   /* any: the card has the papers */
+    char film[N_STYLES][20], exif[N_STYLES][12];
+} paper_t;
+static paper_t papers[N_PSETS];
 static uint8_t paper_bad;    /* the last paper_apply() failed */
+/* the papers of the look set in use; 0 = it has none */
+static paper_t *paper_now(void) {
+    for (int k = 0; k < N_PSETS; k++) if (PSETS[k].set == style_set) return &papers[k];
+    return 0;
+}
 
 /* has preset i a paper to choose, in the look set in use? */
-static int paper_can(int i) { return style_set == STYLE_FILM && i >= 0 && paper_own[i] && films[i][0]; }
+static int paper_can(int i) { const paper_t *pp = paper_now(); return pp && i >= 0 && pp->own[i] && films[i][0]; }
 
 static char *put_film(char *p, int i, const char *between, const char *paper) {
-    return put_s(put_s(put_s(p, paper_film[i]), between), paper);
+    return put_s(put_s(put_s(p, paper_now()->film[i]), between), paper);   /* only after paper_can() */
 }
 
 static uint32_t read_file(const char *path, void *buf, uint32_t max) {
@@ -1034,13 +1045,16 @@ static char *film_line(char *buf, int i, char **end) {
     return 0;
 }
 
-static void load_papers(void) {
+static void load_paper_set(int k) {
     static char buf[4096];
+    paper_t *pp = &papers[k];
+    char path[40];
     char d[N_STYLES + 4] = {0};   /* the digits and the line end */
-    for (int i = 0; i < N_STYLES; i++) paper_own[i] = paper_want[i] = paper_card[i] = 0;
-    uint32_t n = read_file(PAPER_LIST, buf, sizeof(buf) - 1u);
+    for (int i = 0; i < N_STYLES; i++) pp->own[i] = pp->want[i] = pp->card[i] = 0;
+    put_s(put_s(path, PSETS[k].dir), "PAPERS.TXT");
+    uint32_t n = read_file(path, buf, sizeof(buf) - 1u);
     buf[n] = 0;
-    paper_any = n != 0;
+    pp->any = n != 0;
     for (const char *l = buf; *l;) {
         uint32_t len = 0, bar = 5;
         while (l[len] && l[len] != '\n' && l[len] != '\r') len++;
@@ -1048,67 +1062,71 @@ static void load_papers(void) {
         if (bar < len && l[3] >= '1' && l[3] < '1' + N_PAPERS)
             for (int i = 0; i < N_STYLES; i++) {
                 if (STYLE_PRESET[i] != parse_int(l, 2)) continue;
-                paper_own[i] = (uint8_t)(l[3] - '0');
-                copy_str(paper_film[i], l + 5, bar - 5u, sizeof(paper_film[i]));
-                copy_str(paper_exif[i], l + bar + 1, len - bar - 1u, sizeof(paper_exif[i]));
+                pp->own[i] = (uint8_t)(l[3] - '0');
+                copy_str(pp->film[i], l + 5, bar - 5u, sizeof(pp->film[i]));
+                copy_str(pp->exif[i], l + bar + 1, len - bar - 1u, sizeof(pp->exif[i]));
             }
         l += len;
         while (*l == '\n' || *l == '\r') l++;
     }
-    if (!paper_any) return;
-    read_file(PAPER_CFG, d, sizeof(d));
-    n = read_file(STYLE_LIST[STYLE_FILM], buf, sizeof(buf) - 1u);
+    if (!pp->any) return;
+    read_file(PSETS[k].cfg, d, sizeof(d));
+    n = read_file(STYLE_LIST[PSETS[k].set], buf, sizeof(buf) - 1u);
     buf[n] = 0;
     for (int i = 0; i < N_STYLES; i++) {
-        if (!paper_own[i]) continue;
+        if (!pp->own[i]) continue;
         char c = d[STYLE_PRESET[i]], *end, *v = film_line(buf, i, &end);
-        paper_card[i] = paper_want[i] = paper_own[i];
-        if (c > '0' && c <= '0' + N_PAPERS) paper_want[i] = (uint8_t)(c - '0');
+        pp->card[i] = pp->want[i] = pp->own[i];
+        if (c > '0' && c <= '0' + N_PAPERS) pp->want[i] = (uint8_t)(c - '0');
         for (; v && v < end && *v != '/'; v++) {}
         if (v && v < end && v[-1] != ' ')   /* "film/paper": not its own */
-            for (int p = 0; p < N_PAPERS; p++) if (starts(v + 1, PAPERS[p].tag)) paper_card[i] = (uint8_t)(p + 1);
+            for (int p = 0; p < N_PAPERS; p++) if (starts(v + 1, PAPERS[p].tag)) pp->card[i] = (uint8_t)(p + 1);
     }
 }
+static void load_papers(void) { for (int k = 0; k < N_PSETS; k++) load_paper_set(k); }
 
 /* the film rows' text follows the choice */
 static void name_papers(void) {
     for (int i = 0; i < N_STYLES; i++)
-        if (paper_can(i)) put_film(films[i], i, " / ", PAPERS[paper_want[i] - 1].tag);
+        if (paper_can(i)) put_film(films[i], i, " / ", PAPERS[paper_now()->want[i] - 1].tag);
 }
 
 /* 1 when the card has the choice (the looks follow when the menu closes) */
 static int set_paper(int i, int p) {
     char out[N_STYLES + 3];
-    uint8_t old = paper_want[i];
-    paper_want[i] = (uint8_t)p;
+    paper_t *pp = paper_now();
+    uint8_t old = pp->want[i];
+    pp->want[i] = (uint8_t)p;
     for (int k = 0; k < N_STYLES; k++)
-        out[STYLE_PRESET[k]] = (char)('0' + (paper_want[k] == paper_own[k] ? 0 : paper_want[k]));
+        out[STYLE_PRESET[k]] = (char)('0' + (pp->want[k] == pp->own[k] ? 0 : pp->want[k]));
     put_s(out + N_STYLES, "\r\n");
-    int ok = write_file(PAPER_CFG, out);
-    if (!ok) paper_want[i] = old;
+    int ok = write_file(PSETS[pp - papers].cfg, out);
+    if (!ok) pp->want[i] = old;
     name_papers();
-    api->printf("[MENU] paper %s: %s (%d)\n", STYLES[i], PAPERS[paper_want[i] - 1].name, ok);
+    api->printf("[MENU] paper %s: %s (%d)\n", STYLES[i], PAPERS[pp->want[i] - 1].name, ok);
     return ok;
 }
 
-/* The looks of preset i on its chosen paper: FILMS\\Pnn.LK, .TN, .LUT, its matrix in LOOK.BIN, its line in FILMS.TXT */
+/* The looks of preset i of paper set k on its chosen paper: FILMS\\Pnn.LK, .TN, .LUT, its matrix in LOOK.BIN, its line in FILMS.TXT */
 typedef struct { uint32_t magic, matrix, size[3]; uint16_t m[10]; } paper_head_t;
-static int paper_put(int i) {
+static int paper_put(int k, int i) {
     static const char *const EXT[3] = {".LK", ".TN", ".LUT"};
     static uint32_t look[2 + 2 * 64];
     static char txt[4096], out[4096 + 64];
     uint8_t *b = (uint8_t *)bufs[0];   /* the menu is closed: its frame is free */
     const paper_head_t *h = (const paper_head_t *)bufs[0];
+    paper_t *pp = &papers[k];
+    const char *list = STYLE_LIST[PSETS[k].set];
     int id = STYLE_PRESET[i];
-    char path[40], *p = put_s(path, "C:\\KPHB\\PAPER\\P");
+    char path[40], *p = put_s(put_s(path, PSETS[k].dir), "P");
     *p++ = (char)('0' + (id >= 10));
     *p++ = (char)('0' + (id >= 10 ? id - 10 : id));
-    *p++ = (char)('0' + paper_want[i]);
+    *p++ = (char)('0' + pp->want[i]);
     put_s(p, ".BIN");
     uint32_t n = read_file(path, b, W * H * 4u), at = sizeof(*h);
     if (n < at || h->magic != 0x3150504Bu /* KPP1 */ || at + h->size[0] + h->size[1] + h->size[2] != n) return 0;
     /* everything is read and checked before the first file changes */
-    uint32_t ln = read_file(LOOK_BIN, look, sizeof(look)), hit = 0;
+    uint32_t ln = read_file(PSETS[k].matrix, look, sizeof(look)), hit = 0;
     if (ln < 8u || look[0] != 0x314B4C4Bu /* KLK1 */ || ln != 8u + 8u * look[1]) return 0;
     for (uint32_t k = 0; k < 9; k++) {   /* half words; the words of a matrix are shared with its neighbours */
         uint32_t a = h->matrix + 2u * k, sh = (a & 2u) * 8u;
@@ -1118,23 +1136,23 @@ static int paper_put(int i) {
                 hit++;
             }
     }
-    uint32_t tn = read_file(STYLE_LIST[STYLE_FILM], txt, sizeof(txt) - 1u);
+    uint32_t tn = read_file(list, txt, sizeof(txt) - 1u);
     txt[tn] = 0;
     char *end, *v = film_line(txt, i, &end);
     if (hit != 9u || !v) return 0;   /* hit: looks built before the papers list fewer words */
-    int own = paper_want[i] == paper_own[i];
+    int own = pp->want[i] == pp->own[i];
     copy_str(out, txt, (uint32_t)(v - txt), sizeof(out));
-    p = put_s(put_s(out + (v - txt), own ? paper_film[i] : paper_exif[i]), own ? " / " : "/");
-    put_s(put_s(p, own ? PAPERS[paper_want[i] - 1].name : PAPERS[paper_want[i] - 1].tag), end);
-    p = put_s(path, "C:\\KPHB\\FILMS\\P");
+    p = put_s(put_s(out + (v - txt), own ? pp->film[i] : pp->exif[i]), own ? " / " : "/");
+    put_s(put_s(p, own ? PAPERS[pp->want[i] - 1].name : PAPERS[pp->want[i] - 1].tag), end);
+    p = put_s(put_s(path, PSETS[k].looks), "P");
     *p++ = (char)('0' + (id >= 10));
     *p++ = (char)('0' + (id >= 10 ? id - 10 : id));
     for (int f = 0; f < 3; at += h->size[f++]) {
         put_s(p, EXT[f]);
         if (h->size[f] && !write_bytes(path, b + at, h->size[f])) return 0;
     }
-    if (!write_bytes(LOOK_BIN, look, ln) || !write_file(STYLE_LIST[STYLE_FILM], out)) return 0;
-    paper_card[i] = paper_want[i];
+    if (!write_bytes(PSETS[k].matrix, look, ln) || !write_file(list, out)) return 0;
+    pp->card[i] = pp->want[i];
     return 1;
 }
 
@@ -1142,13 +1160,14 @@ static int paper_put(int i) {
 static void paper_apply(void) {
     int done = 0;
     paper_bad = 0;
-    for (int i = 0; i < N_STYLES; i++) {
-        if (paper_want[i] == paper_card[i]) continue;
-        int ok = paper_put(i);
-        api->printf("[MENU] paper files %s: %s (%d)\n", STYLES[i], PAPERS[paper_want[i] - 1].name, ok);
-        done += ok;
-        paper_bad |= (uint8_t)!ok;
-    }
+    for (int k = 0; k < N_PSETS; k++)
+        for (int i = 0; i < N_STYLES; i++) {
+            if (papers[k].want[i] == papers[k].card[i]) continue;
+            int ok = paper_put(k, i);
+            api->printf("[MENU] paper files %s: %s (%d)\n", STYLES[i], PAPERS[papers[k].want[i] - 1].name, ok);
+            done += ok && PSETS[k].set == style_set;   /* the other set's looks are read when it is chosen */
+            paper_bad |= (uint8_t)!ok;
+        }
     if (!done) return;
     char cmd[40];
     put_s(put_u(put_s(put_s(put_s(cmd, "style "), STYLE_CFG_NAME[style_set]), " "), style_pct), "\n");
@@ -1523,6 +1542,17 @@ static int has(const char *s, const char *needle) {
 typedef struct { const char *key, *also, *text; } look_desc_t;
 static const look_desc_t LOOK_DESC[] = {
     {"Gold 200", 0, "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot."},
+    {"Portra 160", 0, "\n\001Fine-grain portrait negative:\001\nsoft contrast, natural skin, quiet colour."},
+    {"Portra 800", 0, "\n\001Fast portrait negative:\001\nopen shadows, warm skin, gentle contrast."},
+    {"UltraMax", 0, "\nEveryday colour negative: \npunchy contrast, warm, cheerful colour."},
+    {"Superia", 0, "\n\001High-contrast colour negative:\001\ndeep shadows, fresh greens, bright lights."},
+    {"Fuji C200", 0, "\nEveryday colour negative: \nstrong contrast, modest colour, cool greens."},
+    {"Verita", 0, "\n\001Daylight movie\001 negative: strong contrast, clean, bright highlights."},
+    {"Double-X", 0, "\001Cinema black and white\001 on grade 2 paper. \nFilter Effect (yellow, orange, red) still works."},
+    {"Vision3 50D", "2393", "\n\001Fine-grain daylight movie\001 negative on a cinema print: deep blacks, clear blues."},
+    {"Vision3 50D", 0, "\n\001Fine-grain daylight movie\001 negative: clean, quiet colour."},
+    {"Vision3 200T", "2383", "\n\001Tungsten movie\001 negative on a cinema print: cool shadows, soft highlights."},
+    {"Vision3 200T", 0, "\n\001Tungsten movie\001 negative: cool shadows, soft highlights."},
     {"Portra", 0, "\001Portrait colour negative:\001 warm skin tones, low contrast, soft highlights."},
     {"Velvia", 0, "\n\001Landscape slide film:\001\ndeep, saturated greens and blues, \nstrong contrast."},
     {"Pro 400H", 0, "\nAiry pastel colour, cool greens, \nsoft contrast."},
@@ -1652,18 +1682,19 @@ static int row_help(const row_t *rw, int max) {
     case R_LUTSIZE: put_s(line, LUTSIZE_HELP[lut_size]); break;
     case R_PAPER: {
         int i = ci_shown();
+        const paper_t *pp = paper_now();
         if (!paper_can(i)) {
             p = put_s(line, "The paper a colour negative is printed on.\n");
-            if (style_set != STYLE_FILM) put_s(p, "Only in the look set \001film\001.");
-            else if (!paper_any) put_s(p, "Not on this card: build the looks again.");
+            if (!pp) put_s(p, "Only in the look sets \001film\001 and \001films 2\001.");
+            else if (!pp->any) put_s(p, "Not on this card: build the looks again.");
             else if (i < 0) put_s(p, "Select a Custom Image preset first.");
             else put_s(put_s(p, STYLES[i]), " has no colour negative: nothing to choose.");
             break;
         }
-        p = put_s(put_s(put_s(line, PAPERS[paper_want[i] - 1].name), ".\n"), PAPERS[paper_want[i] - 1].text);
+        p = put_s(put_s(put_s(line, PAPERS[pp->want[i] - 1].name), ".\n"), PAPERS[pp->want[i] - 1].text);
         char note[96];
-        if (paper_want[i] == paper_own[i]) put_s(put_s(put_s(note, "The \001default\001 for "), paper_film[i]), ".");
-        else put_s(put_s(put_s(note, "For "), paper_film[i]), ", not its default.");
+        if (pp->want[i] == pp->own[i]) put_s(put_s(put_s(note, "The \001default\001 for "), pp->film[i]), ".");
+        else put_s(put_s(put_s(note, "For "), pp->film[i]), ", not its default.");
         add_note(line, p, note, max);
         break;
     }
@@ -1692,10 +1723,11 @@ static int row_help(const row_t *rw, int max) {
         if (!film_shown(i)) p = put_s(put_s(line, STYLES[i]), ": ");   /* a film look: without the preset's name */
         else p = line;
         if (film_shown(i)) {   /* the 3D LUT only where the look has one */
-            if (paper_can(i)) put_film(p, i, " / ", PAPERS[paper_want[i] - 1].name);
+            const paper_t *pp = paper_now();
+            if (paper_can(i)) put_film(p, i, " / ", PAPERS[pp->want[i] - 1].name);
             else short_film(p, films[i], 0);
             while (*p) p++;
-            p = put_s(put_s(p, ". "), look_desc(paper_can(i) && paper_want[i] != paper_own[i] ? paper_film[i] : films[i]));
+            p = put_s(put_s(p, ". "), look_desc(paper_can(i) && pp->want[i] != pp->own[i] ? pp->film[i] : films[i]));
             if (film_lut_only[i]) q = put_s(q, "A \0013D LUT\001 look.");
             else if (film_lut[i])
                 q = put_s(q, lut_on ? "With a \0013D LUT\001." : "Its \0013D LUT\001 is off: base look only.");
@@ -1780,7 +1812,8 @@ static void draw_rows(int tab, int sel) {
         case R_LUTSIZE: setting(y, "LUT quality", LUTSIZE_LABEL[lut_size], lut_on ? c : off); break;
         case R_PAPER: {   /* of the Custom Image in use, or chosen here */
             int k = ci_shown(), can = paper_can(k);
-            setting(y, "Print paper", !can ? "not available" : paper_want[k] == paper_own[k] ? "default" : PAPERS[paper_want[k] - 1].value,
+            const paper_t *pp = paper_now();
+            setting(y, "Print paper", !can ? "not available" : pp->want[k] == pp->own[k] ? "default" : PAPERS[pp->want[k] - 1].value,
                     can ? c : off);
             break;
         }
@@ -2058,10 +2091,10 @@ static int row_key(const row_t *rw, int ok, int dir) {
     case R_PAPER: {   /* default, then the other papers; round in a circle */
         int i = ci_shown();
         if (!paper_can(i)) return 0;
-        int own = paper_own[i], at = paper_want[i] == own ? 0 : paper_want[i], step = ok ? 1 : dir;
+        int own = paper_now()->own[i], at = paper_now()->want[i] == own ? 0 : paper_now()->want[i], step = ok ? 1 : dir;
         do at = at + step < 0 ? N_PAPERS : at + step > N_PAPERS ? 0 : at + step; while (at == own);
         put_s(status, set_paper(i, at ? at : own) ? "paper changed: re-select Custom Image"
-                                                  : "could not write PAPER.CFG: card locked?");
+                                                  : "could not write the paper: card locked?");
         return 0;
     }
     case R_THEME: {

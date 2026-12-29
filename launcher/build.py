@@ -18,24 +18,47 @@ WASM = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "kp-mods/mods/a
 LOOKS = {
     "C:\\KPHB\\FILMS.TXT": """KP film looks
 Bright         -> Gold 200 / Ektacolor Edge  (with 3D LUT)
-Natural        -> Vision3 250D / Kodak 2383  (with 3D LUT)
+Natural        -> Kodak 5218 (Vision3 500T) / Kodak 2383 print  (lut only)
 Portrait       -> Portra 400 / Portra Endura  (with 3D LUT)
 Landscape      -> Velvia 100  (with 3D LUT)
-Vibrant        -> Ektachrome 100  (with 3D LUT)
+Vibrant        -> Fuji F125 / Kodak 2395 print  (lut only)
 Radiant        -> Ektar 100 / Supra Endura  (with 3D LUT)
 Muted          -> Pro 400H / Crystal Archive  (with 3D LUT)
 Flat           -> Provia 100F  (with 3D LUT)
 Bleach Bypass  -> Vision3 500T / Kodak 2383  (with 3D LUT)
 Reversal Film  -> Kodachrome 64  (with 3D LUT)
 Monochrome     -> Tri-X 400 (D-76) / grade 3 paper
-Cross Processing -> Ektachrome X-pro  (with 3D LUT)
+Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print  (lut only)
 """,
-    "C:\\KPHB\\PAPER\\PAPERS.TXT": """00 6 Vision3 250D|V3 250D
-01 2 Gold 200|Gold 200
+    "C:\\KPHB\\PAPER\\PAPERS.TXT": """01 2 Gold 200|Gold 200
 02 4 Portra 400|Portra 400
 05 5 Pro 400H|Pro 400H
 07 6 Vision3 500T|V3 500T
 08 3 Ektar 100|Ektar 100
+""",
+    "C:\\KPHB\\FILMS2\\FILMS.TXT": """KP film looks, films 2
+Bright         -> UltraMax / Ektacolor Edge  (with 3D LUT)
+Natural        -> Vision3 250D / Kodak 2383  (with 3D LUT)
+Portrait       -> Portra 160 / Portra Endura  (with 3D LUT)
+Landscape      -> Fuji Superia / Crystal Archive  (with 3D LUT)
+Vibrant        -> Ektachrome 100  (with 3D LUT)
+Radiant        -> Verita 200D / Endura Premier  (with 3D LUT)
+Muted          -> Fuji C200 / Crystal Archive  (with 3D LUT)
+Flat           -> Portra 800 / Portra Endura  (with 3D LUT)
+Bleach Bypass  -> Vision3 200T / Kodak 2383  (with 3D LUT)
+Reversal Film  -> Vision3 50D / Kodak 2393  (with 3D LUT)
+Monochrome     -> Double-X / grade 2
+Cross Processing -> Ektachrome X-pro  (with 3D LUT)
+""",
+    "C:\\KPHB\\PAPER2\\PAPERS.TXT": """00 6 Vision3 250D|V3 250D
+01 2 UltraMax|UltraMax
+02 4 Portra 160|Portra 160
+03 5 Fuji Superia|Superia
+05 5 Fuji C200|Fuji C200
+06 7 Vision3 50D|V3 50D
+07 6 Vision3 200T|V3 200T
+08 1 Verita 200D|Verita
+10 4 Portra 800|Portra 800
 """,
     "C:\\KPHB\\MODERN\\FILMS.TXT": """Modern looks
 Natural        -> Rich  (with 3D LUT)

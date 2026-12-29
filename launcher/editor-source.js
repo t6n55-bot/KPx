@@ -3,7 +3,7 @@
 // editorSource(model, DEFAULT, SOURCES, Source) -> { files, changed: [names], left: [not written], errors }
 (function (root) {
 "use strict";
-const SETS = ["film", "modern", "luts", "kf", "stock"];
+const SETS = ["film", "films2", "modern", "luts", "kf", "stock"];
 
 function editorSource(model, DEF, SOURCES, Source) {
   const p = Source.project(SOURCES), edits = [], left = [], errors = [];
@@ -116,7 +116,7 @@ function editorSource(model, DEF, SOURCES, Source) {
     row.value?.options?.forEach((v, i) => {
       if (v === def.value.options[i] || row.id === "theme") return;
       limit(`${row.id}, value`, v, 20);
-      if (row.id === "lookset") item("STYLE_LABEL", [1, 2, 3, 4, 0][i], v);
+      if (row.id === "lookset") item("STYLE_LABEL", [1, 2, 3, 4, 5, 0][i], v);
       else if (row.id === "lutsize") item("LUTSIZE_LABEL", i, v);
       else if (row.id === "hotkey") item("HK_NAME", i, v);
       else if (row.id === "usb") patch('mod_on[MOD_USB] ? "stock" : "debug"', i ? '"stock"' : '"debug"', enc(v));

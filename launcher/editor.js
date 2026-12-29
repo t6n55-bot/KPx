@@ -45,16 +45,35 @@ function from095(m) {
   }
   if (looks && !looks.some(r => r.id === "lutsize"))
     looks.splice(looks.findIndex(r => r.id === "luts") + 1, 0, copyOf(originalRow("lutsize")));
-  const was = { Natural: "Kodak 5218 / Kodak 2383", Vibrant: "Fuji F125 / Kodak 2395", "Cross Processing": "Fuji ETERNA 250D / Kodak 2395" };
   for (const r of looks || []) {
-    const old = was[r.id.replace("preset:", "")];
-    if (old && r.looks?.film?.film === old) r.looks.film = copyOf(originalRow(r.id).looks.film);
-    else if (r.kind === "preset" && r.looks?.film && originalRow(r.id)?.looks.film.lut === "with" && !r.looks.film.lut)
+    if (r.kind === "preset" && r.looks?.film && originalRow(r.id)?.looks.film.lut === "with" && !r.looks.film.lut)
       Object.assign(r.looks.film, { lut: "with", desc: r.looks.film.desc + "\nWith a `3D LUT`." });   // the launcher says so now
     if (r.id === "luts") r.desc = r.desc.replace("adds circa 4 s per shot", "adds circa 2.5 s per shot");
   }
   for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "about") { r.label = r.label.replace(/^KPx v0\.\d+,/, "KPx v0.96,"); r.desc = r.desc.replace("KPx v0.95.", "KPx v0.96."); }
   if (m.common.version === "v0.95  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "27c5fef97f72f54d";                   // from096 goes on
+}
+
+/** a file made for KPx 0.96, in place: its three new films are in the set "films 2" now, with their texts, and "film" has its
+ *  LUT looks back; the rest of "films 2" comes as the launcher has it */
+function from096(m) {
+  const moved = { Natural: "Vision3 250D / 2383", Vibrant: "Ektachrome 100", "Cross Processing": "Ektachrome X-pro" };
+  for (const r of m.tabs.flatMap(t => t.rows || [])) {
+    const now = originalRow(r.id);
+    if (r.kind === "preset" && r.looks && now && !r.looks.films2) {
+      const film = moved[r.id.replace("preset:", "")], mine = film && r.looks.film?.film === film;
+      const films2 = mine ? r.looks.film : copyOf(now.looks.films2);
+      r.looks = { film: mine ? copyOf(now.looks.film) : r.looks.film, films2, ...Object.fromEntries(Object.entries(r.looks).filter(([k]) => k !== "film")) };
+    }
+    if (r.id === "lookset" && r.value?.options?.length === 5) {
+      r.value.options.splice(1, 0, now.value.options[1]);
+      if (r.value.show > 0) r.value.show++;
+    }
+    if (r.id === "paper") r.noneDesc = r.noneDesc?.replace("Only in the look set `film`.", "Only in the look sets `film` and `films 2`.");
+    if (r.id === "about") { r.label = r.label.replace(/^KPx v0\.\d+,/, "KPx v0.97,"); r.desc = r.desc.replace("KPx v0.96.", "KPx v0.97."); }
+  }
+  if (m.common.version === "v0.96  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -74,6 +93,7 @@ function upgrade(m) {
   if (m.menu === "5418f6c5ee483a12") from08(m);
   if (m.menu === "7736146864d83744") from09(m);
   if (m.menu === "b104de8ace1feb8a") from095(m);
+  if (m.menu === "27c5fef97f72f54d") from096(m);
   return m;
 }
 

@@ -1,0 +1,35 @@
+--- a/agent.c
++++ b/agent.c
+@@ -1045,7 +1045,7 @@
+             if (cnt > 0) { out("ok words "); out_dec((uint32_t)cnt); } else out("err see LOOK.LOG");
+         }
+     } else if (streq(cmd, "style")) {
+-        /* style [stock|film|modern|luts|kf [strength 0..100]]: ok set S pct P; kept in C:\KPHB\STYLE.CFG */
++        /* style [stock|film|films2|modern|luts|kf [strength 0..100]]: ok set S pct P; kept in C:\KPHB\STYLE.CFG */
+         style_cmd(a1, a2);
+     } else if (streq(cmd, "film")) {
+         /* film [reload]: ok on N preset P handled H stock S */
+@@ -2831,18 +2831,18 @@
+ 
+ /* returns the number of words written, or -1 (nothing written) */
+ /* --- Look sets and strength (launcher menu rows, `style`) ---
+- * C:\KPHB\STYLE.CFG = "<set> <strength>\r\n", set = stock | film | modern | luts | kf; no file = film 100 (what a card
+- * without the file always did). film = C:\KPHB\FILMS + LOOK.BIN, modern / luts / kf = their own folder with Pnn.LK / .TN /
++ * C:\KPHB\STYLE.CFG = "<set> <strength>\r\n", set = stock | film | films2 | modern | luts | kf; no file = film 100 (what a card
++ * without the file always did). film = C:\KPHB\FILMS + LOOK.BIN, films2 / modern / luts / kf = their own folder with Pnn.LK / .TN /
+  * .LUT and MATRIX.BIN (kp2 tools/kpsets.py), stock = the camera's own looks. Strength blends every stage from stock:
+  * matrix slots (from FILMS\STOCK.MX), hue sector matrices (from identity), tone table (from FILMS\STOCK.TN) and the
+  * 3D LUT's deltas. A matrix slot is read by the firmware when a preset is selected. */
+ #define STYLE_CFG       "C:\\KPHB\\STYLE.CFG"
+-#define STYLE_N         5u
++#define STYLE_N         6u
+ #define STYLE_STOCK     0u
+ #define STYLE_FILM      1u
+-static const char *const STYLE_NAME[STYLE_N] = { "stock", "film", "modern", "luts", "kf" };
++static const char *const STYLE_NAME[STYLE_N] = { "stock", "film", "modern", "luts", "kf", "films2" };
+ static const char *const STYLE_DIR[STYLE_N]  = { "", "C:\\KPHB\\FILMS\\", "C:\\KPHB\\MODERN\\", "C:\\KPHB\\LUTS\\",
+-                                                "C:\\KPHB\\KF\\" };
++                                                "C:\\KPHB\\KF\\", "C:\\KPHB\\FILMS2\\" };
+ static uint32_t g_style = STYLE_FILM, g_pct = 100u;
+ 
+ /* p: 40 bytes. The set's folder + name */
