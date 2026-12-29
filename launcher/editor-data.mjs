@@ -9,7 +9,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { boot, HERE } from "./editor-sim.mjs";
 
-const SHA = "12e024915ee1a417";
+const SHA = "986f1c96d0d774cf";
 const wasm = fs.readFileSync(HERE + "/menu.wasm");
 const sha = crypto.createHash("sha256").update(wasm).digest("hex").slice(0, 16);
 if (sha !== SHA) { console.error(`menu.wasm is ${sha}, the addresses here are for ${SHA}: update them first`); process.exit(1); }
@@ -138,7 +138,7 @@ const DEFAULT = {
       entry("label", str(T.label), str(266191), { check: true, tag: "restart", value: { word: "on" } }),
       entry("usb", str(T.usb), str(271872), { tag: "restart", value: { options: [str(263349), str(263219)], show: 0 } }),
       { id: "sec:board", type: "section", text: ptr(274428) },
-      entry("about", str(T.about), "KPx v0.97. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
+      entry("about", str(T.about), "KPx v0.99. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
       entry("keys", str(T.keys), "Keys held: " + str(272052), { slant: true, dimDesc: true }) ] },
     { id: "mods", name: ptr(275672), desc: ptr(275688), rows: modRows },
     { id: "crash", name: ptr(275676), desc: ptr(275692), rows: [] },

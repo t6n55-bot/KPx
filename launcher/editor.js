@@ -108,6 +108,14 @@ function from097b(m) {
   for (const k in m.messages) if (!(k in DEFAULT.messages)) delete m.messages[k];
   for (const k in DEFAULT.messages) m.messages[k] ??= DEFAULT.messages[k];
   for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "label") r.check = originalRow("label").check;
+  m.menu = "12e024915ee1a417";                   // from097c goes on
+}
+
+/** a file made for the last editor of KPx 0.97, in place: only the version changed */
+function from097c(m) {
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v0\.\d+,/, "KPx v0.99,"); about.desc = about.desc.replace("KPx v0.97.", "KPx v0.99."); }
+  if (m.common.version === "v0.97  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -130,6 +138,7 @@ function upgrade(m) {
   if (m.menu === "27c5fef97f72f54d") from096(m);
   if (m.menu === "d52a760b10f51c8c") from097(m);
   if (m.menu === "b2ada8b6881acafd") from097b(m);
+  if (m.menu === "12e024915ee1a417") from097c(m);
   return m;
 }
 
