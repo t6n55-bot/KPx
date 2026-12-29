@@ -275,7 +275,7 @@ static int slant(int x, int y, const char *s, uint32_t c, int sc) { return glyph
 /* The header's KPx (the launcher's name): heavy geometric letters, italic, the x's down stroke with an inline stripe.
  * Runs per row (count, then start/length pairs), made by logo/kpx.py. The former KPX+ is kept in logo/kpxplus.h. */
 #include "logo/kpx.h"
-#define KPX_VERSION "1.0"
+#define KPX_VERSION "1.00"
 static int logo(int x, int y, uint32_t c) {
     const uint8_t *q = LOGO_RUNS;
     for (int r = 0; r < LOGO_H; r++)
@@ -2170,9 +2170,9 @@ static void draw(int tab, int sel) {
     hx = label(hx, 14, TAB_NAME[tab], C_DIM, 1);
     if (tab == TAB_SETTINGS && page) hx = label(label(hx, 14, " / ", C_DIM, 1), 14, page == PAGE_CUSTOM ? "custom look set" : STYLES[page_preset], C_DIM, 1);
     hx += 12;
-    fill(hx, 22, (unsaved ? 560 : 556) - hx, 1, C_LINE);
+    fill(hx, 22, (unsaved ? 560 : 548) - hx, 1, C_LINE);
     if (unsaved) label(576, 6, "restart", C_MARK, 2);
-    else text(568, 14, "v" KPX_VERSION "  fw 1.31", C_DIM, 1);
+    else text(560, 14, "v" KPX_VERSION "  fw 1.31", C_DIM, 1);
 
     /* tabs share the width: 231 px each for three, 172 for four */
     int tw = ratio(W - 16 - (n_tabs - 1) * 5, n_tabs), numbered = n_tabs < 7;

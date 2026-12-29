@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "ec57d39f03e4ec42",
+ "menu": "cbeae8c83e122d0d",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -769,8 +769,8 @@ const DEFAULT = {
      "id": "about",
      "type": "entry",
      "kind": "setting",
-     "label": "KPx v1.0, board, uptime",
-     "desc": "KPx v1.0. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "label": "KPx v1.00, board, uptime",
+     "desc": "KPx v1.00. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
      "slant": true
     },
     {
@@ -1064,7 +1064,7 @@ const DEFAULT = {
   }
  ],
  "common": {
-  "version": "v1.0  fw 1.31",
+  "version": "v1.00  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",

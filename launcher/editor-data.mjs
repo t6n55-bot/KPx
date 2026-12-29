@@ -9,7 +9,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { boot, HERE } from "./editor-sim.mjs";
 
-const SHA = "ec57d39f03e4ec42";
+const SHA = "cbeae8c83e122d0d";
 const wasm = fs.readFileSync(HERE + "/menu.wasm");
 const sha = crypto.createHash("sha256").update(wasm).digest("hex").slice(0, 16);
 if (sha !== SHA) { console.error(`menu.wasm is ${sha}, the addresses here are for ${SHA}: update them first`); process.exit(1); }
@@ -96,8 +96,8 @@ const presets = [...Array(12)].map((_, i) => {
 
 const LUTSIZE = { help: 277748, label: 277580 };
 const T = {   // everything the code refers to directly
-  set: 262648, strength: 263259, luts: 262876, theme: 263527, boot: 262497, launch: 263309, hotkey: 262302,
-  usb: 264805, label: 263128, about: 263503, keys: 262915,
+  set: 262648, strength: 263259, luts: 262876, theme: 263528, boot: 262497, launch: 263309, hotkey: 262302,
+  usb: 264806, label: 263128, about: 263503, keys: 262915,
 };
 const entry = (id, label, desc, more) => ({ id, type: "entry", kind: "setting", label, desc, ...more });
 // colours as "#rrggbb" (the launcher's words hold red in the lowest byte); "mix": the theme of each tab (looks,
@@ -124,7 +124,7 @@ const DEFAULT = {
       { id: "sec:presets", type: "section", text: ptr(274424) },
       ...presets ] },
     { id: "settings", name: ptr(275684), desc: ptr(275700), rows: [
-      entry("luts", str(T.luts), str(272921), { check: true, value: { word: "on" } }),
+      entry("luts", str(T.luts), str(272923), { check: true, value: { word: "on" } }),
       entry("lutsize", "LUT quality", ptr(LUTSIZE.help + 4) + "\nOnly with 3D LUTs on and a `3D LUT` look.", { value: { options: [0, 1, 2].map(i => ptr(LUTSIZE.label + i * 4)), show: 1 } }),
       entry("customset", "Custom look set", "Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks.",
         { value: { options: ["edit"], show: 0 } }),
@@ -132,33 +132,33 @@ const DEFAULT = {
         { check: true, value: { word: "on" } }),
       { id: "sec:camera", type: "section", text: ptr(274432) },
       entry("boot", str(T.boot), "automatically apply the activated mods at power-on. \n\n", { check: false, value: { word: "off" } }),
-      entry("label", str(T.label), str(266189), { check: true, tag: "restart", value: { word: "on" } }),
-      entry("usb", str(T.usb), str(271870), { tag: "restart", value: { options: [str(263349), str(263219)], show: 0 } }),
+      entry("label", str(T.label), str(266191), { check: true, tag: "restart", value: { word: "on" } }),
+      entry("usb", str(T.usb), str(271872), { tag: "restart", value: { options: [str(263349), str(263219)], show: 0 } }),
       { id: "sec:menu", type: "section", text: ptr(274436) },
-      entry("launch", str(T.launch), str(270537), { check: false, value: { word: "off" } }),
-      entry("hotkey", str(T.hotkey), str(273541) + "{hotkey}. Works at once.",
+      entry("launch", str(T.launch), str(270539), { check: false, value: { word: "off" } }),
+      entry("hotkey", str(T.hotkey), str(273543) + "{hotkey}. Works at once.",
         { value: { options: [0, 1, 2, 3, 4, 5].map(i => ptr(277632 + i * 4)), show: 0 } }),
-      entry("theme", str(T.theme), str(271602), { value: { options: THEMES.map(t => t.name), show: 0 } }),
+      entry("theme", str(T.theme), str(271604), { value: { options: THEMES.map(t => t.name), show: 0 } }),
       { id: "sec:board", type: "section", text: ptr(274428) },
-      entry("about", str(T.about), "KPx v1.0. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
-      entry("keys", str(T.keys), "Keys held: " + str(272050), { slant: true, dimDesc: true }) ] },
+      entry("about", str(T.about), "KPx v1.00. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
+      entry("keys", str(T.keys), "Keys held: " + str(272052), { slant: true, dimDesc: true }) ] },
     { id: "mods", name: ptr(275688), desc: ptr(275704), rows: modRows },
     { id: "crash", name: ptr(275692), desc: ptr(275708), rows: [] },
   ],
   common: {
-    version: str(265423), hint: str(262213), on: str(263031), off: str(263378),
+    version: str(265424), hint: str(262213), on: str(263031), off: str(263378),
     tagOverlay: str(263375), tagApp: str(263020), tagMod: str(262489),
     stock: str(263219), stockDesc: "the camera's own. ",
   },
-  dialog: { title: str(273053), line1: str(273031), line2: str(262253), line3: str(270684), cancel: str(263121), ok: str(263204) },
+  dialog: { title: str(273055), line1: str(273033), line2: str(262253), line3: str(270686), cancel: str(263121), ok: str(263204) },
   messages: Object.fromEntries([
-    ["bootoff", 272595],
-    ["nopatcher", 263744], ["onnopatcher", 263704],
-    ["failed", 273106], ["another", 273083], ["powercycle", 273063],
-    ["empty", 263653], ["nocrash", 262567], ["nocrashfile", 263679],
-    ["cardmods", 264921], ["cardboot", 265242], ["cardluts", 265204], ["cardstyle", 265164], ["cardauto", 264883],
-    ["lutsoffvalue", 272713],
-    ["crashtitle", 262884], ["crashfirmware", 272126], ["crashmodule", 272275], ["crashcont", 270272], ["crashsaved", 272311],
+    ["bootoff", 272597],
+    ["nopatcher", 263745], ["onnopatcher", 263705],
+    ["failed", 273108], ["another", 273085], ["powercycle", 273065],
+    ["empty", 263654], ["nocrash", 262567], ["nocrashfile", 263680],
+    ["cardmods", 264922], ["cardboot", 265243], ["cardluts", 265205], ["cardstyle", 265165], ["cardauto", 264884],
+    ["lutsoffvalue", 272715],
+    ["crashtitle", 262884], ["crashfirmware", 272128], ["crashmodule", 272277], ["crashcont", 270274], ["crashsaved", 272313],
   ].map(([k, a]) => [k, str(a)]).concat([["lutsoffdesc", "now stock: "]])),
 };
 const SCREEN = { hotkeys: [0, 1, 2, 3, 4, 5].map(i => ptr(262144 + i * 4)), logo: LOGO, font: FONT };
