@@ -2,11 +2,13 @@
 """Run the agent's old pixel loops and the new ones on the same pictures in an ARM emulator, with each of the three table
 sizes. precise: the LUT must match the old loop byte for byte. balanced, fast: the same calculation in numpy, with colours rounded
 to the middle of their cell. Grain: luma 1 apart at most. Also: the setting file, and changing the size between pictures.
+And the look set "custom": the tone table of a look moved to another preset, against tools/kpfilms.py.
 Needs: pip install unicorn numpy
 
     python3 agent-fast/check.py [PART ...] [Pnn.LUT ...]     also with these LUTs (from tools/build_looks.py)
 
-PART: none, balanced, fast, precise (the LUT loop without memory for a table, and with each size), other (all the rest).
+PART: none, balanced, fast, precise (the LUT loop without memory for a table, and with each size), custom (the moved tone
+tables), other (all the rest).
 Without one all run, side by side.
 """
 import struct
@@ -88,13 +90,13 @@ class Agent:
     def grain_tables(self):
         """the agent's own code: strength tables, then the noise tile as in its grain set-up"""
         env = build.GRAIN_ENV
-        self.call(0x48D03114 | 1, env + self.d, 1)
-        self.call(0x48D03114 | 1, env + 512 + self.d, 3)
+        self.call(0x48D033BC | 1, env + self.d, 1)
+        self.call(0x48D033BC | 1, env + 512 + self.d, 3)
         u = self.u
         u.reg_write(UC_ARM_REG_R0, 123456)
         u.reg_write(UC_ARM_REG_R11, TILE)
         u.reg_write(UC_ARM_REG_SP, STACK + 0x8000)
-        u.emu_start(0x48D02E6A + self.d | 1, 0x48D02F44 + self.d)
+        u.emu_start(0x48D03114 + self.d | 1, 0x48D031EE + self.d)
 
 
 def picture(kind, h, w, rng):
@@ -145,10 +147,102 @@ def near(want, got):
     return abs(a - b).max() <= 1
 
 
-PARTS = ("none", *SIZES, "other")
+PARTS = ("none", *SIZES, "custom", "other")
+
+
+TONE_MOVED, RW_WINDOW, TONE_TABLE = 0x48D0B6AA, 0x48D0343C, 0xC0B90CAC    # the table as the agent writes it
+
+
+def custom():
+    """tone_table_moved in the agent: the look of preset A for preset B, at full strength and blended"""
+    sys.path.insert(0, str(build.DIR.parent / "tools"))
+    from kpfilms import N, tone_table
+    a = Agent(build.patch((build.DIR / "AGENT-base.KPH").read_bytes())[0], 0x01230000)
+    u, rng = a.u, np.random.default_rng(2)
+    k = np.arange(256)
+    # curves like the camera's, and awkward ones: flat ends, steps back, jumps
+    curves = [np.clip(np.round(16383 * (k / 255) ** g * (1 + s * np.sin(k / 40.6))), 0, 16383).astype(int)
+              for g, s in ((0.45, 0), (0.5, 0.05), (0.4, -0.06), (0.6, 0.02), (0.5, 0.1), (0.35, 0), (0.7, -0.1), (0.55, 0.08))]
+    curves += [np.minimum(16383, k * 90), np.maximum(0, k * 70 - 3000), np.where(k < 128, 300, 15000), rng.integers(0, 16384, 256)]
+    looks = [16383 / (1 + np.exp(-(k - 90) / 25)), 16383 * (k / 255) ** 0.4, np.minimum(16383, 900 + k * 80.0), np.zeros(256)]
+    stock = np.array(tone_table(list(16383 * (k / 255) ** 0.5), list(curves[0]))[0])
+    u.mem_map(0xC0B90000, 0x9000)
+    u.mem_map(0x40982000, 0x1000)
+    u.mem_write(0x40982A88, b"\x1e\xff\x2f\xe1")             # cache routines (ARM bx lr)
+    u.mem_write(0x40982AEC, b"\x1e\xff\x2f\xe1")
+    u.hook_add(UC_HOOK_INTR, lambda *_: None)
+    u.mem_write(RW_WINDOW + a.d, b"\x70\x47")
+    u.mem_write(build.API + a.d, struct.pack("<I", STACK))
+    words = {8: 0x200, 9: 0x210, 10: 0x220, 13: 0x230}         # api: open, close, read, size
+    for n, at in words.items():
+        u.mem_write(STACK + 4 * n, struct.pack("<I", STACK + at + 1))
+        u.mem_write(STACK + at, b"\x70\x47")
+    files, handles = {"C:\\KPHB\\FILMS\\STOCK.TN": stock.astype("<u2").tobytes(),
+                      "C:\\KPHB\\FILMS\\CURVES.BIN": np.array(curves).astype("<u2").tobytes()}, {}
+
+    def api(u, at, *_):
+        r0, r1, r2 = (u.reg_read(x) for x in (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2))
+        n, ret = {STACK + v: n for n, v in words.items()}.get(at), 1
+        if n == 8:
+            name = bytes(u.mem_read(r0, 64)).split(b"\0")[0].decode()
+            ret = int(name in files)
+            if ret:
+                h = next(i for i in range(1, 9) if i not in handles)
+                handles[h] = [files[name], 0]
+                u.mem_write(r2, struct.pack("<I", h))
+        elif n == 13:
+            u.mem_write(r1, struct.pack("<I", len(handles[r0][0])))
+        elif n == 10:
+            data, pos = handles[r0]
+            assert pos + r2 <= len(data), "read past the end of a file"
+            u.mem_write(r1, data[pos:pos + r2])
+            handles[r0][1] += r2
+        elif n == 9:
+            del handles[r0]
+        u.reg_write(UC_ARM_REG_R0, ret)
+    u.hook_add(UC_HOOK_CODE, api, None, STACK + 0x200, STACK + 0x231)
+    name = STACK + 0x300
+    u.mem_write(name, b"C:\\KPHB\\X\\P01.TN\0")
+
+    def move(src, dst, pct):
+        a.call(TONE_MOVED | 1, name, src, dst, pct)
+        assert not handles, "a file stays open"
+        return struct.unpack("<i", struct.pack("<I", u.reg_read(UC_ARM_REG_R0)))[0], np.frombuffer(bytes(u.mem_read(TONE_TABLE, 2 * N)), "<u2").astype(int)
+
+    print("look set custom: tone tables for another preset")
+    worst, runs = 0, 0
+    for li, W in enumerate(looks):
+        for src in range(12):
+            table = np.array(tone_table(list(W), list(curves[src]))[0])
+            files["C:\\KPHB\\X\\P01.TN"] = table.astype("<u2").tobytes()
+            for dst in {(src + 1 + li) % 12, (src + 7) % 12} - {src}:
+                # what a build for dst gives, from the values the source table holds
+                got_w = table[np.minimum(np.maximum.accumulate(curves[src]), N - 1)]
+                want = np.array(tone_table([float(v) for v in got_w], list(curves[dst]))[0])
+                rc, got = move(src, dst, 100)
+                assert rc == 0
+                worst = max(worst, abs(got - want).max())
+                assert abs(got - want).max() <= 1, (li, src, dst, abs(got - want).max())
+                runs += 1
+                if runs % 8 == 0:
+                    rc, got = move(src, dst, 40)
+                    assert rc == 0 and abs(got - (stock + (want - stock) * 0.4)).max() <= 2, (li, src, dst)
+    for gone in list(files):                                   # any file missing, or too short: an error, nothing open
+        keep = files.pop(gone)
+        assert move(0, 1, 40)[0] == -1, gone
+        files[gone] = keep[:-2]
+        if "STOCK" not in gone:
+            assert move(0, 1, 40)[0] == -1, gone
+        files[gone] = keep
+    print(f"  {runs} tables, {worst} of 16383 apart at most; blended with the camera's own; missing files are refused")
 
 
 def main(parts, files):
+    if "custom" in parts:
+        custom()
+        parts = parts - {"custom"}
+        if not parts:
+            return
     old_kph = (build.DIR / "AGENT-base.KPH").read_bytes()
     new_kph, syms = build.patch(old_kph)
     rng = np.random.default_rng(1)
@@ -322,7 +416,7 @@ def main(parts, files):
         u.mem_write(STACK + 0x60, b"\x05\x20\x70\x47")          # api->ticks_ms: 5
         w4(STACK + 12, STACK + 0x61)
         d = a.d
-        for at, v in ((0x48D0CE08, 1), (0x48D0CFD0, 1), (0x48D0CFD4, STACK), (0x48D0CFD8, TILE), (0x48D0FF10, 1)):
+        for at, v in ((0x48D0D50C, 1), (0x48D0D6D4, 1), (0x48D0D6D8, STACK), (0x48D0D6DC, TILE), (0x48D10614, 1)):
             w4(at + d, v)
         w4(STACK, 1)
         job, arg, req = STACK + 0x100, STACK + 0x140, STACK + 0x180
@@ -331,10 +425,10 @@ def main(parts, files):
         steps.append((job, arg, req))
 
     def still(a, grain, picture):
-        a.u.mem_write(0x48D0CFDC + a.d, bytes([grain] * 12))
-        a.u.mem_write(0x48D0FEF8 + a.d, struct.pack("<I", max(grain - 1, 0)))   # pictures with grain so far: part of the seed
+        a.u.mem_write(0x48D0D6E0 + a.d, bytes([grain] * 12))
+        a.u.mem_write(0x48D105FC + a.d, struct.pack("<I", max(grain - 1, 0)))   # pictures with grain so far: part of the seed
         load(a, *picture)
-        a.call(0x48D01B34 | 1, *steps[0])
+        a.call(0x48D01D10 | 1, *steps[0])
         return result(a, yp.size)
     for size, (_, _, cell) in SIZES.items():
         choose(size)
@@ -390,7 +484,7 @@ def main(parts, files):
             assert opened == [size_file, grain_file] and len(closed) == len(files), opened
             assert struct.unpack("<I", u.mem_read(syms["want_size"] + new.d, 4))[0] == want, text
             assert u.reg_read(UC_ARM_REG_R0) == int(grain is not None and b"4" in grain)
-            assert bytes(u.mem_read(0x48D0CFDC + new.d, 12)) == bytes(c - 48 for c in (grain or b"0" * 12)[:12])
+            assert bytes(u.mem_read(0x48D0D6E0 + new.d, 12)) == bytes(c - 48 for c in (grain or b"0" * 12)[:12])
     # both places in the agent that load the grain settings go through it
     for at in (build.LOAD_BOOT, build.LOAD_COMMAND):
         h0, h1 = struct.unpack("<HH", bytes(u.mem_read(at + new.d, 4)))
