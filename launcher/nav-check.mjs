@@ -57,10 +57,11 @@ for (let tab = 0; tab < 3; tab++) {
   assert.deepEqual(at(s), [1, 1], "opens on the first preset");
   assert.equal(get(s, "CUSTOM.CFG"), null, "nothing written by looking");
   keys(s, UP, OK); assert.deepEqual(at(s), [1, CUSTOM], "back: the entry it came from");
-  keys(s, OK, OK); const now = s.sim_sel(); assert.ok(now > 1);
-  keys(s, UP, OK); assert.deepEqual(at(s), [1, 1], "a look chosen: back to its preset");
-  assert.equal(get(s, "CUSTOM.CFG").length, 12);
-  assert.notEqual(get(s, "CUSTOM.CFG")[1], "101", "Bright has another look");
+  keys(s, OK, OK); assert.deepEqual(at(s), [1, 1], "OK on a preset stays there");
+  assert.deepEqual([get(s, "CUSTOM.CFG").length, get(s, "CUSTOM.CFG")[1]], [12, "001"], "OK on a preset with a look: stock");
+  keys(s, OK); assert.equal(s.sim_sel(), 2, "OK on a stock preset: its list, on the look it has");
+  keys(s, DOWN, DOWN, OK); assert.deepEqual(at(s), [1, 1], "a look chosen: back to its preset");
+  assert.notEqual(get(s, "CUSTOM.CFG")[1], "001", "Bright has a look again");
   keys(s, INFO, INFO, INFO); assert.deepEqual(at(s), [1, 0]);
   keys(s, DOWN, DOWN); assert.deepEqual(at(s), [1, 2], "another tab leaves the page");
   // every look a preset can be stepped to: Monochrome and Cross Processing keep to their own
@@ -109,4 +110,42 @@ for (let tab = 0; tab < 3; tab++) {
   assert.deepEqual(run({ [C]: "custom 100" }, INFO, DOWN, DOWN, DOWN, OK, DOWN, RIGHT), [0, 1], "custom look of another preset");
   assert.deepEqual(run({ [C]: "custom 100", [X]: "100 101" }), [0, 1], "custom, nothing changed");
 }
-console.log("navigation ok: ring on every tab, front and rear wheel, warning, custom look set, re-select at close");
+{ // OK leaves a value with several choices alone, and switches what has a box; LEFT is off, RIGHT is on
+  const K = "C:\\KPHB\\", LEFT = 2, has = (s, f) => {
+    new Uint8Array(s.memory.buffer, s.sim_io(), 300).set(Buffer.from(K + f + "\0")); return s.sim_get() >= 0;
+  };
+  const go = (tab, row) => { const s = boot(); for (let i = 0; i < tab; i++) s.sim_key(INFO); while (s.sim_sel() !== row) s.sim_key(DOWN); return s; };
+  for (const [tab, row] of [[0, 0], [0, 1], [0, 2], [1, 1], [1, 4], [1, 7]]) {   // set, strength, paper; quality, theme, hotkey
+    const s = go(tab, row), was = Uint32Array.from(frame(s)), changed = () => frame(s).some((v, i) => v !== was[i]);
+    s.sim_key(OK); assert.ok(!changed(), `OK on tab ${tab}, row ${row}`);
+    s.sim_key(row === 1 && !tab ? LEFT : RIGHT); assert.ok(changed(), `LEFT/RIGHT on tab ${tab}, row ${row}`);
+  }
+  const s = go(1, 0);   // 3D LUTs
+  s.sim_key(LEFT); assert.ok(has(s, "LUT.OFF")); s.sim_key(LEFT); assert.ok(has(s, "LUT.OFF"));
+  s.sim_key(RIGHT); assert.ok(!has(s, "LUT.OFF")); s.sim_key(OK); assert.ok(has(s, "LUT.OFF"));
+  s.sim_wheel(REAR, 1); assert.ok(!has(s, "LUT.OFF"));
+  const label = go(1, 8), shot = () => Buffer.from(Uint32Array.from(frame(label)).slice(720 * 90, 720 * 320).buffer), on = shot();   // DebugMode label
+  label.sim_key(RIGHT); assert.ok(shot().equals(on)); label.sim_key(LEFT); const off = shot(); assert.ok(!off.equals(on));
+  label.sim_key(LEFT); assert.ok(shot().equals(off)); label.sim_key(OK); assert.ok(shot().equals(on));
+  // overlays: RIGHT starts, LEFT stops, neither does it twice
+  const { default: fs } = await import("node:fs"), calls = [];
+  const w = new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(new URL("./menu.wasm", import.meta.url))),
+    { env: { js_now: () => 1000, js_log() {}, js_app: (p, l, kind) => calls.push(kind) } }).exports;
+  w.sim_init();
+  for (const [p, d] of Object.entries(globalThis.CARD)) { new Uint8Array(w.memory.buffer, w.sim_io(), 8448).set(Buffer.from(p + "\0" + d)); w.sim_put(Buffer.byteLength(d)); }
+  w.sim_open(); w.sim_key(INFO); w.sim_key(INFO); w.sim_key(DOWN);
+  while (!calls.length && w.sim_sel() >= 0) { w.sim_key(RIGHT); if (!calls.length) w.sim_key(DOWN); }
+  w.sim_key(RIGHT); assert.deepEqual(calls, [1]); w.sim_key(LEFT); w.sim_key(LEFT); assert.deepEqual(calls, [1, 2]);
+}
+{ // it opens where it was closed
+  const s = boot(), again = (...k) => { k.forEach(x => s.sim_key(x)); s.sim_close(); s.sim_open(); return at(s); };
+  assert.deepEqual(at(s), [0, -1], "the first time: the tab bar of looks");
+  assert.deepEqual(again(DOWN, DOWN), [0, 1]);
+  assert.deepEqual(again(INFO, INFO, DOWN, DOWN), at(s)); assert.equal(at(s)[0], 2);
+  s.sim_key(INFO); s.sim_key(INFO); [DOWN, DOWN, DOWN].forEach(x => s.sim_key(x)); assert.deepEqual(at(s), [1, 3]);
+  s.sim_key(UP);   // the custom look set, its third preset
+  [OK, DOWN, DOWN].forEach(x => s.sim_key(x));
+  const was = Uint32Array.from(frame(s)); assert.deepEqual(again(), [1, 3]);
+  assert.ok(frame(s).every((v, i) => v === was[i]), "on the page it was on");
+}
+console.log("navigation ok: ring on every tab, front and rear wheel, warning, custom look set, OK and LEFT/RIGHT, reopening, re-select at close");

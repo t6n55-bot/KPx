@@ -192,7 +192,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     return text(x, G.descY + i * pitch, run, accent ? star : th[row?.dimDesc ? C.dim : C.text], s, low, L.descItalic);
   }, 16));
   if (!row) text(16, G.descY + Math.min(lines.length, room) * pitch, model.common.hint.replace(/^ +/, ""), th[C.dim], s, low, L.descItalic);
-  if (view.notice) text(16, 448, view.notice.text, { red: RED, note: th[C.pending], text: th[C.text] }[view.notice.tone || "note"], 2);
+  if (view.notice) text(16, 448, view.notice.text, RED, 2);
   // the question before an untested app
   if (view.dialog && row) {
     const d = model.dialog;

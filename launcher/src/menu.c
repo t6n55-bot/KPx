@@ -299,23 +299,14 @@ static void corners(int x, int y, int w, int h, uint32_t c) {
     }
 }
 
-static int mod_changed(int i) { return mod_on[i] != saved_on[i] || mod_val[i] != saved_val[i]; }
+/* the value of a mod that is off, before and now, changes nothing */
+static int mod_changed(int i) { return mod_on[i] != saved_on[i] || (mod_on[i] && mod_val[i] != saved_val[i]); }
 
 static void mark_saved(void) {
     for (int i = 0; i < N_MODS; i++) {
         saved_on[i] = mod_on[i];
         saved_val[i] = mod_val[i];
     }
-}
-
-static uint32_t status_color(void) {
-    if (starts(status, "failed") || starts(status, "could not") || starts(status, "another") ||
-        starts(status, "power cycle") || starts(status, "saved, but")) return C_ERR;
-    if (starts(status, "started") || starts(status, "saved") || starts(status, "3D LUTs") || starts(status, "LUT quality") ||
-        starts(status, "theme") || starts(status, "look ") || starts(status, "strength") || starts(status, "paper") ||
-        starts(status, "mods o"))
-        return C_OK;
-    return C_TEXT;
 }
 
 /* LCD OSD1 registers (as the loader's osd_set_fb writes them). The stock ScreenLcdController (0x406bf1d0) stops and
@@ -1835,6 +1826,12 @@ static const char *look_text(int set, int src) {
     return look_desc(name);
 }
 
+/* another preset of the custom set that has this look; -1 = none (the camera's own is not a look) */
+static int look_used(int code, int preset) {
+    for (int i = 0; look_set(code) && i < N_STYLES; i++) if (i != preset && custom_look[i] == code) return i;
+    return -1;
+}
+
 static int film_shown(int i) { return films[i][0] && !(film_lut_only[i] && !lut_on); }
 
 /* the console's text for the selected row: what it is and what OK / LEFT / RIGHT do. Returns the next free line. */
@@ -1875,12 +1872,21 @@ static int row_help(const row_t *rw, int max) {
         }
         p = put_s(look_title(line, set, src), ". ");
         p = put_s(p, look_text(set, src));
-        char note[96], *q = put_s(put_s(note, "From "), STYLE_LABEL[set]);
+        char note[128], *q = note;
+        int used = look_used(code, to);
+        if (used >= 0) q = put_s(put_s(put_s(q, "Already on \001"), STYLES[used]), "\001. ");
+        q = put_s(put_s(q, "From "), STYLE_LABEL[set]);
         if (src != to) q = put_s(put_s(q, ", made for "), STYLES[src]);
         q = put_s(q, ".");
         if (all_lut[set][src]) put_s(q, " \0013D LUT\001.");
         put_s(put_s(p, "\n"), note);
-        if (con_wrap(0, max + 1, line, 0, 0) > max) *p = 0;   /* no room beside a message: the text without the note */
+        if (con_wrap(0, max + 1, line, 0, 0) > max) {   /* no room: where it is used stays, the rest goes */
+            *p = 0;
+            if (used >= 0) {
+                put_s(put_s(put_s(note, "Already on \001"), STYLES[used]), "\001.");
+                add_note(line, p, note, max);
+            }
+        }
         break;
     }
     case R_PAPER: {
@@ -2020,7 +2026,7 @@ static void draw_rows(int tab, int sel) {
         case R_CUST:
         case R_PICK: {   /* a preset and its look; or a look that can be chosen, "*" in front: a 3D LUT alone */
             int code = rw->kind == R_PICK ? rw->idx : custom_look[rw->idx], set = look_set(code), src = look_src(code);
-            int lx = 100, wide = 36;
+            int lx = 100, wide = 36, dim = !all_films[set][src][0] || look_used(code, rw->kind == R_PICK ? page_preset : rw->idx) >= 0;
             if (rw->kind == R_PICK) check_box(y, code == custom_look[page_preset], c);
             else {
                 slant(100, y, rw->idx == STYLE_CROSS ? "Cross Process" : STYLES[rw->idx], c, 2);
@@ -2035,7 +2041,7 @@ static void draw_rows(int tab, int sel) {
             }
             if (name[0]) short_film(v, name, (uint32_t)wide);
             else put_s(v, "stock");
-            slant(lx, y, v, name[0] || on_sel ? c : off, 2);
+            slant(lx, y, v, dim ? off : c, 2);
             break;
         }
         case R_PAPER: {   /* of the Custom Image in use, or chosen here */
@@ -2060,7 +2066,8 @@ static void draw_rows(int tab, int sel) {
             restart_mark(y, on_sel, mod_changed(MOD_USB));
             break;
         case R_DEBUG:
-            setting(y, "DebugMode label", debug_label_shown() ? "on" : "off", c);
+            check_box(y, debug_label_shown(), debug_label_shown() ? c : off);
+            setting(y, "DebugMode label", debug_label_shown() ? "on" : "off", debug_label_shown() ? c : off);
             restart_mark(y, on_sel, mod_changed(MOD_DEBUG));
             break;
         case R_FILM: {   /* italic; "*" in front: a 3D LUT alone; the box: the camera's Custom Image, OK selects it */
@@ -2194,19 +2201,22 @@ static void draw(int tab, int sel) {
         row_help(&rows[tab][sel], max);
     }
     fill(8, CON_Y, W - 16, 1, C_LINE);
-    if (status[0]) con_text(4, 1, status, status_color());
+    if (status[0]) con_text(4, 1, status, C_ERR);
     if (warn_open) draw_warning();
     show();
 }
 
+/* What was set shows in its row; the console's last line is only for what went wrong (menu_key clears it) */
+static __attribute__((noinline)) void say(int good, const char *problem) { if (!good) put_s(status, problem); }
+
 static void say_saved(void) {
-    put_s(status, !save_mods() ? "could not write MODS.INI: card locked?"
-                  : !mods_master ? "saved, but mods at boot is off (settings)"
-                  : (has_patcher() ? "saved: restart the camera to apply"
-                                   : "saved, but no KPHB\\PATCHER.KPH on the card"));
+    if (!save_mods()) say(0, "could not write MODS.INI: card locked?");
+    else if (!mods_master) say(0, "saved, but mods at boot is off (settings)");
+    else say(has_patcher(), "saved, but no KPHB\\PATCHER.KPH on the card");
 }
 
-/* OK (ok = 1), LEFT (dir -1) or RIGHT (dir 1) on a row. 1: an app ran full screen (its keys are not ours). */
+/* OK (ok = 1), LEFT (dir -1) or RIGHT (dir 1) on a row. OK switches what has a check box, opens and starts; a value
+ * with several choices changes with LEFT/RIGHT alone. 1: an app ran full screen (its keys are not ours). */
 static void wait_release(void);
 
 static int row_key(const row_t *rw, int ok, int dir) {
@@ -2219,8 +2229,8 @@ static int row_key(const row_t *rw, int ok, int dir) {
             api->printf("[MENU] background %s rc=%d\n", a->bin, rc);
             if (rc == 1) running = rw->idx;
             else if (rc == 0) running = -1;
-            char *p = put_s(status, rc == 1 ? "started: " :
-                                    rc == 0 ? "stopping: " : rc == -1 ? "another overlay runs: " : "failed: ");
+            if (rc == 0 || rc == 1) return 0;   /* its box shows it */
+            char *p = put_s(status, rc == -1 ? "another overlay runs: " : "failed: ");
             copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
             return 0;
         }
@@ -2228,8 +2238,10 @@ static int row_key(const row_t *rw, int ok, int dir) {
         ui_release();   /* apps get the camera as before */
         int rc = api->exec_kphb(a->bin);
         api->printf("[MENU] back from %s rc=%d\n", a->name, rc);
-        char *p = put_s(status, rc == 0 ? "back from " : (rc == -3 ? "power cycle first: " : "failed: "));
-        copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
+        if (rc) {
+            char *p = put_s(status, rc == -3 ? "power cycle first: " : "failed: ");
+            copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
+        }
         wait_release();
         ui_hold();
         shown = 0;   /* the app had OSD1: put ours back */
@@ -2249,14 +2261,12 @@ static int row_key(const row_t *rw, int ok, int dir) {
         if (dir) {   /* LEFT/RIGHT: its grain */
             int id = STYLE_PRESET[rw->idx], v = grain[id] + dir;
             if (v < 0 || v >= N_GRAIN) return 0;
-            if (set_grain(id, v)) status[0] = 0;   /* the row's info text names it */
-            else put_s(status, "could not write GRAIN.CFG: card locked?");
+            say(set_grain(id, v), "could not write GRAIN.CFG: card locked?");
             return 0;
         }
         if (!ok) return 0;
         ci_pending = rw->idx == custom_image() ? -1 : rw->idx;   /* back to the one in use: nothing to send */
         api->printf("[MENU] custom image %s (%d) chosen\n", STYLES[rw->idx], STYLE_PRESET[rw->idx]);
-        copy_str(put_s(status, "Custom Image at close: "), STYLES[rw->idx], 16, sizeof(status) - 23u);
         return 0;
     }
     case R_USB:   /* LEFT/RIGHT: debug or stock at the next start (usb_normal); OK: USB connect now */
@@ -2276,6 +2286,7 @@ static int row_key(const row_t *rw, int ok, int dir) {
             return row_key(&app, 1, 0);
         }
     case R_DEBUG:   /* off = the patcher writes "none" over the label; on = stock */
+        if (!ok && debug_label_shown() == (dir > 0)) return 0;
         if (debug_label_shown()) {
             mod_on[MOD_DEBUG] = 1;
             mod_val[MOD_DEBUG] = 1;
@@ -2284,48 +2295,41 @@ static int row_key(const row_t *rw, int ok, int dir) {
         }
         say_saved();
         return 0;
-    case R_LOOKSET: {   /* the next set that is on the card; OK steps forward */
-        int set = style_set, step = ok ? 1 : dir;
-        do set = (set + step + STYLE_N) % STYLE_N; while (!style_have[set]);
-        put_s(status, set_style(set, style_pct) ? "look set changed: loads at close"
-                                                : "could not write STYLE.CFG: card locked?");
+    case R_LOOKSET: {   /* the next set that is on the card */
+        int set = style_set;
+        if (!dir) return 0;
+        do set = (set + dir + STYLE_N) % STYLE_N; while (!style_have[set]);
+        say(set_style(set, style_pct), "could not write STYLE.CFG: card locked?");
         return 0;
     }
     case R_STRENGTH: {
-        int pct = ok ? (style_pct >= 100 ? 0 : style_pct + 10) : style_pct + 10 * dir;   /* OK: up in tens, round to 0 */
-        pct = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
-        put_s(status, set_style(style_set, pct) ? "strength changed: loads at close"
-                                                : "could not write STYLE.CFG: card locked?");
+        int pct = style_pct + 10 * dir;
+        if (!dir || pct < 0 || pct > 100) return 0;
+        say(set_style(style_set, pct), "could not write STYLE.CFG: card locked?");
         return 0;
     }
     case R_EXIF: {
         int want = ok ? !exif_on : dir > 0;
-        if (want == exif_on && !ok) return 0;
-        if (want && !exif_has_room()) put_s(status, "Artist/Copyright hold your text: stays off");
-        else put_s(status, set_exif(want) ? (want ? "look goes into the JPEGs" : "JPEGs stay untagged")
-                                          : "could not write EXIF.OFF: card locked?");
+        if (want == exif_on) return 0;
+        if (want && !exif_has_room()) say(0, "Artist/Copyright hold your text: stays off");
+        else say(set_exif(want), "could not write EXIF.OFF: card locked?");
         return 0;
     }
     case R_LUT: {
         int want = ok ? !lut_on : dir > 0;
-        if (want != lut_on || ok)
-            put_s(status, set_lut(want) ? (want ? "3D LUTs on (now and after restart)" : "3D LUTs off (now and after restart)")
-                                        : "could not write LUT.OFF: card locked?");
+        if (want != lut_on) say(set_lut(want), "could not write LUT.OFF: card locked?");
         return 0;
     }
     case R_LUTSIZE:
-        if (set_lutsize((lut_size + (ok ? 1 : dir) + N_LUTSIZE) % N_LUTSIZE))
-            put_s(put_s(put_s(status, "LUT quality "), LUTSIZE_LABEL[lut_size]), ": from the next shot");
-        else put_s(status, "could not write LUTSIZE.CFG: card locked?");
+        if (dir) say(set_lutsize((lut_size + dir + N_LUTSIZE) % N_LUTSIZE), "could not write LUTSIZE.CFG: card locked?");
         return 0;
     case R_PAPER: {   /* default, then the other papers; round in a circle */
         int i = ci_shown(), src;
         const paper_t *pp = paper_of(i, &src);
-        if (!pp) return 0;
-        int own = pp->own[src], at = pp->want[src] == own ? 0 : pp->want[src], step = ok ? 1 : dir;
-        do at = at + step < 0 ? N_PAPERS : at + step > N_PAPERS ? 0 : at + step; while (at == own);
-        put_s(status, set_paper(i, at ? at : own) ? "paper changed: loads at close"
-                                                  : "could not write the paper: card locked?");
+        if (!pp || !dir) return 0;
+        int own = pp->own[src], at = pp->want[src] == own ? 0 : pp->want[src];
+        do at = at + dir < 0 ? N_PAPERS : at + dir > N_PAPERS ? 0 : at + dir; while (at == own);
+        say(set_paper(i, at ? at : own), "could not write the paper: card locked?");
         return 0;
     }
     case R_CUSTOM:
@@ -2336,49 +2340,40 @@ static int row_key(const row_t *rw, int ok, int dir) {
         if (page == PAGE_LOOKS) open_page(PAGE_CUSTOM, 0, R_CUST, page_preset);
         else open_page(PAGE_NONE, 0, R_CUSTOM, 0);
         return 0;
-    case R_CUST:    /* LEFT/RIGHT: the look before or after; OK: all looks it can have */
+    case R_CUST:    /* LEFT/RIGHT: the look before or after; OK: the camera's own, and from there all looks it can have */
     case R_PICK: {
         int i = rw->kind == R_PICK ? page_preset : rw->idx, code = custom_look[i];
-        if (rw->kind == R_CUST && ok) {
+        if (rw->kind == R_CUST && ok && !look_set(code)) {
             open_page(PAGE_LOOKS, i, R_PICK, code);
             if (page_sel < 0) page_sel = 0;   /* its look is not on this card */
             return 0;
         }
         if (rw->kind == R_PICK && dir > 0) return 0;
-        if (rw->kind == R_CUST) do code = code + dir < 0 ? LOOK_CODES - 1 : code + dir >= LOOK_CODES ? 0 : code + dir; while (!look_fits(i, code));
+        if (rw->kind == R_CUST && ok) code = i;   /* set 0: stock */
+        else if (rw->kind == R_CUST) do code = code + dir < 0 ? LOOK_CODES - 1 : code + dir >= LOOK_CODES ? 0 : code + dir; while (!look_fits(i, code));
         else if (ok) code = rw->idx;
-        if (code != custom_look[i])
-            put_s(status, !set_custom(i, code) ? "could not write CUSTOM.CFG: card locked?"
-                          : style_set == STYLE_CUSTOM ? "look changed: loads at close" : "saved for the look set custom");
+        if (code != custom_look[i]) say(set_custom(i, code), "could not write CUSTOM.CFG: card locked?");
         if (rw->kind == R_PICK) open_page(PAGE_CUSTOM, 0, R_CUST, i);
         return 0;
     }
     case R_THEME: {
-        int t = (theme + (ok ? 1 : dir) + N_THEMES) % N_THEMES;
-        if (set_theme(t)) put_s(put_s(status, "theme "), THEMES[t].name);
-        else put_s(status, "could not write THEME.CFG: card locked?");
+        if (dir) say(set_theme((theme + dir + N_THEMES) % N_THEMES), "could not write THEME.CFG: card locked?");
         return 0;
     }
     case R_MASTER: {
         int want = ok ? !mods_master : dir > 0;
-        if (want != mods_master || ok)
-            put_s(status, !set_mods(want) ? "could not write MODS.OFF: card locked?"
-                          : !want ? "mods off after restart"
-                          : has_patcher() ? "mods on after restart"
-                                          : "on, but no KPHB\\PATCHER.KPH on the card");
+        if (want == mods_master) return 0;
+        if (!set_mods(want)) say(0, "could not write MODS.OFF: card locked?");
+        else say(!want || has_patcher(), "on, but no KPHB\\PATCHER.KPH on the card");
         return 0;
     }
     case R_HOTKEY: {
-        int k = (hotkey + (ok ? 1 : dir) + N_HK) % N_HK;
-        if (set_hotkey(k)) put_s(put_s(status, "hotkey "), HK_LONG[k]);
-        else put_s(status, "could not write HOTKEY.CFG: card locked?");
+        if (dir) say(set_hotkey((hotkey + dir + N_HK) % N_HK), "could not write HOTKEY.CFG: card locked?");
         return 0;
     }
     case R_AUTO: {
         int want = ok ? !auto_on : dir > 0;
-        if (want != auto_on || ok)
-            put_s(status, !set_auto(want) ? "could not write AUTO.ON: card locked?"
-                          : want ? "auto launch on: opens after power-on" : "auto launch off");
+        if (want != auto_on) say(set_auto(want), "could not write AUTO.ON: card locked?");
         return 0;
     }
     default:   /* the board, the key tester and headings: only to read */
@@ -2399,8 +2394,8 @@ static void wait_release(void) {
     for (int i = 0; i < 200 && any_menu_key(); i++) api->sleep_ms(25);
 }
 
-/* tab: TAB_CRASH when a caught fault opened the menu, else -1 (looks). It opens with the tab bar focused, so that
- * LEFT/RIGHT pick a tab at once; DOWN or OK go into the list. */
+/* tab: TAB_CRASH when a caught fault opened the menu, else -1. The first time it opens on looks with the tab bar
+ * focused, so that LEFT/RIGHT pick a tab at once; DOWN or OK go into the list. */
 /* What an open menu shows, read from the card (menu_session; the browser preview, sim/, calls it too) */
 static void menu_load(int tab) {
     load_mods();
@@ -2410,7 +2405,6 @@ static void menu_load(int tab) {
     load_custom();
     load_theme();
     palette = theme >= THEME_MIXED ? 0 : theme;
-    page = PAGE_NONE;
     page_sel = -1;
     build_rows();
     mods_master = !file_exists(MODS_OFF_PATH);
@@ -2430,6 +2424,27 @@ static void menu_load(int tab) {
     bsod = tab == TAB_CRASH;   /* crash_new() just copied the record from the agent */
     if (!bsod) load_crash();
     n_tabs = crash[0] ? 4 : 3;
+}
+
+/* Where the menu was when it closed: it opens there again (until the camera is switched off) */
+static struct { int tab, sel, page, preset; } last_at = {TAB_LOOKS, -1, PAGE_NONE, 0};
+
+static void menu_leave(int tab, int sel) {
+    last_at.tab = tab;
+    last_at.sel = sel;
+    last_at.page = page;
+    last_at.preset = page_preset;
+}
+
+/* menu_load, and the tab and row to open with. want: TAB_CRASH, or -1 = where it was */
+static void menu_enter(int want, int *tab, int *sel) {
+    page = want < 0 ? last_at.page : PAGE_NONE;
+    page_preset = last_at.preset;
+    menu_load(want);
+    *tab = want < 0 ? last_at.tab : want;
+    *sel = want < 0 ? last_at.sel : -1;
+    if (*tab >= n_tabs) *tab = TAB_LOOKS, *sel = -1;   /* the crash record is gone */
+    if (*sel >= tab_rows(*tab) || (*sel >= 0 && rows[*tab][*sel].kind == R_HEAD)) *sel = -1;   /* another card */
 }
 
 /* UP (dir -1) or DOWN (dir 1) from `sel` (-1: the tab bar), round in a ring: tab bar, first row .. last row, tab bar */
@@ -2457,6 +2472,7 @@ static int needs_warning(const row_t *rw, int ok) {
 static int menu_key(int k, int *tab_p, int *sel_p) {
     int tab = *tab_p, sel = *sel_p, ran = 0;
     int ok = k == K_OK, dir = k == K_LEFT ? -1 : k == K_RIGHT ? 1 : 0;
+    status[0] = 0;
     if (warn_open) {   /* the warning: LEFT/RIGHT pick cancel or ok, OK takes it, any other key cancels */
         if (dir) warn_yes = dir > 0;
         else {
@@ -2464,7 +2480,6 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
             api->printf("[MENU] warning %s\n", go ? "ok" : "cancel");
             warn_open = 0;
             if (go) ran = row_key(&warn_row, 1, 0);
-            else put_s(status, "cancelled");
         }
         return ran;
     }
@@ -2478,16 +2493,18 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
         tab = next ? (tab + 1 < n_tabs ? tab + 1 : 0) : (tab > 0 ? tab - 1 : n_tabs - 1);
         sel = sel < 0 ? -1 : next_row(tab, -1, 1);   /* the focus stays on the tab bar, or the first row */
         if (sel < -1) sel = -1;
-        status[0] = 0;
     } else if (ok && tab == TAB_CRASH) {   /* the crash tab has no rows: OK deletes the record */
         if (crash[0]) {
             int gone = api->file_delete("C:\\KPHB\\CRASH.TXT");
             crash[0] = 0;
-            put_s(status, gone ? "CRASH.TXT deleted" : "no CRASH.TXT on the card");
+            say(gone, "no CRASH.TXT on the card");
         }
     } else if (sel < 0) {   /* OK on the tab bar: into the list */
         if (ok && next_row(tab, -1, 1) >= 0) sel = next_row(tab, -1, 1);
     } else {
+        const row_t *at = &rows[tab][sel];
+        if (dir && sel < tab_rows(tab) && at->kind == R_APP && apps[at->idx].bg)   /* an overlay's box: RIGHT on, LEFT off */
+            ok = (dir > 0) != (at->idx == running), dir = 0;
         if (sel < tab_rows(tab) && needs_warning(&rows[tab][sel], ok)) {
             warn_row = rows[tab][sel];
             warn_open = 1;
@@ -2544,11 +2561,11 @@ static void wheel_keys(int rear, int n, int *tab, int *sel) {
     for (n = n < 0 ? -n : n; n > 0; n--) menu_key(k, tab, sel);
 }
 
-static void menu_session(int tab) {
+static void menu_session(int want) {
     int main_on = api->key_is_down(KPHB_KEY_MAIN) != 0;
     /* Read the card before pausing stock tasks to avoid contending on FileSystemService locks */
-    menu_load(tab);
-    if (tab < 0) tab = TAB_LOOKS;
+    int tab, sel;   /* sel -1: the tab bar */
+    menu_enter(want, &tab, &sel);
     put_s(status, paper_bad ? "could not write the paper: card full?" : "");
     retakes = 0;
     retake_log = 0;
@@ -2558,7 +2575,6 @@ static void menu_session(int tab) {
     opened_at = api->ticks_ms();
     if (!pause_lit(tab)) return;
     api->printf("[MENU] open\n");
-    int sel = -1;   /* -1: the tab bar */
     uint32_t info = 0;
     uint8_t prev[6] = {1, 1, 1, 1, 1, 1};   /* held at open: not a press */
     static const uint8_t nav[6] = {KPHB_KEY_UP, KPHB_KEY_DOWN, KPHB_KEY_LEFT, KPHB_KEY_RIGHT, KPHB_KEY_OK, KPHB_KEY_INFO};
@@ -2608,6 +2624,7 @@ static void menu_session(int tab) {
         keep_osd();
         api->sleep_ms(4);   /* a stock change shows for at most about one frame */
     }
+    if (want < 0 || tab != want) menu_leave(tab, sel);   /* a crash that was only looked at changes nothing */
     api->osd_set_fb(stock_fb, stock_w, stock_h, stock_pitch);
     shown = 0;
     wait_release();

@@ -192,11 +192,6 @@ function editorSource(model, DEF, SOURCES, Source) {
 
   const { ok, cancel } = model.dialog;   // centred in their boxes
   if (ok !== DEF.dialog.ok || cancel !== DEF.dialog.cancel) patch("b ? 115 : 83", "b ? 115 : 83", `b ? ${131 - 8 * ok.length} : ${131 - 8 * cancel.length}`);
-  // the camera picks a message's colour by its first words: a new wording keeps the colour of the old one
-  const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "C_ERR" : /^(3D LUTs|LUT quality|theme|look |mods o|started|saved|strength|paper)/.test(s) ? "C_OK" : "C_TEXT";
-  const keep = Object.entries(model.messages).filter(([k, v]) => v !== DEF.messages[k] && tone(v) !== tone(DEF.messages[k]));
-  if (keep.length) patch("static uint32_t status_color(void) {\n", "static uint32_t status_color(void) {\n",
-    "static uint32_t status_color(void) {\n" + keep.map(([k, v]) => `    if (starts(status, ${enc(v)})) return ${tone(DEF.messages[k])};\n`).join(""));
   themes(model, DEF, p, SOURCES, put, patch, limit, errors);
   layout(model, DEF, patch, errors);
 
@@ -258,7 +253,7 @@ function layout(model, DEF, patch, errors) {
   num("int fx = 330;", "330", String(L.filmX));
   num("#define FILM_CHARS 22", "22", String(Math.max(3, Math.min(50, Math.floor((688 - L.filmX) / (8 * L.valueSize))))));
   num("max = status[0] ? 4 : 5;", "status[0] ? 4 : 5", `status[0] ? ${Math.max(1, lines - 1)} : ${lines}`);
-  num("con_text(4, 1, status, status_color());", "con_text(4, 1, status, status_color())", `glyphs(16, 448, status, status_color(), 2, ${low}, 0)`);
+  num("con_text(4, 1, status, C_ERR);", "con_text(4, 1, status, C_ERR)", `glyphs(16, 448, status, C_ERR, 2, ${low}, 0)`);
   // the description and the hint under the list
   num("x = label(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, 2)", "label(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, 2)", `glyphs(x, CON_Y + 6 + line * CON_LINE, ln, accent ? C_ACCENT : c, ${s}, ${low}, ${it(L.descItalic)})`);
   // tabs
@@ -289,13 +284,13 @@ function layout(model, DEF, patch, errors) {
     `glyphs(fx, y + ${off(L.valueSize)}, v, on_sel ? C_DARK : !shown_ ? C_DIM : C_TEXT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
   // the pages of the custom look set
   num('label(100, y, "back", c, 2);', 'label(100, y, "back", c, 2)', `glyphs(100, y + ${off(L.labelSize)}, "back", c, ${L.labelSize}, ${low}, ${it(L.labelItalic)})`);
-  num("int lx = 100, wide = 36;", "36", String(Math.max(3, Math.min(50, Math.floor(588 / (8 * L.valueSize))))));
+  num("int lx = 100, wide = 36,", "36", String(Math.max(3, Math.min(50, Math.floor(588 / (8 * L.valueSize))))));
   num("lx = 330;", "330", String(L.filmX));
   num("slant(100, y, rw->idx == STYLE_CROSS", "slant(100, y, ", `glyphs(100, y + ${off(L.labelSize)}, `);
   num("STYLES[rw->idx], c, 2);", "2);", `${L.labelSize}, ${low}, ${it(L.lookItalic)});`);
   num('lx = slant(lx, y, "*", C_ACCENT, 2);', 'slant(lx, y, "*", C_ACCENT, 2)', `glyphs(lx, y + ${off(L.valueSize)}, "*", C_ACCENT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
-  num("slant(lx, y, v, name[0] || on_sel ? c : off, 2);", "slant(lx, y, v, name[0] || on_sel ? c : off, 2)",
-    `glyphs(lx, y + ${off(L.valueSize)}, v, name[0] || on_sel ? c : off, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
+  num("slant(lx, y, v, dim ? off : c, 2);", "slant(lx, y, v, dim ? off : c, 2)",
+    `glyphs(lx, y + ${off(L.valueSize)}, v, dim ? off : c, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
   for (const [a, w] of [['slant(100, y, "KPx v" KPX_VERSION ", board, uptime", on_sel ? C_DARK : C_TEXT, 2);', "about"], ['default: slant(100, y, "Key tester", on_sel ? C_DARK : C_TEXT, 2);', "keys"]]) {
     const part = a.slice(a.indexOf("slant("), a.indexOf("slant(") + "slant(100, y, ".length);
     patch(a, part, `glyphs(100, y + ${off(L.labelSize)}, `);

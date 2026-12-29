@@ -121,9 +121,9 @@ menu if you used them.
 
 ## The launcher (KPx)
 
-The launcher is called **KPx**. Hold **AF mode + +/-** to open it; settings › hotkey can change it to GREEN with AF/AE-L, Fx1, Fx2, Fx3 (+/-) or MENU (in Hyper P and M, GREEN resets the exposure). It opens with the tab bar selected: **LEFT/RIGHT**
+The launcher is called **KPx**. Hold **AF mode + +/-** to open it; settings › hotkey can change it to GREEN with AF/AE-L, Fx1, Fx2, Fx3 (+/-) or MENU (in Hyper P and M, GREEN resets the exposure). It opens where you left it, the first time with the tab bar selected: **LEFT/RIGHT**
 change the tab, DOWN goes to the entries. UP and DOWN go round: from the last entry on to the tab bar, and UP from the
-tab bar to the last entry. On an entry, OK runs or toggles and LEFT/RIGHT change a value. The front wheel does the same
+tab bar to the last entry. On an entry, LEFT/RIGHT change the value; OK is for what has a check box (LEFT is off and RIGHT is on there) and for what opens or runs. The front wheel does the same
 as UP/DOWN, the rear wheel the same as LEFT/RIGHT. **MENU** or a **half-press of the shutter** closes the launcher. Every change is saved on
 the card at once. The bottom third of the screen explains the selected entry. The tabs:
 
@@ -267,7 +267,8 @@ you built are offered. The name in brackets is the one the launcher shows.
 | Cross Processing | Sunset Red colours, the camera's cross curves | stock |
 
 **Your own look set.** *settings › custom look set* lists the twelve Custom Image presets. LEFT/RIGHT step through the looks a preset
-can have, OK opens the whole list, sorted by set. The look set `custom` then shows your choice, with the strength, print paper and
+can have. OK sets the preset to *stock*; OK on a stock preset opens the whole list, sorted by set. A look that another preset already
+has is dimmed, and its text says which one. The look set `custom` then shows your choice, with the strength, print paper and
 grain of the looks tab. A colour preset can have any colour look on the card; Monochrome only the black-and-white ones, and Cross
 Processing only those made for it. A look made for another preset is fitted to the new one's tone curve. The choice is kept in
 `KPHB/CUSTOM.CFG`. Looks built before this was added offer

@@ -49,7 +49,7 @@ function camera(S) {
   ["LOOK.BIN", "FILMS.TXT", ...["FILMS", "PAPER", "FILMS2", "PAPER2"].flatMap(d => fs.readdirSync(`${own}/${d}`).map(x => `${d}/${x}`))].forEach(put_);
   put("STYLE.CFG", S.style + " 100\r\n");
   const keys = (...a) => a.forEach(k => s.sim_key(k));
-  const paperRow = () => { s.sim_open(); keys(DOWN, DOWN, DOWN); };
+  const paperRow = () => { s.sim_open(); while (s.sim_sel() >= 0) keys(UP); keys(DOWN, DOWN, DOWN); };   // it opens where it was closed
   // from the closed menu: choose the preset, then step to the paper (1..8; its own: "default")
   const choose = (name, paper) => {
     paperRow();

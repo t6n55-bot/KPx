@@ -225,12 +225,10 @@ __attribute__((export_name("sim_init"))) void sim_init(void) {
     bufs[1] = frame[1];
 }
 
-/* the hotkey: read the card, show the looks tab with the tab bar focused */
+/* the hotkey: read the card, open where the menu was closed (first: looks, the tab bar focused) */
 __attribute__((export_name("sim_open"))) void sim_open(void) {
     load_apps();   /* the camera reads APPS.INI once at start (app_main); the page may have put a new card in */
-    menu_load(-1);
-    s_tab = TAB_LOOKS;
-    s_sel = -1;
+    menu_enter(-1, &s_tab, &s_sel);
     status[0] = 0;
     shown = 0;
     s_open = 1;
@@ -240,6 +238,7 @@ __attribute__((export_name("sim_open"))) void sim_open(void) {
 
 __attribute__((export_name("sim_close"))) void sim_close(void) {
     if (s_open) {   /* as menu_session: the chosen papers and preset go to the camera at close */
+        menu_leave(s_tab, s_sel);
         paper_apply();
         ci_apply(1);
     }
@@ -285,7 +284,7 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
         for (int i = 0; i < n_tabs; i++) {
             int tx = 8 + i * (tw + 5);
             if (x >= tx && x < tx + tw) {
-                if (i != s_tab) { leave_page(); s_tab = i; s_sel = -1; status[0] = 0; }
+                if (i != s_tab) { leave_page(); s_tab = i; s_sel = -1; }
                 else s_sel = -1;
                 draw(s_tab, s_sel);
                 return 1;

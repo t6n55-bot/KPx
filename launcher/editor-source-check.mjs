@@ -69,10 +69,16 @@ function compare(model, module) {
     const s = boot(mint, module); s.sim_key(KEY.down);
     for (let i = 0; i < n; i++) s.sim_key(KEY.right);
     for (const sel of entries(0)) {
-      same(`look set ${set}, ${model.tabs[0].rows[sel].id}`, s, { set, sel, notice: { text: model.messages.lookset } });
+      same(`look set ${set}, ${model.tabs[0].rows[sel].id}`, s, { set, sel });
       s.sim_key(KEY.down);
     }
   });
+  { // a message
+    const s = boot(mint, module), sel = model.tabs[2].rows.findIndex(r => r.id === "mod:zebra_high"); s.sim_key(KEY.info); s.sim_key(KEY.info);
+    for (const k of entries(2)) { s.sim_key(KEY.down); if (k === sel) break; }
+    s.sim_key(KEY.ok); s.sim_key(KEY.ok);
+    same("message", s, { tab: 2, sel, notice: { text: model.messages.bootoff } });
+  }
   const sel = model.tabs[2].rows.findIndex(r => r.warn);
   const s = boot(mint, module); s.sim_key(KEY.info); s.sim_key(KEY.info);
   for (const k of entries(2)) { s.sim_key(KEY.down); if (k === sel) break; }
@@ -94,7 +100,7 @@ function texts(m) {
   row(m, "customset").value.options = ["change", "active"];
   Object.assign(m.common, { version: "Mine 2.0", on: "yes", off: "no", tagMod: "reboot", stock: "none", hint: "left/right: move   down: pick" });
   Object.assign(m.dialog, { title: "Careful!", line1: "New and unproven.", ok: "go", cancel: "back" });
-  m.messages.lookset = "set changed: pick the Custom Image again";
+  m.messages.bootoff = "kept, but Mods on boot is off";
 }
 function colours(m) {
   m.themes[0].name = "forest"; m.themes[0].c[7] = "#ff8800"; m.themes[0].star = "#00ff88";

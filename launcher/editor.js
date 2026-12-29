@@ -90,8 +90,7 @@ function from097(m) {
   }
   settings?.unshift(...moved);
   const was = { settings: "Theme and general settings, a key code displayer.",
-    lutsize: "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.",
-    lookset: "look set changed: re-select Custom Image", strength: "strength changed: re-select Custom Image" };
+    lutsize: "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot." };
   if (tab("settings")?.desc === was.settings) tab("settings").desc = DEFAULT.tabs.find(t => t.id === "settings").desc;
   for (const r of m.tabs.flatMap(t => t.rows || [])) {
     if (r.id === "lutsize" && r.desc === was.lutsize) r.desc = originalRow("lutsize").desc;
@@ -100,8 +99,15 @@ function from097(m) {
       if (r.value.show > 4) r.value.show++;
     }
   }
-  for (const k of ["lookset", "strength"]) if (m.messages[k] === was[k]) m.messages[k] = DEFAULT.messages[k];
+  m.menu = "b2ada8b6881acafd";                   // from097b goes on
+}
+
+/** a file made for the second editor of KPx 0.97, in place: only problems are said now, so the other messages go; "DebugMode label"
+ *  has a check box */
+function from097b(m) {
+  for (const k in m.messages) if (!(k in DEFAULT.messages)) delete m.messages[k];
   for (const k in DEFAULT.messages) m.messages[k] ??= DEFAULT.messages[k];
+  for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "label") r.check = originalRow("label").check;
   m.menu = DEFAULT.menu;
 }
 
@@ -123,6 +129,7 @@ function upgrade(m) {
   if (m.menu === "b104de8ace1feb8a") from095(m);
   if (m.menu === "27c5fef97f72f54d") from096(m);
   if (m.menu === "d52a760b10f51c8c") from097(m);
+  if (m.menu === "b2ada8b6881acafd") from097b(m);
   return m;
 }
 
@@ -423,7 +430,6 @@ function layoutPage() {
 }
 
 /** the launcher picks a message's colour by how it begins: red, white ("note") or the theme's text colour */
-const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "red" : /^(3D LUTs|LUT quality|theme|look set|mods o|started|saved|strength|paper)/.test(s) ? "note" : "text";
 const NAMES = {
   common: { version: "version", hint: "hint on tab bar", on: "value on", off: "value off", tagOverlay: "tag on/off app", tagApp: "tag app", tagMod: "tag mod", stock: "no look", stockDesc: "start, no look" },
   dialog: { title: "title", line1: "line 1", line2: "line 2", line3: "line 3", cancel: "left button", ok: "right button" },
@@ -435,14 +441,14 @@ function textsPage() {
   const first = fn => { for (const [t, tab] of model.tabs.entries()) { const i = tab.rows.findIndex(fn); if (i >= 0) return [t, i]; } return [0, -1]; };
   const lookSet = set => { showSet(set); return first(r => r.kind === "preset"); };
   const showCommon = k => () => look(...(kind(k) ? first(r => r.kind === kind(k)) : k.startsWith("stock") ? lookSet("stock") : k === "on" ? first(r => r.id === "luts") : k === "off" ? first(r => r.id === "boot") : [0, -1]));
-  const all = Object.keys(DEFAULT.messages), hidden = all.filter(k => /^crash(?!deleted)|^empty|^lutsoff./.test(k));
+  const all = Object.keys(DEFAULT.messages), hidden = all.filter(k => /^crash|^empty|^lutsoff/.test(k));
   const warn = () => look(...first(r => r.warn), { dialog: true });
   const width = { title: 23, cancel: 16, ok: 16 };
   return [
     group("shared texts", "Used at many entries.", "common", Object.keys(DEFAULT.common), k => ({ show: showCommon(k) })),
     group("question before an untested app", "", "dialog", Object.keys(DEFAULT.dialog), k => ({ show: warn, info: chars(() => model.dialog[k], width[k] || 34, "wider than its box") })),
     group("messages on the last line", "Those ending in a colon go on with the name of the app.", "messages", all.filter(k => !hidden.includes(k)),
-      k => ({ long: false, show: () => look(0, -1, { notice: { text: model.messages[k], tone: tone(DEFAULT.messages[k]) } }), info: chars(() => model.messages[k], 43, "wider than the screen") })),
+      k => ({ long: false, show: () => look(0, -1, { notice: { text: model.messages[k] } }), info: chars(() => model.messages[k], 43, "wider than the screen") })),
     group("without preview", "The crash screen, the empty list and the looks while 3D LUTs are off.", "messages", hidden),
   ];
 }
@@ -583,7 +589,6 @@ function changes() {
   if (tabs(model) !== tabs(DEFAULT)) order.unshift(`Tabs: ${tabs(model)}`);
   for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) { cmp(`${g}.${k}`, DEFAULT[g][k], model[g][k]); breaks ||= model[g][k].includes("\n"); }
   for (const k in DEFAULT.layout) if (model.layout[k] !== DEFAULT.layout[k]) sizes.push(`- ${k}: ${DEFAULT.layout[k]} -> ${model.layout[k]}`);
-  for (const k in DEFAULT.messages) if (tone(DEFAULT.messages[k]) !== tone(model.messages[k])) notes.push(`- messages.${k}: menu.c picks the colour of a message by its first words; keep it ${{ red: "red", note: "white", text: "in the text colour" }[tone(DEFAULT.messages[k])]} there`);
   if (texts.some(t => /look set \w+, description/.test(t))) notes.push("- A look's description holds its 3D LUT ending too: menu.c must no longer add one by itself.");
   if (breaks) notes.push("- Some texts have line breaks (\\n). The launcher only wraps at spaces today: its text wrapping in menu.c must learn \\n (APPS.INI has one line per description, so it needs a sign for it there).");
   const moved = order.filter(l => /^\n?Tab/.test(l)).length;
