@@ -490,7 +490,7 @@ def build_web(out):
   <h1>KP<em>x</em> manual</h1>
   <p>{SUB}. Version {VERSION}, {EDITION}.</p>
   <div class="dl"><a href="{PDF_NAME}" download>PDF (A5)</a><a href="{EPUB_NAME}" download>EPUB</a>
-    <a class="ghost" href="../">Build your card</a></div>
+    <a class="ghost" href="../">Install KPx</a></div>
 </header>
 {"".join(secs)}
 </main>
