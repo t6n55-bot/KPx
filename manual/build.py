@@ -104,6 +104,8 @@ pre { white-space: pre-wrap; background: #f1f1f1; padding: .5em .7em; }
 .quote { font-style: italic; border-left: 3px solid #999; padding-left: .7em; }
 .cap { font-size: .85em; color: #444; }
 .small { font-size: .8em; }
+b.star { color: #00977a; }   /* needs 3D LUTs: the accent colour, dark enough for paper */
+.opt { font-weight: normal; }
 .figs { margin: .5em 0; }
 .lcd img { width: 100%; }
 table.looks, table.open { table-layout: fixed; }
@@ -395,6 +397,7 @@ td { border-bottom: 1px solid var(--line); padding: .4rem .6rem; vertical-align:
 td.grp { color: var(--hi); font-weight: 700; border-bottom: 0; padding-top: 1rem; }
 pre { background: var(--panel); border-left: 3px solid var(--hi); padding: .8rem 1rem; overflow-x: auto; font-size: .85rem; }
 code, pre { font-family: ui-monospace, Menlo, monospace; }
+code { overflow-wrap: anywhere; }
 .b { display: inline-block; border: 1px solid var(--fg); border-radius: .55em; padding: 0 .4em; font-size: .75em;
      font-weight: 700; line-height: 1.5; vertical-align: .08em; }
 .b.arrow { border-radius: 50%; padding: 0 .35em; }
@@ -413,6 +416,16 @@ ol.steps > li::before { content: counter(st); position: absolute; left: -2.2rem;
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .lcd img { width: 100%; border-radius: .5rem; display: block; }
 .lcd .cap { margin: .4rem 0 0; }
+table.looks, table.open { display: table; table-layout: fixed; width: calc(100% + .8rem); margin: .6rem -.4rem 1.2rem; }
+.looks td, .open td { border-bottom: 0; padding: 0 .4rem .8rem; }
+.looks img, .open img { display: block; width: 100%; height: auto; border-radius: .3rem; }
+.looks img { aspect-ratio: auto 600 / 692; }   /* room for pictures not loaded yet, so that links land right */
+.open img { aspect-ratio: auto 1060 / 1600; }
+.looks td:target img { outline: 3px solid var(--hi); outline-offset: 2px; }
+.looks p { margin: .4rem 0 0; font-size: .85rem; line-height: 1.3; }
+b.star { color: var(--hi); }
+.open .o1 { width: 60%; }
+.open .cap { margin: .4rem 0 0; }
 .screen { background: #000; border: 1px solid var(--line); color: var(--hi); font: .85rem/1.5 ui-monospace, Menlo, monospace;
           padding: .8rem 1rem; border-radius: .4rem; max-width: 34rem; }
 .screen p { margin: .15rem 0; }

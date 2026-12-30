@@ -146,6 +146,14 @@ function from100(m) {
   const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
   if (about) { about.label = about.label.replace(/^KPx v1\.0,/, "KPx v1.00,"); about.desc = about.desc.replace("KPx v1.0.", "KPx v1.00."); }
   if (m.common.version === "v1.0  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "cbeae8c83e122d0d";                   // from100b goes on
+}
+
+/** a file made for the first editor of KPx 1.00, in place: looks with an optional 3D LUT have a star too, and the looks tab's
+ *  text says so, unless the file has a text of its own */
+function from100b(m) {
+  const looks = m.tabs.find(t => t.id === "looks"), now = DEFAULT.tabs.find(t => t.id === "looks").desc;
+  if (looks?.desc) looks.desc = looks.desc.replace(" Looks marked with `*` need 3D LUTs enabled.", now.slice(now.indexOf("\n`*`")));
   m.menu = DEFAULT.menu;
 }
 
@@ -172,6 +180,7 @@ function upgrade(m) {
   if (m.menu === "986f1c96d0d774cf") from099(m);
   if (m.menu === "d99be1e2df0d230c") from099b(m);
   if (m.menu === "ec57d39f03e4ec42") from100(m);
+  if (m.menu === "cbeae8c83e122d0d") from100b(m);
   return m;
 }
 
@@ -355,7 +364,7 @@ function rowBox(tab, row, i) {
     if (row.kind === "preset") {
       const k = lookOf(row, view.set), ok = k && orig.looks[view.set];
       if (k) box.append(field({ label: "film", get: () => k.film, set: v => { k.film = v; }, orig: ok.film, show,
-        info: () => { const room = Math.floor((688 - model.layout.filmX) / size("valueSize")) - (k.lut === "only" ? 1 : 0); return [`${k.film.length} / ${room} characters${k.film.length > room ? ": cut with .." : ""}`, k.film.length > room]; } }));
+        info: () => { const room = Math.floor((688 - model.layout.filmX) / size("valueSize")) - (k.lut ? 1 : 0); return [`${k.film.length} / ${room} characters${k.film.length > room ? ": cut with .." : ""}`, k.film.length > room]; } }));
       const d = k || row.looks.stock, od = k ? ok : orig.looks.stock;
       box.append(field({ label: "description", long: true, get: () => d.desc, set: v => { d.desc = v; }, orig: od.desc, show,
         info: () => { const [a, b] = linesInfo(row); return [`${a} / ${b} lines on screen, with name and film`, a > b]; } }));

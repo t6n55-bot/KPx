@@ -9,7 +9,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { boot, HERE } from "./editor-sim.mjs";
 
-const SHA = "cbeae8c83e122d0d";
+const SHA = "829c2f54181df3aa";
 const wasm = fs.readFileSync(HERE + "/menu.wasm");
 const sha = crypto.createHash("sha256").update(wasm).digest("hex").slice(0, 16);
 if (sha !== SHA) { console.error(`menu.wasm is ${sha}, the addresses here are for ${SHA}: update them first`); process.exit(1); }
@@ -124,7 +124,7 @@ const DEFAULT = {
       { id: "sec:presets", type: "section", text: ptr(274424) },
       ...presets ] },
     { id: "settings", name: ptr(275684), desc: ptr(275700), rows: [
-      entry("luts", str(T.luts), str(272923), { check: true, value: { word: "on" } }),
+      entry("luts", str(T.luts), str(272922), { check: true, value: { word: "on" } }),
       entry("lutsize", "LUT quality", ptr(LUTSIZE.help + 4) + "\nOnly with 3D LUTs on and a `3D LUT` look.", { value: { options: [0, 1, 2].map(i => ptr(LUTSIZE.label + i * 4)), show: 1 } }),
       entry("customset", "Custom look set", "Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks.",
         { value: { options: ["edit"], show: 0 } }),
@@ -133,15 +133,15 @@ const DEFAULT = {
       { id: "sec:camera", type: "section", text: ptr(274432) },
       entry("boot", str(T.boot), "automatically apply the activated mods at power-on. \n\n", { check: false, value: { word: "off" } }),
       entry("label", str(T.label), str(266191), { check: true, tag: "restart", value: { word: "on" } }),
-      entry("usb", str(T.usb), str(271872), { tag: "restart", value: { options: [str(263349), str(263219)], show: 0 } }),
+      entry("usb", str(T.usb), str(271871), { tag: "restart", value: { options: [str(263349), str(263219)], show: 0 } }),
       { id: "sec:menu", type: "section", text: ptr(274436) },
       entry("launch", str(T.launch), str(270539), { check: false, value: { word: "off" } }),
-      entry("hotkey", str(T.hotkey), str(273543) + "{hotkey}. Works at once.",
+      entry("hotkey", str(T.hotkey), str(273542) + "{hotkey}. Works at once.",
         { value: { options: [0, 1, 2, 3, 4, 5].map(i => ptr(277632 + i * 4)), show: 0 } }),
-      entry("theme", str(T.theme), str(271604), { value: { options: THEMES.map(t => t.name), show: 0 } }),
+      entry("theme", str(T.theme), str(271762), { value: { options: THEMES.map(t => t.name), show: 0 } }),
       { id: "sec:board", type: "section", text: ptr(274428) },
       entry("about", str(T.about), "KPx v1.00. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.", { slant: true }),
-      entry("keys", str(T.keys), "Keys held: " + str(272052), { slant: true, dimDesc: true }) ] },
+      entry("keys", str(T.keys), "Keys held: " + str(272051), { slant: true, dimDesc: true }) ] },
     { id: "mods", name: ptr(275688), desc: ptr(275704), rows: modRows },
     { id: "crash", name: ptr(275692), desc: ptr(275708), rows: [] },
   ],
@@ -150,15 +150,15 @@ const DEFAULT = {
     tagOverlay: str(263375), tagApp: str(263020), tagMod: str(262489),
     stock: str(263219), stockDesc: "the camera's own. ",
   },
-  dialog: { title: str(273055), line1: str(273033), line2: str(262253), line3: str(270686), cancel: str(263121), ok: str(263204) },
+  dialog: { title: str(273054), line1: str(273032), line2: str(262253), line3: str(270844), cancel: str(263121), ok: str(263204) },
   messages: Object.fromEntries([
-    ["bootoff", 272597],
+    ["bootoff", 272596],
     ["nopatcher", 263745], ["onnopatcher", 263705],
-    ["failed", 273108], ["another", 273085], ["powercycle", 273065],
+    ["failed", 273107], ["another", 273084], ["powercycle", 273064],
     ["empty", 263654], ["nocrash", 262567], ["nocrashfile", 263680],
     ["cardmods", 264922], ["cardboot", 265243], ["cardluts", 265205], ["cardstyle", 265165], ["cardauto", 264884],
-    ["lutsoffvalue", 272715],
-    ["crashtitle", 262884], ["crashfirmware", 272128], ["crashmodule", 272277], ["crashcont", 270274], ["crashsaved", 272313],
+    ["lutsoffvalue", 272714],
+    ["crashtitle", 262884], ["crashfirmware", 272127], ["crashmodule", 272276], ["crashcont", 270274], ["crashsaved", 272312],
   ].map(([k, a]) => [k, str(a)]).concat([["lutsoffdesc", "now stock: "]])),
 };
 const SCREEN = { hotkeys: [0, 1, 2, 3, 4, 5].map(i => ptr(262144 + i * 4)), logo: LOGO, font: FONT };

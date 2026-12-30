@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "cbeae8c83e122d0d",
+ "menu": "829c2f54181df3aa",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -138,7 +138,7 @@ const DEFAULT = {
   {
    "id": "looks",
    "name": "looks",
-   "desc": "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain. Looks marked with `*` need 3D LUTs enabled.",
+   "desc": "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain.\n`*` needs 3D LUTs on, plain * is optional.",
    "rows": [
     {
      "id": "lookset",

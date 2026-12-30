@@ -102,18 +102,20 @@ sliders of the preset, its sharpness for example, stay as they are. A card built
 the same preset: build its looks again. The choice is kept in <i>KPHB/CUSTOM.CFG</i>.</p>
 
 <h2 id="luts">3D LUTs: two layers</h2>
-<p>Every look has a base layer done by the camera's own image processing, at no extra shooting time. It is an
-approximation of the film. Some looks add a second layer: a small 3D LUT, a colour correction table applied to each
+<p><b>Looks without a 3D LUT are as fast as the camera's original Custom Images</b>: their base layer is done by the
+camera's own image processing, at no extra shooting time. It is an approximation of the film. Some looks add a second layer: a small 3D LUT, a colour correction table applied to each
 still before the JPEG is written, for a closer match.</p>
 <table>
 <tr><th></th><th>3D LUTs off</th><th>3D LUTs on (default)</th></tr>
 <tr><td>Colour</td><td>The camera's approximation</td><td>A closer film match</td></tr>
-<tr><td>Time per shot</td><td>As stock</td><td>About 2.5 s more per still (<i>balanced</i>)</td></tr>
+<tr><td>Time per shot</td><td>As stock</td><td>Looks with a 3D LUT: about 2.5 s more per still (<i>balanced</i>). Looks without one: as stock</td></tr>
 <tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
 <tr><td>Looks that are LUT only</td><td>Stock</td><td>The LUT look</td></tr>
 </table>
-<p>In the presets list a <b>*</b> marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
-camera's own look.</p>
+<p>In the presets list a <b class="star">*</b> in the accent colour marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
+camera's own look. A <span class="opt">*</span> in the colour of the name marks a look with an optional 3D LUT: it also works without.</p>
+<p>Film grain is a step of its own. If a preset has grain on, each shot takes longer even without a 3D LUT: about 1 s,
+estimated.</p>
 
 <h2 id="quality">LUT quality</h2>
 <p><i>settings › LUT quality</i> works from the next shot, and only with <i>3D LUTs</i> on and a look that has a 3D LUT. The entry is
@@ -131,7 +133,7 @@ is kept on the card (<i>KPHB/LUTSIZE.CFG</i>).</p>
 <div class="note">
 <p class="nt">TIPS</p>
 <ul>
-<li>For bursts, action or many frames in a row, switch <i>3D LUTs</i> off: the camera then shoots at its normal speed
+<li>For bursts, action or many frames in a row, switch <i>3D LUTs</i> and the preset's grain off: the camera then shoots at its normal speed
 and still gives the base film looks.</li>
 <li>Shoot RAW + JPEG if you want to keep every option open: the look is in the JPEG, the RAW stays neutral.</li>
 <li>Strength 60–80 % gives a lighter touch of a look; 0 % compares it with stock.</li>

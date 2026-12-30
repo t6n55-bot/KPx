@@ -170,7 +170,7 @@ function menuDraw(model, view, px = new Uint32Array(W * H)) {
     if (r.kind === "preset") {
       let vx = L.filmX, room = Math.floor((688 - vx) / (8 * vs));
       let f = look ? look.film : model.common.stock;
-      if (look?.lut === "only") { vx = text(vx, vy, "*", star, vs, low, L.filmItalic); room--; }
+      if (look?.lut) { vx = text(vx, vy, "*", look.lut === "only" ? star : col, vs, low, L.filmItalic); room--; }   // 3D LUT alone, or optional
       if (f.length > room) f = f.slice(0, room - 2) + "..";
       text(vx, vy, f, col, vs, low, L.filmItalic);
     } else if (r.value) text(L.valueX, vy, menuValue(model, r, view), col, vs, low, L.valueItalic);

@@ -82,7 +82,7 @@ static const char *const TAB_NAME[N_TAB_IDS] = {"looks", "settings", "mods", "cr
 static const uint8_t TAB_PALETTE[N_TAB_IDS] = {2, THEME_YELLOW, 0, 1};   /* blue, yellow, mint, pink */
 /* the console's text while the tab bar has the focus */
 static const char *const TAB_DESC[N_TAB_IDS] = {
-    "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain. Looks marked with \001*\001 need 3D LUTs enabled.",
+    "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain.\n\001*\001 needs 3D LUTs on, plain * is optional.",
     "3D LUTs, your custom look set, theme and general settings, a key code displayer.",
     "Apps and camera mods by topic. \nApps start at once; mods apply at the next start, with mods at boot on. \n\001Not fully tested on camera!\001",
     "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
@@ -2026,7 +2026,7 @@ static void draw_rows(int tab, int sel) {
         case R_CUSTOM: setting(y, "Custom look set", "edit", c); break;
         case R_BACK: label(100, y, "back", c, 2); break;
         case R_CUST:
-        case R_PICK: {   /* a preset and its look; or a look that can be chosen, "*" in front: a 3D LUT alone */
+        case R_PICK: {   /* a preset and its look; or a look that can be chosen; "*" in front as in R_FILM */
             int code = rw->kind == R_PICK ? rw->idx : custom_look[rw->idx], set = look_set(code), src = look_src(code);
             int lx = 100, wide = 36, dim = !all_films[set][src][0] || look_used(code, rw->kind == R_PICK ? page_preset : rw->idx) >= 0;
             if (rw->kind == R_PICK) check_box(y, code == custom_look[page_preset], c);
@@ -2037,8 +2037,8 @@ static void draw_rows(int tab, int sel) {
             }
             char name[52];
             look_name(name, set, src, 0);
-            if (all_lut[set][src] & 1u) {
-                lx = slant(lx, y, "*", C_ACCENT, 2);
+            if (all_lut[set][src]) {
+                lx = slant(lx, y, "*", all_lut[set][src] & 1u ? C_ACCENT : dim ? off : c, 2);
                 wide--;
             }
             if (name[0]) short_film(v, name, (uint32_t)wide);
@@ -2072,7 +2072,7 @@ static void draw_rows(int tab, int sel) {
             setting(y, "DebugMode label", debug_label_shown() ? "on" : "off", debug_label_shown() ? c : off);
             restart_mark(y, on_sel, mod_changed(MOD_DEBUG));
             break;
-        case R_FILM: {   /* italic; "*" in front: a 3D LUT alone; the box: the camera's Custom Image, OK selects it */
+        case R_FILM: {   /* italic; "*" in front: a 3D LUT alone (accent) or an optional one (as the name); the box: the camera's Custom Image, OK selects it */
             int k = rw->idx, shown_ = film_shown(k);
             check_box(y, k == ci_shown(), on_sel ? C_DARK : (shown_ ? C_TEXT : C_DIM));
             int g = grain[STYLE_PRESET[k]];
@@ -2081,9 +2081,9 @@ static void draw_rows(int tab, int sel) {
             if (g) {   /* flush right: ends where "restart" does */
                 text(652, y, GRAIN_TAG[g], C_ACCENT, 2);
             }
-            if (shown_ && film_lut_only[k]) {   /* the "*" in the theme's accent */
+            if (shown_ && (film_lut_only[k] || film_lut[k])) {
                 short_film(v, films[k], chars - 1);
-                fx = slant(fx, y, "*", C_ACCENT, 2);
+                fx = slant(fx, y, "*", film_lut_only[k] ? C_ACCENT : on_sel ? C_DARK : C_TEXT, 2);
             } else if (shown_) short_film(v, films[k], chars);
             else put_s(v, films[k][0] ? "stock (luts off)" : (n_films < 0 ? "?" : "stock"));
             slant(100, y, str_eq_n("Cross Processing", STYLES[k], 16) ? "Cross Process" : STYLES[k],

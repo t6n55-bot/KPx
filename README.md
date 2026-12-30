@@ -129,7 +129,8 @@ the card at once. The bottom third of the screen explains the selected entry. Th
 
 - **looks**: look set, strength, print paper (for the colour negative of the Custom Image in use: *default* or one of seven
   other papers); below them the look of each Custom Image preset with a description. OK
-  on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a 3D LUT look. LEFT/RIGHT on a
+  on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a
+  look that needs 3D LUTs on, a * in the colour of the name a look with an optional 3D LUT. LEFT/RIGHT on a
   preset set its film grain (off, weak or strong, small or large; JPEGs only).
 - **settings**: 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), the custom look set (below) and Look in EXIF; under
   *camera* mods at boot, the DebugMode label and USB; under *menu* auto launch (opens the menu by itself after power-on; off by
@@ -197,7 +198,7 @@ The set `film`, in the order of the camera's Custom Image menu:
 | Monochrome | Kodak Tri-X 400 (D-76) on grade 3 paper |
 | Cross Processing | stock (with `--luts`: Fuji ETERNA 250D / Kodak 2395, LUT only) |
 
-Twelve more films are in the set `films 2`:
+*LUT only*: needs 3D LUTs on. The others, except Monochrome, have an optional 3D LUT. The same goes for `films 2`, a set of twelve more films:
 
 | Custom Image | Film / paper |
 |---|---|
@@ -216,8 +217,10 @@ Twelve more films are in the set `films 2`:
 
 Each look has two layers.
 
-**Without 3D LUT** (settings tab, entry **3D LUTs** off): the camera's own image processing does the look, at no extra shooting time.
-It is an approximation of the film.
+**Without 3D LUT** (settings tab, entry **3D LUTs** off): the camera's own image processing does the look, an
+approximation of the film. **Shooting is as fast as with the camera's original Custom Images.** The same goes for every look that has
+no 3D LUT, whatever the setting.
+Only film grain, if you switch it on, takes extra time (about 1 s per shot, estimated).
 
 **With 3D LUT** (entry **3D LUTs** on, the default): a small correction table is applied to each still before the JPEG is written, for a
 closer match. It does not affect live view.
@@ -292,11 +295,12 @@ paper directly.
   [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License, Copyright (c) 2026
   Shaurya Singh. The LUT solver, lattice and file format are that project's work too. It credits [spektrafilm](https://github.com/andreavolpato/spektrafilm) for early film and
   paper profiles.
-- Most of the modern set comes from the same project. Soft Punch and Clean Punch are KPx's own.
+- Most of the modern set comes from the same project. Soft Punch and Clean Punch are simple contrast and saturation adjustments.
 - The special looks are read from the KF firmware file you supply.
-- The black-and-white looks are this project's own: simulated negatives and prints. Tri-X uses datasheet values; the Double-X curve
-  is fitted to [Kodak's datasheet](https://www.kodak.com/content/products-brochures/Film/DOUBLEX-Technical-Data-EN.pdf), its grade 2 paper is this project's choice.
-- Film and paper names are trademarks of their owners and only say what a look imitates. No endorsement.
+- The black-and-white looks are approximations calculated for this project: a simulated negative on a simulated print. Tri-X uses values from Kodak's datasheet; the Double-X curve
+  is fitted to [Kodak's datasheet](https://www.kodak.com/content/products-brochures/Film/DOUBLEX-Technical-Data-EN.pdf), the grade 2 paper is not from the datasheet.
+- Film, paper, camera and software names are trademarks of their owners. They only say what a look imitates or which file you supply. The looks are
+  independent approximations, not products of these makers.
 
 The launcher and the loader are from [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw) (GPL-2.0), with
 the film and menu additions.
@@ -343,9 +347,16 @@ compares them with the preview. A launcher built this way has not been tried on 
 - [hcarvalhoalves/pentax-rom](https://github.com/hcarvalhoalves/pentax-rom): Pentax firmware tools.
 - [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw): KP zero-flash loader, runtime patcher, notes.
 
+## Feedback
+
+Something off, or an idea for KPx? Please [open an issue on GitHub](https://github.com/t6n55-bot/KPx/issues). Feedback of any kind is welcome, also on what
+works well. Helpful: what you did, the look set and settings in use, and `KPHB/CRASH.TXT` from the card if there is one. Issues are public.
+
+KPx is provided as is, without warranty.
+
 ## Disclaimer
 
-Independent research for interoperability and education. Not affiliated with or endorsed by any camera or software
-maker. Use at your own risk.
+Independent research for interoperability and education. Not affiliated with, sponsored or endorsed by
+Ricoh / Pentax, Fujifilm, Kodak, Sigma, Adobe or any other camera, film, paper or software maker. Use at your own risk.
 
 Created and maintained with the help of agentic ai coding tools.

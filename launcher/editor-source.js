@@ -276,8 +276,8 @@ function layout(model, DEF, patch, errors) {
   patch('label(628, y + 8, "restart"', "y + 8", `y + ${mid}`);
   patch('label(628, y + 8, a->bg ? "on/off" : "run"', "y + 8", `y + ${mid}`);
   // look rows
-  num("fx = slant(fx, y, \"*\", C_ACCENT, 2);", 'slant(fx, y, "*", C_ACCENT, 2)',
-    `glyphs(fx, y + ${off(L.valueSize)}, "*", C_ACCENT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
+  num('fx = slant(fx, y, "*", film_lut_only[k] ? C_ACCENT : on_sel ? C_DARK : C_TEXT, 2);', 'slant(fx, y, "*", film_lut_only[k] ? C_ACCENT : on_sel ? C_DARK : C_TEXT, 2)',
+    `glyphs(fx, y + ${off(L.valueSize)}, "*", film_lut_only[k] ? C_ACCENT : on_sel ? C_DARK : C_TEXT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
   num("slant(100, y, str_eq_n(", "slant(100, y, ", `glyphs(100, y + ${off(L.labelSize)}, `);
   num("on_sel ? C_DARK : (shown_ ? C_TEXT : C_DIM), 2);", "2);", `${L.labelSize}, ${low}, ${it(L.lookItalic)});`);
   num("slant(fx, y, v, on_sel ? C_DARK : !shown_ ? C_DIM : C_TEXT, 2);", "slant(fx, y, v, on_sel ? C_DARK : !shown_ ? C_DIM : C_TEXT, 2)",
@@ -288,7 +288,8 @@ function layout(model, DEF, patch, errors) {
   num("lx = 330;", "330", String(L.filmX));
   num("slant(100, y, rw->idx == STYLE_CROSS", "slant(100, y, ", `glyphs(100, y + ${off(L.labelSize)}, `);
   num("STYLES[rw->idx], c, 2);", "2);", `${L.labelSize}, ${low}, ${it(L.lookItalic)});`);
-  num('lx = slant(lx, y, "*", C_ACCENT, 2);', 'slant(lx, y, "*", C_ACCENT, 2)', `glyphs(lx, y + ${off(L.valueSize)}, "*", C_ACCENT, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
+  num('lx = slant(lx, y, "*", all_lut[set][src] & 1u ? C_ACCENT : dim ? off : c, 2);', 'slant(lx, y, "*", all_lut[set][src] & 1u ? C_ACCENT : dim ? off : c, 2)',
+    `glyphs(lx, y + ${off(L.valueSize)}, "*", all_lut[set][src] & 1u ? C_ACCENT : dim ? off : c, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
   num("slant(lx, y, v, dim ? off : c, 2);", "slant(lx, y, v, dim ? off : c, 2)",
     `glyphs(lx, y + ${off(L.valueSize)}, v, dim ? off : c, ${L.valueSize}, ${low}, ${it(L.filmItalic)})`);
   for (const [a, w] of [['slant(100, y, "KPx v" KPX_VERSION ", board, uptime", on_sel ? C_DARK : C_TEXT, 2);', "about"], ['default: slant(100, y, "Key tester", on_sel ? C_DARK : C_TEXT, 2);', "keys"]]) {
