@@ -6,7 +6,7 @@
  *   - keys: the key tester sees what the page holds down (sim_hold);
  *   - apps: an overlay starts and stops, a full-screen app "runs" at once and the page is told (js_app);
  *   - the Custom Image: OK on a preset (looks tab) chooses it; at close (sim_close) the menu writes AGENT.IN
- *     `shell camctl_setci N`, as on the camera; here that sets it.
+ *     `shell camctl_setci N`, as on the camera; here that sets it. A changed look of the one in use: another, then back.
  */
 #include <stdint.h>
 #include <stdarg.h>
@@ -34,7 +34,7 @@ __attribute__((import_module("env"), import_name("js_app"))) void js_app(const c
 #include "../menu.c"
 
 /* --- the SD card --- */
-#define N_FILES  40
+#define N_FILES  64
 #ifndef FILE_MAX   /* paper-check.mjs: larger, for the looks' own files */
 #define FILE_MAX 8192
 #endif
@@ -70,7 +70,7 @@ static int make(const char *path) {
 }
 
 static uint32_t ci = 1;   /* the camera's Custom Image, internal preset id (1 = Bright) */
-uint32_t sim_custom_image(void) { return ci; }
+__attribute__((export_name("sim_custom_image"))) uint32_t sim_custom_image(void) { return ci; }
 /* camctl_setci's N -> internal preset id (QEMU, fw 1.31; menu.c STYLE_SETCI) */
 static const uint8_t SETCI_ID[13] = {0, 1, 2, 3, 4, 8, 5, 7, 6, 11, 9, 12, 10};
 
@@ -225,12 +225,10 @@ __attribute__((export_name("sim_init"))) void sim_init(void) {
     bufs[1] = frame[1];
 }
 
-/* the hotkey: read the card, show the looks tab with the tab bar focused */
+/* the hotkey: read the card, open where the menu was closed (first: looks, the tab bar focused) */
 __attribute__((export_name("sim_open"))) void sim_open(void) {
     load_apps();   /* the camera reads APPS.INI once at start (app_main); the page may have put a new card in */
-    menu_load(-1);
-    s_tab = TAB_LOOKS;
-    s_sel = -1;
+    menu_enter(-1, &s_tab, &s_sel);
     status[0] = 0;
     shown = 0;
     s_open = 1;
@@ -240,8 +238,9 @@ __attribute__((export_name("sim_open"))) void sim_open(void) {
 
 __attribute__((export_name("sim_close"))) void sim_close(void) {
     if (s_open) {   /* as menu_session: the chosen papers and preset go to the camera at close */
+        menu_leave(s_tab, s_sel);
         paper_apply();
-        ci_apply();
+        ci_apply(1);
     }
     s_open = 0;
 }
@@ -252,6 +251,13 @@ __attribute__((export_name("sim_key"))) void sim_key(int k) {
     if (!s_open || k < 0 || k > 5) return;
     if (bsod) bsod = 0;
     else menu_key(k, &s_tab, &s_sel);
+    draw(s_tab, s_sel);
+}
+
+/* n clicks of the rear (1) or front (0) wheel, + to the right (menu.c wheel_keys) */
+__attribute__((export_name("sim_wheel"))) void sim_wheel(int rear, int n) {
+    if (!s_open || bsod || !n) return;
+    wheel_keys(rear, n, &s_tab, &s_sel);
     draw(s_tab, s_sel);
 }
 
@@ -278,7 +284,7 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
         for (int i = 0; i < n_tabs; i++) {
             int tx = 8 + i * (tw + 5);
             if (x >= tx && x < tx + tw) {
-                if (i != s_tab) { s_tab = i; s_sel = -1; status[0] = 0; }
+                if (i != s_tab) { leave_page(); s_tab = i; s_sel = -1; }
                 else s_sel = -1;
                 draw(s_tab, s_sel);
                 return 1;
@@ -295,6 +301,7 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
         draw(s_tab, s_sel);
         return 1;
     }
+    if (rows[s_tab][i].kind == R_BACK || rows[s_tab][i].kind == R_PICK) { sim_key(K_OK); return 1; }
     sim_key(x >= VAL_X && x < 600 ? K_LEFT : x >= 600 ? K_RIGHT : K_OK);
     return 1;
 }
@@ -303,6 +310,8 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
 __attribute__((export_name("sim_frame"))) uint32_t *sim_frame(void) { return shown ? shown : frame[0]; }
 /* the theme in use (menu.c THEMES[].cfg) and the selected tab, for the page */
 __attribute__((export_name("sim_tab"))) int sim_tab(void) { return s_tab; }
+/* the selected row, -1 = the tab bar */
+__attribute__((export_name("sim_sel"))) int sim_sel(void) { return s_sel; }
 
 /* the page's theme picker wrote THEME.CFG: read it again and redraw, on the same tab and entry */
 __attribute__((export_name("sim_theme"))) void sim_theme(void) {

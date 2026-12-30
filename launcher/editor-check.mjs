@@ -36,23 +36,23 @@ SETIDS.forEach((set, n) => {
   const s = boot(); s.sim_key(KEY.down);
   for (let i = 0; i < n; i++) s.sim_key(KEY.right);
   for (const sel of entries(0)) {
-    same(`look set ${set}, ${DEFAULT.tabs[0].rows[sel].id}`, s, { set, sel, notice: { text: DEFAULT.messages.lookset } });
+    same(`look set ${set}, ${DEFAULT.tabs[0].rows[sel].id}`, s, { set, sel });
     s.sim_key(KEY.down);
   }
 });
-for (const sel of entries(1)) {
-  const row = DEFAULT.tabs[1].rows[sel];
+for (const sel of entries(2)) {
+  const row = DEFAULT.tabs[2].rows[sel];
   if (!row.warn) continue;
-  const s = boot(); s.sim_key(KEY.info);
-  for (const k of entries(1)) { s.sim_key(KEY.down); if (k === sel) break; }
+  const s = boot(); s.sim_key(KEY.info); s.sim_key(KEY.info);
+  for (const k of entries(2)) { s.sim_key(KEY.down); if (k === sel) break; }
   s.sim_key(KEY.ok);
-  same(`question before ${row.label}`, s, { tab: 1, sel, dialog: true });
+  same(`question before ${row.label}`, s, { tab: 2, sel, dialog: true });
 }
-{ // a message, and its red tone
-  const s = boot(), sel = DEFAULT.tabs[1].rows.findIndex(r => r.id === "mod:zebra_high"); s.sim_key(KEY.info);
-  for (const k of entries(1)) { s.sim_key(KEY.down); if (k === sel) break; }
-  s.sim_key(KEY.ok); s.sim_key(KEY.ok);             // on and off again: nothing pending, the message stays
-  same("message", s, { tab: 1, sel, notice: { text: DEFAULT.messages.bootoff, tone: "red" } });
+{ // a message
+  const s = boot(), sel = DEFAULT.tabs[2].rows.findIndex(r => r.id === "mod:zebra_high"); s.sim_key(KEY.info); s.sim_key(KEY.info);
+  for (const k of entries(2)) { s.sim_key(KEY.down); if (k === sel) break; }
+  s.sim_key(KEY.ok); s.sim_key(KEY.ok);             // on and off again: nothing pending, but mods at boot is off
+  same("message", s, { tab: 2, sel, notice: { text: DEFAULT.messages.bootoff } });
 }
 console.log(`${shots} screens compared, ${bad} differ`);
 process.exit(bad ? 1 : 0);

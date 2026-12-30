@@ -1,4 +1,4 @@
-"""The looks paper-check.mjs compares with: the film set as it is (REF/own) and with every colour negative on paper
+"""The looks paper-check.mjs compares with: the two film sets as they are (REF/own) and with every colour negative on paper
 1..8 (REF/1..8), each built by tools/kpfilms.py.
 
     python3 launcher/paper-ref.py REF --pack sigma-dp2m-cfw/data/filmpack.bin --main main.bin
@@ -15,7 +15,9 @@ import kpfilms
 
 def build(p):
     if p:
-        kpfilms.FILMS = {k: (f, kpfilms.PAPER[p - 1] if f in kpfilms.NEG else None) for k, (f, _) in kpfilms.FILMS.items()}
+        for name in ("FILMS", "FILMS2"):
+            setattr(kpfilms, name, {k: (f, kpfilms.PAPER[p - 1] if f in kpfilms.NEG else None)
+                                    for k, (f, _) in getattr(kpfilms, name).items()})
     with contextlib.redirect_stdout(io.StringIO()):
         kpfilms.main([Path(sys.argv[1]) / (str(p) if p else "own"), "--luts", *sys.argv[2:]])
 
