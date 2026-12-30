@@ -105,15 +105,15 @@ const DEFAULT = {
    "star": "#ffd60a",
    "mix": [
     "blue",
-    "mint",
     "yellow",
+    "mint",
     "pink"
    ]
   }
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "bb653c3fc0d1792c",
+ "menu": "cbeae8c83e122d0d",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -149,9 +149,11 @@ const DEFAULT = {
      "value": {
       "options": [
        "film",
+       "films 2",
        "modern",
        "luts",
        "pntx special",
+       "custom",
        "pentax"
       ],
       "show": 0
@@ -168,15 +170,19 @@ const DEFAULT = {
      }
     },
     {
-     "id": "luts",
+     "id": "paper",
      "type": "entry",
      "kind": "setting",
-     "label": "3D LUTs",
-     "desc": "Apply advanced 3D LUT film grading.\nadds circa 4 s per shot in processing time.\nNot supported by all looks!",
-     "check": true,
+     "label": "Print paper",
+     "desc": "Ektacolor Edge.\n`Bright photo lab paper:`\nclear colour, golden skin, lifted shadows.\nThe `default` for Gold 200.",
      "value": {
-      "word": "on"
-     }
+      "options": [
+       "default"
+      ],
+      "show": 0
+     },
+     "none": "not available",
+     "noneDesc": "The paper a colour negative is printed on.\nOnly in the look sets `film` and `films 2`."
     },
     {
      "id": "sec:presets",
@@ -191,9 +197,16 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Gold 200 / Ektacolor Edge",
-       "desc": "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot.",
-       "lut": ""
+       "film": "Gold 200 / Ektacolor",
+       "long": "Gold 200 / Ektacolor Edge",
+       "desc": "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "UltraMax / Ektacolor",
+       "long": "UltraMax / Ektacolor Edge",
+       "desc": "\nEveryday colour negative: \npunchy contrast, warm, cheerful colour.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "Warm Gold",
@@ -227,6 +240,12 @@ const DEFAULT = {
        "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.",
        "lut": "only"
       },
+      "films2": {
+       "film": "Vision3 250D / 2383",
+       "long": "Vision3 250D / Kodak 2383",
+       "desc": "\n`Daylight movie` negative on a cinema print: clean colour, deep blacks, soft highlights.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "Rich",
        "desc": "Deep, dense colour.\nWith a `3D LUT`.",
@@ -250,9 +269,16 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Portra 400 / Portra Endura",
-       "desc": "`Portrait colour negative:` warm skin tones, low contrast, soft highlights.",
-       "lut": ""
+       "film": "Portra 400 / Portra",
+       "long": "Portra 400 / Portra Endura",
+       "desc": "`Portrait colour negative:` warm skin tones, low contrast, soft highlights.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Portra 160 / Portra",
+       "long": "Portra 160 / Portra Endura",
+       "desc": "\n`Fine-grain portrait negative:`\nsoft contrast, natural skin, quiet colour.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "Soft Punch",
@@ -278,8 +304,14 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Velvia 100",
-       "desc": "\n`Landscape slide film:`\ndeep, saturated greens and blues, \nstrong contrast.",
-       "lut": ""
+       "desc": "\n`Landscape slide film:`\ndeep, saturated greens and blues, \nstrong contrast.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Fuji Superia / Crystal",
+       "long": "Fuji Superia / Crystal Archive",
+       "desc": "\n`High-contrast colour negative:`\ndeep shadows, fresh greens, bright lights.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "Forest Green",
@@ -313,6 +345,11 @@ const DEFAULT = {
        "desc": "\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look.",
        "lut": "only"
       },
+      "films2": {
+       "film": "Ektachrome 100",
+       "desc": "\n`Clean slide film:`\ncalm blues, warm yellows, deep blacks.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "Sunset Red",
        "desc": "\nWarm reds & oranges, `glowing evening light`.",
@@ -336,9 +373,16 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Ektar 100 / Supra Endura",
-       "desc": "`Fine-grain colour negative:`\nvery saturated, vivid and crisp.",
-       "lut": ""
+       "film": "Ektar 100 / Supra",
+       "long": "Ektar 100 / Supra Endura",
+       "desc": "`Fine-grain colour negative:`\nvery saturated, vivid and crisp.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Verita 200D / Premier",
+       "long": "Verita 200D / Endura Premier",
+       "desc": "\n`Daylight movie` negative: strong contrast, clean, bright highlights.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "Teal & Orange",
@@ -368,9 +412,16 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Pro 400H / Crystal Archive",
-       "desc": "\nAiry pastel colour, cool greens, \nsoft contrast.",
-       "lut": ""
+       "film": "Pro 400H / Crystal",
+       "long": "Pro 400H / Crystal Archive",
+       "desc": "\nAiry pastel colour, cool greens, \nsoft contrast.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Fuji C200 / Crystal",
+       "long": "Fuji C200 / Crystal Archive",
+       "desc": "\nEveryday colour negative: \nstrong contrast, modest colour, cool greens.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "Clean Punch",
@@ -401,8 +452,14 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Provia 100F",
-       "desc": "`Neutral slide film:`\n accurate colour, clean contrast, clear skies.",
-       "lut": ""
+       "desc": "`Neutral slide film:`\n accurate colour, clean contrast, clear skies.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Portra 800 / Portra",
+       "long": "Portra 800 / Portra Endura",
+       "desc": "\n`Fast portrait negative:`\nopen shadows, warm skin, gentle contrast.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "709 Look",
@@ -427,9 +484,16 @@ const DEFAULT = {
      "desc": "",
      "looks": {
       "film": {
-       "film": "Vision3 500T / Kodak 2383",
-       "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.",
-       "lut": ""
+       "film": "Vision3 500T / 2383",
+       "long": "Vision3 500T / Kodak 2383",
+       "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Vision3 200T / 2383",
+       "long": "Vision3 200T / Kodak 2383",
+       "desc": "\n`Tungsten movie` negative on a cinema print: cool shadows, soft highlights.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "Cinema",
@@ -455,8 +519,14 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Kodachrome 64",
-       "desc": "\n`Classic slide film:`\nrich reds, deep blues, dense shadows.",
-       "lut": ""
+       "desc": "\n`Classic slide film:`\nrich reds, deep blues, dense shadows.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
+      "films2": {
+       "film": "Vision3 50D / 2393",
+       "long": "Vision3 50D / Kodak 2393",
+       "desc": "\n`Fine-grain daylight movie` negative on a cinema print: deep blacks, clear blues.\nWith a `3D LUT`.",
+       "lut": "with"
       },
       "modern": {
        "film": "FOV Classic Yellow",
@@ -490,6 +560,11 @@ const DEFAULT = {
        "desc": "`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works.",
        "lut": ""
       },
+      "films2": {
+       "film": "Double-X / grade 2",
+       "desc": "`Cinema black and white` on grade 2 paper. \nFilter Effect (yellow, orange, red) still works.",
+       "lut": ""
+      },
       "modern": {
        "film": "B&W, grade 4 punch",
        "desc": "\n`Black and white on grade 4 paper:`\nhard, punchy contrast.",
@@ -512,6 +587,11 @@ const DEFAULT = {
        "desc": "`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look.",
        "lut": "only"
       },
+      "films2": {
+       "film": "Ektachrome X-pro",
+       "desc": "\n`Slide film in the wrong chemistry:`\npurple shadows, pale green highlights. Each shot can differ.\nWith a `3D LUT`.",
+       "lut": "with"
+      },
       "modern": {
        "film": "Sunset Red colours",
        "desc": "\n`Sunset red colours` on cross-processing curves: shifted, surreal tones.",
@@ -527,6 +607,180 @@ const DEFAULT = {
       }
      },
      "longLabel": "Cross Processing"
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "name": "settings",
+   "desc": "3D LUTs, your custom look set, theme and general settings, a key code displayer.",
+   "rows": [
+    {
+     "id": "luts",
+     "type": "entry",
+     "kind": "setting",
+     "label": "3D LUTs",
+     "desc": "Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!",
+     "check": true,
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "lutsize",
+     "type": "entry",
+     "kind": "setting",
+     "label": "LUT quality",
+     "desc": "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look.",
+     "value": {
+      "options": [
+       "fast",
+       "balanced",
+       "precise"
+      ],
+      "show": 1
+     }
+    },
+    {
+     "id": "customset",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Custom look set",
+     "desc": "Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks.",
+     "value": {
+      "options": [
+       "edit"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "exif",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Look in EXIF",
+     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
+     "check": true,
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "sec:camera",
+     "type": "section",
+     "text": "camera"
+    },
+    {
+     "id": "boot",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Mods at boot",
+     "desc": "automatically apply the activated mods at power-on. \n\n",
+     "check": false,
+     "value": {
+      "word": "off"
+     }
+    },
+    {
+     "id": "label",
+     "type": "entry",
+     "kind": "setting",
+     "label": "DebugMode label",
+     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
+     "check": true,
+     "tag": "restart",
+     "value": {
+      "word": "on"
+     }
+    },
+    {
+     "id": "usb",
+     "type": "entry",
+     "kind": "setting",
+     "label": "USB",
+     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
+     "tag": "restart",
+     "value": {
+      "options": [
+       "debug",
+       "stock"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "sec:menu",
+     "type": "section",
+     "text": "menu"
+    },
+    {
+     "id": "launch",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Auto launch",
+     "desc": "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.",
+     "check": false,
+     "value": {
+      "word": "off"
+     }
+    },
+    {
+     "id": "hotkey",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Hotkey",
+     "desc": "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n{hotkey}. Works at once.",
+     "value": {
+      "options": [
+       "af mode + +/-",
+       "green+af/ae-l",
+       "green+fx1",
+       "green+fx2",
+       "green+fx3",
+       "green+menu"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "theme",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Theme",
+     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
+     "value": {
+      "options": [
+       "electric mint",
+       "baby pink",
+       "plasma blue",
+       "signal yellow",
+       "midnight",
+       "mixed"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "sec:board",
+     "type": "section",
+     "text": "board & keys"
+    },
+    {
+     "id": "about",
+     "type": "entry",
+     "kind": "setting",
+     "label": "KPx v1.00, board, uptime",
+     "desc": "KPx v1.00. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "slant": true
+    },
+    {
+     "id": "keys",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Key tester",
+     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE, PLAY, half-press close the menu).",
+     "slant": true,
+     "dimDesc": true
     }
    ]
   },
@@ -803,130 +1057,6 @@ const DEFAULT = {
    ]
   },
   {
-   "id": "settings",
-   "name": "settings",
-   "desc": "Theme and general settings, a key code displayer.",
-   "rows": [
-    {
-     "id": "theme",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Theme",
-     "desc": "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.",
-     "value": {
-      "options": [
-       "electric mint",
-       "baby pink",
-       "plasma blue",
-       "signal yellow",
-       "midnight",
-       "mixed"
-      ],
-      "show": 0
-     }
-    },
-    {
-     "id": "boot",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Mods at boot",
-     "desc": "automatically apply the activated mods at power-on. \n\n",
-     "check": false,
-     "value": {
-      "word": "off"
-     }
-    },
-    {
-     "id": "launch",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Auto launch",
-     "desc": "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.",
-     "check": false,
-     "value": {
-      "word": "off"
-     }
-    },
-    {
-     "id": "hotkey",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Hotkey",
-     "desc": "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n{hotkey}. Works at once.",
-     "value": {
-      "options": [
-       "af mode + +/-",
-       "green+af/ae-l",
-       "green+fx1",
-       "green+fx2",
-       "green+fx3",
-       "green+menu"
-      ],
-      "show": 0
-     }
-    },
-    {
-     "id": "label",
-     "type": "entry",
-     "kind": "setting",
-     "label": "DebugMode label",
-     "desc": "The red DebugMode label on the screen. Applies after a restart, with mods at boot.",
-     "tag": "restart",
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "usb",
-     "type": "entry",
-     "kind": "setting",
-     "label": "USB",
-     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
-     "tag": "restart",
-     "value": {
-      "options": [
-       "debug",
-       "stock"
-      ],
-      "show": 0
-     }
-    },
-    {
-     "id": "exif",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Look in EXIF",
-     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
-     "check": true,
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "sec:board",
-     "type": "section",
-     "text": "board & keys"
-    },
-    {
-     "id": "about",
-     "type": "entry",
-     "kind": "setting",
-     "label": "KPx v0.95, board, uptime",
-     "desc": "KPx v0.95. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
-     "slant": true
-    },
-    {
-     "id": "keys",
-     "type": "entry",
-     "kind": "setting",
-     "label": "Key tester",
-     "desc": "Keys held: none. Hold a key to test it (MENU, ERASE, PLAY, half-press close the menu).",
-     "slant": true,
-     "dimDesc": true
-    }
-   ]
-  },
-  {
    "id": "crash",
    "name": "crash",
    "desc": "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
@@ -934,7 +1064,7 @@ const DEFAULT = {
   }
  ],
  "common": {
-  "version": "v0.95  fw 1.31",
+  "version": "v1.00  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",
@@ -953,28 +1083,15 @@ const DEFAULT = {
   "ok": "ok"
  },
  "messages": {
-  "restart": "saved: restart the camera to apply",
   "bootoff": "saved, but mods at boot is off (settings)",
-  "lookset": "look set changed: re-select Custom Image",
-  "strength": "strength changed: re-select Custom Image",
-  "lutson": "3D LUTs on (now and after restart)",
-  "lutsoff": "3D LUTs off (now and after restart)",
-  "modson": "mods on after restart",
-  "modsoff": "mods off after restart",
   "nopatcher": "saved, but no KPHB\\PATCHER.KPH on the card",
   "onnopatcher": "on, but no KPHB\\PATCHER.KPH on the card",
-  "launchon": "auto launch on: opens after power-on",
-  "launchoff": "auto launch off",
-  "started": "started: ",
-  "stopping": "stopping: ",
   "failed": "failed: ",
   "another": "another overlay runs: ",
   "powercycle": "power cycle first: ",
-  "back": "back from ",
   "empty": "nothing here on this card",
   "nocrash": "no crash caught",
   "nocrashfile": "no CRASH.TXT on the card",
-  "crashdeleted": "CRASH.TXT deleted",
   "cardmods": "could not write MODS.INI: card locked?",
   "cardboot": "could not write MODS.OFF: card locked?",
   "cardluts": "could not write LUT.OFF: card locked?",

@@ -69,30 +69,38 @@ function compare(model, module) {
     const s = boot(mint, module); s.sim_key(KEY.down);
     for (let i = 0; i < n; i++) s.sim_key(KEY.right);
     for (const sel of entries(0)) {
-      same(`look set ${set}, ${model.tabs[0].rows[sel].id}`, s, { set, sel, notice: { text: model.messages.lookset } });
+      same(`look set ${set}, ${model.tabs[0].rows[sel].id}`, s, { set, sel });
       s.sim_key(KEY.down);
     }
   });
-  const sel = model.tabs[1].rows.findIndex(r => r.warn);
-  const s = boot(mint, module); s.sim_key(KEY.info);
-  for (const k of entries(1)) { s.sim_key(KEY.down); if (k === sel) break; }
+  { // a message
+    const s = boot(mint, module), sel = model.tabs[2].rows.findIndex(r => r.id === "mod:zebra_high"); s.sim_key(KEY.info); s.sim_key(KEY.info);
+    for (const k of entries(2)) { s.sim_key(KEY.down); if (k === sel) break; }
+    s.sim_key(KEY.ok); s.sim_key(KEY.ok);
+    same("message", s, { tab: 2, sel, notice: { text: model.messages.bootoff } });
+  }
+  const sel = model.tabs[2].rows.findIndex(r => r.warn);
+  const s = boot(mint, module); s.sim_key(KEY.info); s.sim_key(KEY.info);
+  for (const k of entries(2)) { s.sim_key(KEY.down); if (k === sel) break; }
   s.sim_key(KEY.ok);
-  same("the question before an untested entry", s, { tab: 1, sel, dialog: true });
+  same("the question before an untested entry", s, { tab: 2, sel, dialog: true });
 }
 
 const copy = () => JSON.parse(JSON.stringify(DEFAULT));
 const row = (m, id) => m.tabs.flatMap(t => t.rows).find(r => r.id === id);
 function texts(m) {
-  m.tabs[0].name = "Colour"; m.tabs[1].desc = "Every Mod there is."; m.tabs[0].rows.find(r => r.type === "section").text = "Favourites";
+  m.tabs[0].name = "Colour"; m.tabs[2].desc = "Every Mod there is."; m.tabs[0].rows.find(r => r.type === "section").text = "Favourites";
   row(m, "preset:Bright").label = "Sunny"; row(m, "preset:Bright").longLabel = "Sunny Days";
   row(m, "preset:Natural").looks.modern.desc = "Plain and calm." + (row(m, "preset:Natural").looks.modern.lut === "with" ? "\nWith a `3D LUT`." : "");
   const mod = row(m, "mod:afc_sensitivity"); mod.label = "AF Grip"; mod.desc = "How hard AF holds on."; mod.value.options[3] = "4:quick";
-  for (const [id, name] of [["lookset", "Film set"], ["strength", "Amount"], ["luts", "LUTs"], ["theme", "Colours"], ["boot", "Mods on boot"],
+  for (const [id, name] of [["lookset", "Film set"], ["strength", "Amount"], ["luts", "LUTs"], ["lutsize", "LUT table"], ["customset", "My looks"], ["theme", "Colours"], ["boot", "Mods on boot"],
     ["launch", "Open at start"], ["hotkey", "Shortcut"], ["usb", "Cable"], ["label", "Debug label"], ["keys", "Buttons"]]) row(m, id).label = name;
   row(m, "theme").desc = "Colours of this menu."; row(m, "usb").value.options = ["host", "plain"];
+  row(m, "lutsize").value.options = ["quick", "medium", "exact"]; row(m, "lutsize").desc = "How exact the `3D LUT` is.\nNot for every `3D LUT` look.";
+  row(m, "customset").value.options = ["change"];
   Object.assign(m.common, { version: "Mine 2.0", on: "yes", off: "no", tagMod: "reboot", stock: "none", hint: "left/right: move   down: pick" });
   Object.assign(m.dialog, { title: "Careful!", line1: "New and unproven.", ok: "go", cancel: "back" });
-  m.messages.lookset = "set changed: pick the Custom Image again";
+  m.messages.bootoff = "kept, but Mods on boot is off";
 }
 function colours(m) {
   m.themes[0].name = "forest"; m.themes[0].c[7] = "#ff8800"; m.themes[0].star = "#00ff88";

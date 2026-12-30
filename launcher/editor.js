@@ -23,7 +23,7 @@ function from08(m) {
   for (const r of rows) if (r.id === "about") r.desc = r.desc.replace("KPx v0.8.", "KPx v0.9.");
   if (m.common.version === "v0.8  fw 1.31") m.common.version = DEFAULT.common.version;
   for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) m[g][k] ??= DEFAULT[g][k];
-  m.menu = DEFAULT.menu;
+  m.menu = "b104de8ace1feb8a";                   // as 0.95 had it: from095 goes on
 }
 
 /** a file made for KPx 0.9, in place: its texts stay; only the version number moves on */
@@ -31,6 +31,121 @@ function from09(m) {
   for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "about") r.desc = r.desc.replace("KPx v0.9.", "KPx v0.95.");
   if (m.common.version === "v0.9  fw 1.31") m.common.version = DEFAULT.common.version;
   for (const k of ["endOverlay", "endApp", "endMod"]) delete m.common[k];   // the launcher adds no key hints now
+  m.menu = "b104de8ace1feb8a";                   // as 0.95 had it: from095 goes on
+}
+
+/** a file made for KPx 0.95, in place: its texts stay; what 0.96 added or made another film comes as the launcher has it */
+function from095(m) {
+  const looks = m.tabs.find(t => t.id === "looks")?.rows;
+  if (looks && !looks.some(r => r.id === "paper"))
+    looks.splice(looks.findIndex(r => r.id === "luts") + 1, 0, copyOf(originalRow("paper")));
+  for (const r of looks || []) {                  // the films' rows have the papers' short names now
+    const now = originalRow(r.id)?.looks?.film, k = r.looks?.film;
+    if (now?.long && k && k.film === now.long) Object.assign(k, { film: now.film, long: now.long });
+  }
+  if (looks && !looks.some(r => r.id === "lutsize"))
+    looks.splice(looks.findIndex(r => r.id === "luts") + 1, 0, copyOf(originalRow("lutsize")));
+  for (const r of looks || []) {
+    if (r.kind === "preset" && r.looks?.film && originalRow(r.id)?.looks.film.lut === "with" && !r.looks.film.lut)
+      Object.assign(r.looks.film, { lut: "with", desc: r.looks.film.desc + "\nWith a `3D LUT`." });   // the launcher says so now
+    if (r.id === "luts") r.desc = r.desc.replace("adds circa 4 s per shot", "adds circa 2.5 s per shot");
+  }
+  for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "about") { r.label = r.label.replace(/^KPx v0\.\d+,/, "KPx v0.96,"); r.desc = r.desc.replace("KPx v0.95.", "KPx v0.96."); }
+  if (m.common.version === "v0.95  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "27c5fef97f72f54d";                   // from096 goes on
+}
+
+/** a file made for KPx 0.96, in place: its three new films are in the set "films 2" now, with their texts, and "film" has its
+ *  LUT looks back; the rest of "films 2" comes as the launcher has it */
+function from096(m) {
+  const moved = { Natural: "Vision3 250D / 2383", Vibrant: "Ektachrome 100", "Cross Processing": "Ektachrome X-pro" };
+  for (const r of m.tabs.flatMap(t => t.rows || [])) {
+    const now = originalRow(r.id);
+    if (r.kind === "preset" && r.looks && now && !r.looks.films2) {
+      const film = moved[r.id.replace("preset:", "")], mine = film && r.looks.film?.film === film;
+      const films2 = mine ? r.looks.film : copyOf(now.looks.films2);
+      r.looks = { film: mine ? copyOf(now.looks.film) : r.looks.film, films2, ...Object.fromEntries(Object.entries(r.looks).filter(([k]) => k !== "film")) };
+    }
+    if (r.id === "lookset" && r.value?.options?.length === 5) {
+      r.value.options.splice(1, 0, now.value.options[1]);
+      if (r.value.show > 0) r.value.show++;
+    }
+    if (r.id === "paper") r.noneDesc = r.noneDesc?.replace("Only in the look set `film`.", "Only in the look sets `film` and `films 2`.");
+    if (r.id === "about") { r.label = r.label.replace(/^KPx v0\.\d+,/, "KPx v0.97,"); r.desc = r.desc.replace("KPx v0.96.", "KPx v0.97."); }
+  }
+  if (m.common.version === "v0.96  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "d52a760b10f51c8c";                   // from097 goes on
+}
+
+/** a file made for the first editor of KPx 0.97, in place: settings is the second tab and starts with 3D LUTs, LUT quality, the
+ *  custom look set and Look in EXIF; texts that were still the launcher's follow it, the others stay */
+function from097(m) {
+  const tab = id => m.tabs.find(t => t.id === id), settings = tab("settings")?.rows, moved = [];
+  if (m.tabs.map(t => t.id).join() === "looks,mods,settings,crash") m.tabs = DEFAULT.tabs.map(t => tab(t.id));
+  for (const t of m.themes) if (t.mix?.length === 4) t.mix = [t.mix[0], t.mix[2], t.mix[1], t.mix[3]];   // one theme per tab
+  for (const id of ["luts", "lutsize", "customset", "exif"]) {
+    const at = m.tabs.find(t => t.rows?.some(r => r.id === id)), row = at?.rows.find(r => r.id === id);
+    if (row) at.rows.splice(at.rows.indexOf(row), 1);
+    moved.push(row || copyOf(originalRow(id)));
+  }
+  settings?.unshift(...moved);
+  const was = { settings: "Theme and general settings, a key code displayer.",
+    lutsize: "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot." };
+  if (tab("settings")?.desc === was.settings) tab("settings").desc = DEFAULT.tabs.find(t => t.id === "settings").desc;
+  for (const r of m.tabs.flatMap(t => t.rows || [])) {
+    if (r.id === "lutsize" && r.desc === was.lutsize) r.desc = originalRow("lutsize").desc;
+    if (r.id === "lookset" && r.value?.options?.length === 6) {
+      r.value.options.splice(5, 0, originalRow("lookset").value.options[5]);
+      if (r.value.show > 4) r.value.show++;
+    }
+  }
+  m.menu = "b2ada8b6881acafd";                   // from097b goes on
+}
+
+/** a file made for the second editor of KPx 0.97, in place: only problems are said now, so the other messages go; "DebugMode label"
+ *  has a check box */
+function from097b(m) {
+  for (const k in m.messages) if (!(k in DEFAULT.messages)) delete m.messages[k];
+  for (const k in DEFAULT.messages) m.messages[k] ??= DEFAULT.messages[k];
+  for (const r of m.tabs.flatMap(t => t.rows || [])) if (r.id === "label") r.check = originalRow("label").check;
+  m.menu = "12e024915ee1a417";                   // from097c goes on
+}
+
+/** a file made for the last editor of KPx 0.97, in place: only the version changed */
+function from097c(m) {
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v0\.\d+,/, "KPx v0.99,"); about.desc = about.desc.replace("KPx v0.97.", "KPx v0.99."); }
+  if (m.common.version === "v0.97  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "986f1c96d0d774cf";                   // from099 goes on
+}
+
+/** a file made for the first editor of KPx 0.99, in place: the settings are in groups, unless the file has an order of its own;
+ *  "Custom look set" always says the same */
+function from099(m) {
+  const settings = m.tabs.find(t => t.id === "settings"), now = DEFAULT.tabs.find(t => t.id === "settings").rows;
+  const row = settings?.rows.find(r => r.id === "customset");
+  if (row?.value?.options) Object.assign(row.value, { options: row.value.options.slice(0, 1), show: 0 });
+  const was = "luts,lutsize,customset,exif,theme,boot,launch,hotkey,label,usb,sec:board,about,keys", known = r => now.some(d => d.id === r.id);
+  if (settings?.rows.filter(known).map(r => r.id).join() === was) {
+    const own = settings.rows.filter(r => !known(r));   // apps on this tab: below USB, as in the launcher
+    settings.rows = now.flatMap(d => [settings.rows.find(r => r.id === d.id) || copyOf(d), ...(d.id === "usb" ? own : [])]);
+  }
+  m.menu = "d99be1e2df0d230c";                   // from099b goes on
+}
+
+/** a file made for the last editor of KPx 0.99, in place: only the version changed */
+function from099b(m) {
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v0\.\d+,/, "KPx v1.0,"); about.desc = about.desc.replace("KPx v0.99.", "KPx v1.0."); }
+  if (m.common.version === "v0.99  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "ec57d39f03e4ec42";                   // from100 goes on
+}
+
+/** a file made for the editor of KPx 1.0, in place: only the version changed, to 1.00 */
+function from100(m) {
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v1\.0,/, "KPx v1.00,"); about.desc = about.desc.replace("KPx v1.0.", "KPx v1.00."); }
+  if (m.common.version === "v1.0  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -49,7 +164,14 @@ function upgrade(m) {
   delete m.common.endLutOnly; delete m.common.endLutWith;
   if (m.menu === "5418f6c5ee483a12") from08(m);
   if (m.menu === "7736146864d83744") from09(m);
-  if (m.menu === "b104de8ace1feb8a") m.menu = DEFAULT.menu;   // 0.95 before the wheels: the same texts
+  if (m.menu === "b104de8ace1feb8a") from095(m);
+  if (m.menu === "27c5fef97f72f54d") from096(m);
+  if (m.menu === "d52a760b10f51c8c") from097(m);
+  if (m.menu === "b2ada8b6881acafd") from097b(m);
+  if (m.menu === "12e024915ee1a417") from097c(m);
+  if (m.menu === "986f1c96d0d774cf") from099(m);
+  if (m.menu === "d99be1e2df0d230c") from099b(m);
+  if (m.menu === "ec57d39f03e4ec42") from100(m);
   return m;
 }
 
@@ -350,7 +472,6 @@ function layoutPage() {
 }
 
 /** the launcher picks a message's colour by how it begins: red, white ("note") or the theme's text colour */
-const tone = s => /^(failed|could not|another|power cyc|saved, but)/.test(s) ? "red" : /^(3D LUTs|theme|look set|mods o|started|saved|strength)/.test(s) ? "note" : "text";
 const NAMES = {
   common: { version: "version", hint: "hint on tab bar", on: "value on", off: "value off", tagOverlay: "tag on/off app", tagApp: "tag app", tagMod: "tag mod", stock: "no look", stockDesc: "start, no look" },
   dialog: { title: "title", line1: "line 1", line2: "line 2", line3: "line 3", cancel: "left button", ok: "right button" },
@@ -362,14 +483,14 @@ function textsPage() {
   const first = fn => { for (const [t, tab] of model.tabs.entries()) { const i = tab.rows.findIndex(fn); if (i >= 0) return [t, i]; } return [0, -1]; };
   const lookSet = set => { showSet(set); return first(r => r.kind === "preset"); };
   const showCommon = k => () => look(...(kind(k) ? first(r => r.kind === kind(k)) : k.startsWith("stock") ? lookSet("stock") : k === "on" ? first(r => r.id === "luts") : k === "off" ? first(r => r.id === "boot") : [0, -1]));
-  const all = Object.keys(DEFAULT.messages), hidden = all.filter(k => /^crash(?!deleted)|^empty|^lutsoff./.test(k));
+  const all = Object.keys(DEFAULT.messages), hidden = all.filter(k => /^crash|^empty|^lutsoff/.test(k));
   const warn = () => look(...first(r => r.warn), { dialog: true });
   const width = { title: 23, cancel: 16, ok: 16 };
   return [
     group("shared texts", "Used at many entries.", "common", Object.keys(DEFAULT.common), k => ({ show: showCommon(k) })),
     group("question before an untested app", "", "dialog", Object.keys(DEFAULT.dialog), k => ({ show: warn, info: chars(() => model.dialog[k], width[k] || 34, "wider than its box") })),
     group("messages on the last line", "Those ending in a colon go on with the name of the app.", "messages", all.filter(k => !hidden.includes(k)),
-      k => ({ long: false, show: () => look(0, -1, { notice: { text: model.messages[k], tone: tone(DEFAULT.messages[k]) } }), info: chars(() => model.messages[k], 43, "wider than the screen") })),
+      k => ({ long: false, show: () => look(0, -1, { notice: { text: model.messages[k] } }), info: chars(() => model.messages[k], 43, "wider than the screen") })),
     group("without preview", "The crash screen, the empty list and the looks while 3D LUTs are off.", "messages", hidden),
   ];
 }
@@ -409,7 +530,7 @@ function themeBox(theme, i) {
     box.append(line);
   };
   if (theme.mix) {
-    for (const [n, tab] of ["looks", "mods", "settings", "crash"].entries()) {
+    for (const [n, tab] of ["looks", "settings", "mods", "crash"].entries()) {
       const e = make("select", {}, ...model.themes.filter(o => !o.mix).map(o => make("option", { value: o.id, textContent: o.name })));
       e.value = theme.mix[n];
       e.setAttribute("aria-label", `Theme of the ${tab} tab`);
@@ -503,14 +624,13 @@ function changes() {
     swatch(`${o.id}, name`, q(o.name), q(t.name));
     if (!t.mix) COLOURS.forEach((l, n) => swatch(`${o.id}, ${l}`, o.c[n], t.c[n]));
     swatch(`${o.id}, star`, o.star, t.star);
-    t.mix?.forEach((id, n) => swatch(`${o.id}, ${["looks", "mods", "settings", "crash"][n]} tab`, o.mix[n], id));
+    t.mix?.forEach((id, n) => swatch(`${o.id}, ${["looks", "settings", "mods", "crash"][n]} tab`, o.mix[n], id));
   }
   for (const o of DEFAULT.themes) if (!model.themes.some(t => t.id === o.id)) themes.push(`- theme ${o.id} deleted`);
   const tabs = m => m.tabs.map(t => t.id).join(", ");
   if (tabs(model) !== tabs(DEFAULT)) order.unshift(`Tabs: ${tabs(model)}`);
   for (const g of ["common", "dialog", "messages"]) for (const k in DEFAULT[g]) { cmp(`${g}.${k}`, DEFAULT[g][k], model[g][k]); breaks ||= model[g][k].includes("\n"); }
   for (const k in DEFAULT.layout) if (model.layout[k] !== DEFAULT.layout[k]) sizes.push(`- ${k}: ${DEFAULT.layout[k]} -> ${model.layout[k]}`);
-  for (const k in DEFAULT.messages) if (tone(DEFAULT.messages[k]) !== tone(model.messages[k])) notes.push(`- messages.${k}: menu.c picks the colour of a message by its first words; keep it ${{ red: "red", note: "white", text: "in the text colour" }[tone(DEFAULT.messages[k])]} there`);
   if (texts.some(t => /look set \w+, description/.test(t))) notes.push("- A look's description holds its 3D LUT ending too: menu.c must no longer add one by itself.");
   if (breaks) notes.push("- Some texts have line breaks (\\n). The launcher only wraps at spaces today: its text wrapping in menu.c must learn \\n (APPS.INI has one line per description, so it needs a sign for it there).");
   const moved = order.filter(l => /^\n?Tab/.test(l)).length;

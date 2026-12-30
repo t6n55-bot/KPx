@@ -3,10 +3,10 @@
 the apps and mods, and the launcher's own settings.</p>
 
 <div class="figs">
-<div class="lcd"><img src="images/launcher-mods-mixed.png" alt="The KPx launcher, mods tab"/>
-<p class="cap">The mods tab, mixed theme.</p></div>
 <div class="lcd"><img src="images/launcher-settings-mixed.png" alt="The KPx launcher, settings tab"/>
 <p class="cap">The settings tab, mixed theme.</p></div>
+<div class="lcd"><img src="images/launcher-mods-mixed.png" alt="The KPx launcher, mods tab"/>
+<p class="cap">The mods tab, mixed theme.</p></div>
 </div>
 
 <h2 id="open-close">Opening and closing</h2>
@@ -23,8 +23,8 @@ button. Switching off works too.</td></tr>
 
 <h2 id="screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v0.95 fw 1.31</span></p>
-<p class="s-tabs"><span>01 looks</span><span class="s-on">02 mods</span><span>03 settings</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v1.00 fw 1.31</span></p>
+<p class="s-tabs"><span>01 looks</span><span>02 settings</span><span class="s-on">03 mods</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
 <p class="s-entry">02 ☐ zebra high <span class="s-v">235</span> <span class="s-r">restart</span></p>
@@ -35,13 +35,13 @@ button. Switching off works too.</td></tr>
 <tr><th>Part</th><th>What it shows</th></tr>
 <tr><td>Header</td><td>The KPx name, the open tab, the KPx version and the camera's firmware. <i>restart</i> in
 the header means a setting changed that takes effect at the next power-on.</td></tr>
-<tr><td>Tab bar</td><td>looks, mods, settings. A fourth tab, <b>crash</b>, appears only after an
+<tr><td>Tab bar</td><td>looks, settings, mods. A fourth tab, <b>crash</b>, appears only after an
 error.</td></tr>
 <tr><td>Entries</td><td>The entries of the tab, up to six at a time; the entries scroll. An entry has a number, a check box (for
 things that switch on and off), its name, its value, and a tag: <i>on/off</i> or <i>run</i> for apps,
 <i>restart</i> for camera mods.</td></tr>
-<tr><td>Console</td><td>The bottom third explains the selected entry, and shows what just happened (for example
-<i>strength changed: re-select Custom Image</i>).</td></tr>
+<tr><td>Console</td><td>The bottom third explains the selected entry. A red last line says if something went wrong, for example
+<i>could not write STYLE.CFG: card locked?</i></td></tr>
 </table>
 <p>Upright text is something you can change. <i>Slanted</i> text is only to read: the Custom Image presets at the
 bottom of the looks tab (where <span class="b">OK</span> selects that Custom Image, applied when the launcher closes,
@@ -49,7 +49,8 @@ and <span class="b">LEFT</span> <span class="b">RIGHT</span> set its <a href="ch
 end of the settings tab.</p>
 
 <h2 id="navigation">Moving around</h2>
-<p>The launcher opens with the tab bar selected. With <i>settings › Auto launch</i> on, it also opens by itself a few
+<p>The launcher opens where you left it, on the same tab and entry; the first time after power-on, with the tab bar of the looks
+tab selected. With <i>settings › Auto launch</i> on, it also opens by itself a few
 seconds after you switch the camera on (<a href="ch10.xhtml#entries">The settings tab</a>).</p>
 <table>
 <tr><th>Where</th><th>Button</th><th>Does</th></tr>
@@ -58,27 +59,30 @@ tab</td></tr>
 <tr><td><span class="b">DOWN</span> or <span class="b">OK</span></td><td>Go to the entries</td></tr>
 <tr><td><span class="b">UP</span></td><td>Go to the last entry</td></tr>
 <tr><td rowspan="3">Anywhere</td><td><span class="b">INFO</span></td><td>Next tab</td></tr>
-<tr><td>Rear wheel</td><td>As <span class="b">UP</span> <span class="b">DOWN</span></td></tr>
-<tr><td>Front wheel</td><td>As <span class="b">LEFT</span> <span class="b">RIGHT</span></td></tr>
+<tr><td>Front wheel</td><td>As <span class="b">UP</span> <span class="b">DOWN</span></td></tr>
+<tr><td>Rear wheel</td><td>As <span class="b">LEFT</span> <span class="b">RIGHT</span></td></tr>
 <tr><td rowspan="3">Entries</td><td><span class="b">UP</span> <span class="b">DOWN</span></td><td>Select an entry;
 <span class="b">UP</span> on the first entry and <span class="b">DOWN</span> on the last one go to the tab bar</td></tr>
-<tr><td><span class="b">OK</span></td><td>Run or toggle the entry (start or stop an app, switch a mod on or off, step a
-value)</td></tr>
-<tr><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the entry's value</td></tr>
+<tr><td><span class="b">OK</span></td><td>Switch what has a check box on or off (a setting, a mod, an app tagged <i>on/off</i>),
+run an app, or open <i>Custom look set</i></td></tr>
+<tr><td><span class="b">LEFT</span> <span class="b">RIGHT</span></td><td>Change the entry's value. With a check box and no other value:
+<span class="b">RIGHT</span> is on, <span class="b">LEFT</span> is off</td></tr>
 </table>
-<p><b>Every change is saved on the card at once.</b> There is no separate save step. Look changes work at once;
-camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
+<p><b>Every change is saved on the card at once.</b> There is no separate save step. A new look set,
+strength or print paper is loaded when you close the launcher (<a href="ch06.xhtml#change">Looks</a>); <i>3D LUTs</i>,
+<i>LUT quality</i> and grain work from the next shot; camera mods (tagged <i>restart</i>) apply at the next power-on.</p>
 
 <h2 id="themes">Menu themes</h2>
-<p>Pick the launcher's colours in <i>settings › Theme</i>.</p>
+<p>Pick the launcher's colours in <i>settings › Theme</i>. A new card starts with mint, pink, blue or mixed, picked at random
+when it is built.</p>
 <table>
 <tr><th>Theme</th><th>Look</th><th>Accent</th></tr>
-<tr><td>electric mint</td><td>Mint on black. The default.</td><td>yellow</td></tr>
+<tr><td>electric mint</td><td>Mint on black.</td><td>yellow</td></tr>
 <tr><td>baby pink</td><td>Pink on black.</td><td>blue</td></tr>
 <tr><td>plasma blue</td><td>Blue on black.</td><td>yellow</td></tr>
 <tr><td>signal yellow</td><td>Warm yellow on black.</td><td>blue</td></tr>
 <tr><td>midnight</td><td>Deep blue-black with an aqua selection.</td><td>hot pink</td></tr>
-<tr><td>mixed</td><td>One colour per tab: looks blue, mods mint, settings yellow, crash pink.</td><td>per tab, as above</td></tr>
+<tr><td>mixed</td><td>One colour per tab: looks blue, settings yellow, mods mint, crash pink.</td><td>per tab, as above</td></tr>
 </table>
 <p>The apps with a screen of their own (Fine focus, User box, Grad ND, Astro process) use the theme too; with
 <i>mixed</i> they take the mods tab's colour. The accent colour marks the <b>*</b> of a 3D LUT look in the presets list (<a href="ch07.xhtml#presets">The

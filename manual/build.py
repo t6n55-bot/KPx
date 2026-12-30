@@ -23,16 +23,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 IMAGES = HERE.parent / "images"
-VERSION = "0.95"
+VERSION = "1.00"
 EDITION = "December 2026"
 TITLE = "KPx: mods and film simulations for the Pentax KP"
 SUB = "Mods and film simulations for the Pentax KP"
 PDF_NAME, EPUB_NAME = "KPx-Manual.pdf", "KPx-Manual.epub"
 MINT = "#3CF5C8"
-CH = ["about"] + [f"ch{i:02d}" for i in range(1, 15)]
+CH = ["about"] + [f"ch{i:02d}" for i in range(1, 16)]
 TABS = ["INTRO", "INSTALL", "LAUNCHER", "LOOKS", "MODS", "FILM GUIDE", "HELP", "MORE", "APPENDIX"]
 TAB_OF = {"ch01": 0, "ch02": 0, "ch03": 1, "ch04": 1, "ch05": 2, "ch06": 3, "ch07": 3, "ch08": 4, "ch09": 4,
-          "ch10": 4, "ch11": 5, "ch12": 6, "ch13": 7, "ch14": 8}
+          "ch10": 4, "ch11": 5, "ch12": 6, "ch13": 7, "ch14": 8, "ch15": 8}
 ARROWS = (("LEFT", "◀"), ("RIGHT", "▶"), ("UP", "▲"), ("DOWN", "▼"))
 esc = lambda t: html.escape(t, quote=True)
 
@@ -64,6 +64,7 @@ def merged(n, arrows=True):
     arrow glyphs"""
     b = body(n)
     b = re.sub(r'\bid="([^"]+)"', lambda m: f'id="{n}-{m.group(1)}"', b)
+    b = re.sub(r'href="#([^"]+)"', lambda m: f'href="#{n}-{m.group(1)}"', b)   # links within the chapter
     b = re.sub(r'href="(ch\d\d|about)\.xhtml#([^"]+)"', r'href="#\1-\2"', b)
     b = re.sub(r'href="(ch\d\d|about)\.xhtml"', r'href="#\1"', b)
     b = re.sub(r"(<table[^>]*>)\s*(<tr><th.*?</tr>)", r"\1<thead>\2</thead>", b, flags=re.S)
@@ -105,6 +106,12 @@ pre { white-space: pre-wrap; background: #f1f1f1; padding: .5em .7em; }
 .small { font-size: .8em; }
 .figs { margin: .5em 0; }
 .lcd img { width: 100%; }
+table.looks, table.open { table-layout: fixed; }
+.looks td, .open td { border-bottom: 0; }
+.looks img, .open img { display: block; width: 100%; }
+.looks p { margin: .3em 0 .5em; font-size: .85em; line-height: 1.25; }
+.open .o1 { width: 60%; }
+.open .cap { margin: .4em 0 0; }
 .screen { background: #000; color: #3CF5C8; font-family: Menlo, 'DejaVu Sans Mono', monospace; font-size: .8em;
           padding: .5em .8em; margin: .6em 0 .2em; }
 .screen p { margin: .15em 0; }
@@ -159,6 +166,7 @@ def build_epub(out):
     (o / "style.css").write_text(EPUB_CSS)
     for f in IMAGES.glob("launcher-*-mixed.png"):
         shutil.copy(f, o / "images" / f.name)
+    shutil.copytree(IMAGES / "looks", o / "images/looks", ignore=shutil.ignore_patterns(".*"))
     # cover image: the cover page rendered to PDF, then to PNG
     cpdf = work / "cover.pdf"
     HTML(string=COVER_HTML).write_pdf(cpdf)
@@ -188,6 +196,8 @@ def build_epub(out):
                 '<item id="cover-img" href="images/cover.png" media-type="image/png" properties="cover-image"/>']
     manifest += [f'<item id="img{k}" href="images/{f.name}" media-type="image/png"/>'
                  for k, f in enumerate(sorted((o / "images").glob("launcher-*.png")))]
+    manifest += [f'<item id="look{k}" href="images/looks/{f.name}" media-type="image/jpeg"/>'
+                 for k, f in enumerate(sorted((o / "images/looks").glob("*.jpg")))]
     manifest += [f'<item id="{n}" href="{n}.xhtml" media-type="application/xhtml+xml"/>' for n in CH]
     spine = '<itemref idref="cover"/><itemref idref="nav"/>' + "".join(f'<itemref idref="{n}"/>' for n in CH)
     (o / "content.opf").write_text(
@@ -230,6 +240,17 @@ def tab_svg(active, tabdir):
     return p.as_uri()
 
 
+def tab_strip(active, tabdir):
+    """the thumb index of a chapter: the strip, with a link on each tab to the tab's first chapter"""
+    h = (TAB_H - GAP * (len(TABS) - 1)) / len(TABS)
+    first = {}
+    for n in CH[1:]:
+        first.setdefault(TAB_OF[n], n)
+    links = "".join(f'<a href="#{first[i]}" title="{esc(name)}" style="top: {i * (h + GAP):.2f}mm; height: {h:.2f}mm"></a>'
+                    for i, name in enumerate(TABS))
+    return f'<div class="tabs"><img src="{tab_svg(active, tabdir)}" alt=""/>{links}</div>'
+
+
 PRINT_CSS = f"""
 @page {{ size: 148mm 210mm; margin: 16mm 15mm 16mm 12mm;
   @top-left {{ content: string(chap); font: 7.5pt Arial, sans-serif; color: #444; }}
@@ -264,7 +285,25 @@ ol.steps > li::before {{ content: counter(st); position: absolute; left: -6mm; t
 .figs > .lcd {{ display: table-cell; width: 50%; vertical-align: top; padding: 0 1.5mm; }}
 .figs > .lcd:first-child {{ padding-left: 0; }} .figs > .lcd:last-child {{ padding-right: 0; }}
 .lcd img {{ border-radius: 1.6mm; }}
+.looks img, .open img {{ border-radius: .8mm; }}
+/* a look set opens a page: one large picture (61 x 92 mm), then its table */
+#ch11-film, #ch11-films2, #ch11-modern, #ch11-kf, #ch11-luts, #ch11-pentax {{ break-before: page; margin-top: 0; }}
+.open {{ margin: 0 0 2mm; }}
+.open td {{ padding: 0; }}
+.open .o1 {{ width: 64mm; }} .open .o1 img {{ width: 61mm; height: 92mm; }}
+.open .o2 img {{ width: 40mm; height: 60.4mm; }}
+/* all looks: nine to a page (39 x 45 mm each) */
+#ch15 > .lead {{ margin-bottom: 2mm; }}
+#ch15 > h2 {{ font-size: 8pt; background: none; border-left-width: 1.2mm; padding: 0 0 0 1.5mm; margin: 0 0 1mm; }}
+.looks {{ margin: 0; }}
+.looks td {{ padding: 0 1mm 1.4mm 0; }}
+.looks img {{ width: 39mm; height: 45mm; }}
+.looks p {{ margin: .7mm 0 0; font-size: 7pt; line-height: 1.2; font-weight: bold; }}
 .screen {{ font-size: 7pt; border-radius: 1.6mm; break-inside: avoid; }}
+/* the thumb index: a running element, so that its links work on every page */
+.tabs {{ position: running(tabs); width: {TAB_W}mm; height: {TAB_H}mm; margin: 0 0 0 auto; }}
+.tabs img {{ display: block; width: {TAB_W}mm; height: {TAB_H}mm; }}
+.tabs a {{ position: absolute; right: 0; width: {TAB_W}mm; }}
 section.cover {{ page: cover; }}
 /* the cover: the e-reader cover's design at A5 */
 section.cover, div.cover {{ background: #000; color: #fff; width: 148mm; height: 210mm; position: relative; padding: 0;
@@ -294,11 +333,12 @@ a {{ color: #000; text-decoration-color: {MINT}; }}
 def build_pdf(out):
     tabdir = tempfile.mkdtemp(prefix="kpx-tabs-")
     tab_pages = "".join(
-        f"@page tab{i} {{ @right-middle {{ content: url('{tab_svg(i, tabdir)}'); width: 12mm; text-align: right; "
-        f"vertical-align: middle; }} }}\n" for i in range(len(TABS)))
+        f"@page tab{i} {{ @right-middle {{ content: element(tabs); width: 12mm; vertical-align: middle; }} }}\n"
+        for i in range(len(TABS)))
     chapters = []
     for n in CH[1:]:
-        chapters.append(f'<section id="{n}" class="chap" style="page: tab{TAB_OF[n]}">{merged(n)}</section>')
+        chapters.append(f'<section id="{n}" class="chap" style="page: tab{TAB_OF[n]}">'
+                        f'{tab_strip(TAB_OF[n], tabdir)}{merged(n)}</section>')
     cover = (f'<section class="cover"><div class="k">KP<i>x</i></div><div class="sub">{SUB}</div><div class="rule"></div>'
              f'<div class="man">USER\'S MANUAL</div><div class="fw">FOR PENTAX KP FIRMWARE 1.31 ONLY</div>'
              f'<div class="ed">PRINT EDITION · {EDITION.upper()} · KPx V{VERSION}</div></section>')
@@ -410,7 +450,7 @@ document.querySelectorAll("section.chap").forEach((s) => obs.observe(s));
 def build_web(out):
     secs, nav = [], []
     for n in CH:
-        b = merged(n).replace('src="images/', 'src="../images/')
+        b = merged(n).replace('src="images/', 'src="../images/').replace('<img src="../images/looks/', '<img loading="lazy" src="../images/looks/')
         if n != "about":
             b = b.replace("<h1>", f'<h1><span class="tab">{TABS[TAB_OF[n]]}</span>', 1)
         secs.append(f'<section id="{n}" class="chap">{b}</section>')

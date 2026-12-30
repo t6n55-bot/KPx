@@ -75,24 +75,24 @@ static uint32_t *bufs[2], *shown;
 static uint32_t retakes;   /* times OSD1 was found on another buffer (a stock flip): logged at close */
 
 /* The tabs. The list tabs hold rows of any kind (apps, mods, settings); about and crash draw their own page. */
-enum { TAB_LOOKS, TAB_MODS, TAB_SETTINGS, TAB_CRASH, N_TAB_IDS };
-static const char *const TABS[N_TAB_IDS] = {"looks", "mods", "settings", "crash"};
-static const char *const TAB_NAME[N_TAB_IDS] = {"looks", "mods", "settings", "crash"};
-/* the mixed themes: one palette per tab (looks, mods, settings, crash) */
-static const uint8_t TAB_PALETTE[N_TAB_IDS] = {2, 0, THEME_YELLOW, 1};   /* blue, mint, yellow, pink */
+enum { TAB_LOOKS, TAB_SETTINGS, TAB_MODS, TAB_CRASH, N_TAB_IDS };
+static const char *const TABS[N_TAB_IDS] = {"looks", "settings", "mods", "crash"};
+static const char *const TAB_NAME[N_TAB_IDS] = {"looks", "settings", "mods", "crash"};
+/* the mixed themes: one palette per tab (looks, settings, mods, crash) */
+static const uint8_t TAB_PALETTE[N_TAB_IDS] = {2, THEME_YELLOW, 0, 1};   /* blue, yellow, mint, pink */
 /* the console's text while the tab bar has the focus */
 static const char *const TAB_DESC[N_TAB_IDS] = {
     "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain. Looks marked with \001*\001 need 3D LUTs enabled.",
+    "3D LUTs, your custom look set, theme and general settings, a key code displayer.",
     "Apps and camera mods by topic. \nApps start at once; mods apply at the next start, with mods at boot on. \n\001Not fully tested on camera!\001",
-    "Theme and general settings, a key code displayer.",
     "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
 };
 /* The mods tab's topics, in this order; an app (APPS.INI cat=) or a mod (MOD_CAT) is in one of them, or on settings */
 enum { CAT_LIVE, CAT_FOCUS, CAT_ASTRO, CAT_MOVIE, CAT_IMAGE, CAT_TOOLS, N_CATS, CAT_SETTINGS = 0xFE, CAT_NONE = 0xFF };
-/* the list headings: the topics, then the presets (looks) and the board (settings) */
-enum { HEAD_PRESETS = N_CATS, HEAD_BOARD, N_HEADS };
+/* the list headings: the topics, then the presets (looks) and the groups of the settings */
+enum { HEAD_PRESETS = N_CATS, HEAD_BOARD, HEAD_CAMERA, HEAD_MENU, N_HEADS };
 static const char *const CAT_NAME[N_HEADS] = {"live view", "focus & af", "astro", "movie", "image", "tools",
-                                              "custom image presets", "board & keys"};
+                                              "custom image presets", "board & keys", "camera", "menu"};
 static int n_tabs;   /* 4 while there is a crash record (or was, at open), else 3 */
 
 typedef struct {
@@ -275,7 +275,7 @@ static int slant(int x, int y, const char *s, uint32_t c, int sc) { return glyph
 /* The header's KPx (the launcher's name): heavy geometric letters, italic, the x's down stroke with an inline stripe.
  * Runs per row (count, then start/length pairs), made by logo/kpx.py. The former KPX+ is kept in logo/kpxplus.h. */
 #include "logo/kpx.h"
-#define KPX_VERSION "0.95"
+#define KPX_VERSION "1.00"
 static int logo(int x, int y, uint32_t c) {
     const uint8_t *q = LOGO_RUNS;
     for (int r = 0; r < LOGO_H; r++)
@@ -299,22 +299,14 @@ static void corners(int x, int y, int w, int h, uint32_t c) {
     }
 }
 
-static int mod_changed(int i) { return mod_on[i] != saved_on[i] || mod_val[i] != saved_val[i]; }
+/* the value of a mod that is off, before and now, changes nothing */
+static int mod_changed(int i) { return mod_on[i] != saved_on[i] || (mod_on[i] && mod_val[i] != saved_val[i]); }
 
 static void mark_saved(void) {
     for (int i = 0; i < N_MODS; i++) {
         saved_on[i] = mod_on[i];
         saved_val[i] = mod_val[i];
     }
-}
-
-static uint32_t status_color(void) {
-    if (starts(status, "failed") || starts(status, "could not") || starts(status, "another") ||
-        starts(status, "power cycle") || starts(status, "saved, but")) return C_ERR;
-    if (starts(status, "started") || starts(status, "saved") || starts(status, "3D LUTs") ||
-        starts(status, "theme") || starts(status, "look set") || starts(status, "strength") || starts(status, "mods o"))
-        return C_OK;
-    return C_TEXT;
 }
 
 /* LCD OSD1 registers (as the loader's osd_set_fb writes them). The stock ScreenLcdController (0x406bf1d0) stops and
@@ -673,24 +665,56 @@ static int set_custom_image(int i) {
  * preset loads. */
 static int ci_pending = -1;
 static int ci_shown(void) { return ci_pending >= 0 ? ci_pending : custom_image(); }
-static void ci_apply(void) {
-    if (ci_pending < 0) return;
-    int good = set_custom_image(ci_pending);
-    api->printf("[MENU] custom image %s (%d) %s\n", STYLES[ci_pending], STYLE_PRESET[ci_pending], good ? "sent" : "failed");
-    ci_pending = -1;
+/* The camera reads a preset's colour matrix when the preset is selected. So when the look of the preset in use is
+ * another one than at open (look_key: set, strength, custom look; or its paper), the menu selects it again at close:
+ * another preset first, then back. One preset load at a time, each waited for. */
+#define STYLE_WAIT_MS 1500u         /* from the agent's `style` command until the new matrix is in */
+static uint32_t style_sent;         /* when the last one went out, 0 = none in this session */
+static uint32_t look_was[N_STYLES]; /* at open */
+static uint8_t look_stale;          /* the files of the look in use changed (paper_apply) */
+static uint32_t look_key(int i);
+
+static int ci_select(int i) {
+    if (!set_custom_image(i)) return 0;
+    for (int n = 0; n < 80 && custom_image() != i; n++) api->sleep_ms(25);
+    api->sleep_ms(400);
+    return custom_image() == i;
 }
+
+/* reload: 0 while the camera is being switched off */
+static void ci_apply(int reload) {
+    int want = ci_pending, cur = custom_image();
+    int stale = cur >= 0 && (look_stale || look_key(cur) != look_was[cur]);
+    ci_pending = -1;
+    look_stale = 0;
+    if (!reload || (want < 0 && !stale)) return;
+    if (style_sent) {
+        uint32_t gone = api->ticks_ms() - style_sent;
+        if (gone < STYLE_WAIT_MS) api->sleep_ms(STYLE_WAIT_MS - gone);
+    }
+    if (want < 0) {
+        int other = cur ? 0 : 1;
+        int away = ci_select(other), back = ci_select(cur);   /* back also when the first one failed */
+        api->printf("[MENU] look reload via %s: %d, back to %s: %d\n", STYLES[other], away, STYLES[cur], back);
+        return;
+    }
+    int good = set_custom_image(want);
+    api->printf("[MENU] custom image %s (%d) %s\n", STYLES[want], STYLE_PRESET[want], good ? "sent" : "failed");
+}
+/* the looks of the set in use (load_films) */
 static char films[N_STYLES][52];
 static uint8_t film_lut_only[N_STYLES];   /* the look is a 3D LUT alone ("(lut only"): stock with LUTs off */
-static uint8_t film_lut[N_STYLES];        /* the look adds a 3D LUT to its base ("(with 3D LUT)") */
+static uint8_t film_lut[N_STYLES];        /* the look adds a 3D LUT to its base ("3D LUT" in the details) */
 static int n_films;                       /* -1: no FILMS.TXT on the card */
 
 /* --- look set and strength (agent `style`; KPHB\STYLE.CFG = "<set> <pct>", no file = film 100) --- */
 #define STYLE_CFG "C:\\KPHB\\STYLE.CFG"
-#define STYLE_N   5
-static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "modern", "luts", "kf"};
-static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "modern", "luts", "pntx special"};
-static const char *const STYLE_LIST[STYLE_N] = {0, "C:\\KPHB\\FILMS.TXT", "C:\\KPHB\\MODERN\\FILMS.TXT",
-                                                "C:\\KPHB\\LUTS\\FILMS.TXT", "C:\\KPHB\\KF\\FILMS.TXT"};
+#define STYLE_N   7
+#define STYLE_CUSTOM 6   /* has no files of its own: a look of the other sets for each preset (CUSTOM.CFG) */
+static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "films2", "modern", "luts", "kf", "custom"};
+static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "films 2", "modern", "luts", "pntx special", "custom"};
+static const char *const STYLE_LIST[STYLE_N] = {0, "C:\\KPHB\\FILMS.TXT", "C:\\KPHB\\FILMS2\\FILMS.TXT", "C:\\KPHB\\MODERN\\FILMS.TXT",
+                                                "C:\\KPHB\\LUTS\\FILMS.TXT", "C:\\KPHB\\KF\\FILMS.TXT", 0};
 static uint8_t style_set = 1, style_pct = 100, style_have[STYLE_N];
 
 static void load_style(void) {
@@ -698,11 +722,13 @@ static void load_style(void) {
     uint32_t h = 0, size = 0;
     style_set = 1;
     style_pct = 100;
+    style_have[STYLE_CUSTOM] = 0;
     for (int i = 0; i < STYLE_N; i++) {   /* pentax needs no files; the others only with their list on the card */
-        style_have[i] = i == 0;
-        if (i && api->file_open(STYLE_LIST[i], KPHB_O_RDONLY, &h)) {
+        if (i != STYLE_CUSTOM) style_have[i] = i == 0;
+        if (STYLE_LIST[i] && api->file_open(STYLE_LIST[i], KPHB_O_RDONLY, &h)) {
             api->file_close(h);
             style_have[i] = 1;
+            style_have[STYLE_CUSTOM] = 1;   /* the last one: not set back by this loop */
         }
     }
     if (!api->file_open(STYLE_CFG, KPHB_O_RDONLY, &h)) {
@@ -727,22 +753,19 @@ static void load_style(void) {
     }
 }
 
-static void load_films(void) {
+/* every set's list, by set and STYLES index */
+static char all_films[STYLE_CUSTOM][N_STYLES][52];
+static uint8_t all_lut[STYLE_CUSTOM][N_STYLES];   /* 1: a 3D LUT alone, 2: with a 3D LUT */
+
+static void load_list(int set) {
     static char buf[4096];
     uint32_t h = 0, size = 0;
-    n_films = -1;
-    for (int i = 0; i < N_STYLES; i++) films[i][0] = film_lut_only[i] = film_lut[i] = 0;
-    if (!style_set) {   /* pentax: every style is the camera's own */
-        n_films = 0;
-        return;
-    }
-    if (!api->file_open(STYLE_LIST[style_set], KPHB_O_RDONLY, &h)) return;
+    if (!STYLE_LIST[set] || !api->file_open(STYLE_LIST[set], KPHB_O_RDONLY, &h)) return;
     api->file_size(h, &size);
     if (size > sizeof(buf) - 1u) size = sizeof(buf) - 1u;
     if (!api->file_read(h, buf, size)) size = 0;
     api->file_close(h);
     buf[size] = 0;
-    n_films = 0;
     for (char *line = buf; *line;) {
         char *end = line;
         while (*end && *end != '\n' && *end != '\r') end++;
@@ -753,20 +776,71 @@ static void load_films(void) {
             const char *v = line;
             for (const char *q = STYLES[i]; *q; q++) v++;
             while (*v == ' ') v++;
-            if (!starts(v, "->") || films[i][0]) continue;
+            if (!starts(v, "->") || all_films[set][i][0]) continue;
             v += 2;
             while (*v == ' ') v++;
             uint32_t n = 0;
             while (v[n] && !(v[n] == ' ' && v[n + 1] == ' ')) n++;
-            copy_str(films[i], v, n, sizeof(films[i]));
+            copy_str(all_films[set][i], v, n, sizeof(all_films[set][i]));
             for (v += n; *v; v++)
-                if (starts(v, "(lut only")) film_lut_only[i] = 1;
-                else if (starts(v, "(with 3D LUT")) film_lut[i] = 1;
-            n_films++;
+                if (starts(v, "(lut only")) all_lut[set][i] |= 1u;
+                else if (starts(v, "3D LUT")) all_lut[set][i] |= 2u;
         }
         line = next ? end + 1 : end;
     }
-    api->printf("[MENU] %d films in FILMS.TXT\n", n_films);
+}
+
+static void load_lists(void) {
+    for (int set = 0; set < STYLE_CUSTOM; set++) {
+        for (int i = 0; i < N_STYLES; i++) all_films[set][i][0] = (char)(all_lut[set][i] = 0);
+        load_list(set);
+    }
+}
+
+/* --- the look set "custom": KPHB\CUSTOM.CFG, twelve words "SPP" by preset id: S = the set as the agent counts them, 0 =
+ * the camera's own, PP = the preset id the look was built for. No file, or a word that makes no sense: the film set's
+ * look, as in the agent. A look moves to another preset only with FILMS\CURVES.BIN (the presets' own tone curves). */
+#define CUSTOM_CFG "C:\\KPHB\\CUSTOM.CFG"
+#define CURVES_PATH "C:\\KPHB\\FILMS\\CURVES.BIN"
+#define LOOK_CODES (STYLE_CUSTOM * 12)   /* a look: set * 12 + STYLES index of the preset it was built for */
+#define STYLE_MONO 10                    /* STYLES index: Monochrome, Cross Processing */
+#define STYLE_CROSS 11
+static const uint8_t AGENT_SET[STYLE_CUSTOM] = {0, 1, 5, 2, 3, 4};
+static uint8_t custom_look[N_STYLES], have_curves;
+
+static int look_set(int code) { int n = 0; for (; code >= N_STYLES; code -= N_STYLES) n++; return n; }
+static int look_src(int code) { return code - look_set(code) * N_STYLES; }
+
+/* can preset i have this look? */
+static int look_fits(int i, int code) {
+    int set = look_set(code), src = look_src(code);
+    if (!set) return src == i;                    /* the camera's own look of the preset */
+    if (!all_films[set][src][0]) return 0;
+    if (i == STYLE_CROSS) return src == i && all_lut[set][src];   /* its own curves per colour, Vibrant's matrix */
+    if (src == i) return 1;
+    return have_curves && i != STYLE_MONO && src != STYLE_MONO && src != STYLE_CROSS;
+}
+
+static void load_custom(void) {
+    char b[64];
+    uint32_t h = 0, size = 0;
+    have_curves = 0;
+    if (api->file_open(CURVES_PATH, KPHB_O_RDONLY, &h)) { api->file_close(h); have_curves = 1; }
+    if (api->file_open(CUSTOM_CFG, KPHB_O_RDONLY, &h)) {
+        api->file_size(h, &size);
+        if (size > sizeof(b)) size = sizeof(b);
+        if (!api->file_read(h, b, size)) size = 0;
+        api->file_close(h);
+    }
+    for (int i = 0; i < N_STYLES; i++) {
+        uint32_t at = 4u * STYLE_PRESET[i];
+        custom_look[i] = (uint8_t)(N_STYLES + i);
+        if (at + 3u > size || b[at + 1] < '0' || b[at + 1] > '1' || b[at + 2] < '0' || b[at + 2] > '9') continue;
+        for (int set = 0; set < STYLE_CUSTOM; set++)
+            for (int src = 0; src < N_STYLES; src++)
+                if (b[at] == '0' + AGENT_SET[set] && STYLE_PRESET[src] == parse_int(b + at + 1, 2) &&
+                    (set || src == i)) custom_look[i] = (uint8_t)(set * N_STYLES + src);
+    }
 }
 
 static int save_mods(void);
@@ -849,13 +923,14 @@ static int save_mods(void) {
     return ok;
 }
 
-/* --- 3D LUT master switch (looks tab; works at once, not through MODS.INI) ---
+/* --- 3D LUT master switch (settings tab; works at once, not through MODS.INI) ---
  * C:\KPHB\LUT.OFF on the card = the agent grades no still with a 3D LUT (FILMS\Pnn.LUT / LUT.BIN), also after a
  * power cycle; no file = on. The running agent hears it through AGENT.IN (`lut master on|off`, polled every 250 ms). */
 #define LUT_OFF_PATH "C:\\KPHB\\LUT.OFF"
 #define AGENT_IN "C:\\KPHB\\AGENT.IN"
 
 static uint8_t lut_on = 1;
+static uint8_t exif_on = 1;
 
 static int file_exists(const char *path) {
     uint32_t h = 0;
@@ -919,9 +994,293 @@ static int set_grain(int id, int v) {
     return 1;
 }
 
-/* the look in the JPEGs (agent `exif`, kpx_exif.h; KPHB\EXIF.OFF = off). 0 when the camera's fields have no room. */
-static uint8_t exif_on = 1;
+/* --- how large the agent's table of graded colours is (settings tab, "LUT quality") ---
+ * KPHB\\LUTSIZE.CFG = "fast" (4 MB), "balanced" (16 MB) or "precise" (64 MB, every colour exact); no file or anything else =
+ * balanced. The agent reads it at power-on and with its grain settings (`grain reload`); the next picture uses it. */
+#define LUTSIZE_CFG "C:\\KPHB\\LUTSIZE.CFG"
+#define N_LUTSIZE 3
+#define LUTSIZE_DEFAULT 1
+static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"fast", "balanced", "precise"};
+static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"fast", "balanced", "precise"};
+static const char *const LUTSIZE_HELP[N_LUTSIZE] = {
+    "\001Fast\001: rounds colours the most, for the shortest wait after a shot.\nSmooth skies can show faint bands.",
+    "\001Balanced\001: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.",
+    "\001Precise\001: every colour exact.\nadds circa 3 s per shot."};
+static uint8_t lut_size = LUTSIZE_DEFAULT;
 
+static void load_lutsize(void) {
+    char d = 0;
+    uint32_t h = 0;
+    if (api->file_open(LUTSIZE_CFG, KPHB_O_RDONLY, &h)) {
+        uint32_t size = 0;
+        api->file_size(h, &size);
+        if (size) api->file_read(h, &d, 1);
+        api->file_close(h);
+    }
+    lut_size = LUTSIZE_DEFAULT;
+    for (int i = 0; i < N_LUTSIZE; i++)
+        if (d == LUTSIZE_CFG_NAME[i][0]) lut_size = (uint8_t)i;
+}
+
+/* 1 when the card has it */
+static int set_lutsize(int v) {
+    char out[12];
+    put_s(put_s(out, LUTSIZE_CFG_NAME[v]), "\r\n");
+    if (!write_file(LUTSIZE_CFG, out)) return 0;
+    lut_size = (uint8_t)v;
+    agent_cmd("grain reload\n");
+    return 1;
+}
+
+/* --- print paper per Custom Image preset (looks tab, "Print paper": for the chosen preset) ---
+ * The colour negatives of the two film sets on another paper than their own. films 2 has its own files: PAPER2\\, PAPER2.CFG,
+ * FILMS2\\ (with MATRIX.BIN for LOOK.BIN); below, the film set's names. kpfilms.py writes PAPER\\PAPERS.TXT (the presets
+ * with a colour negative: "<preset id> <own paper 1..8> <film>|<film in EXIF>") and PAPER\\Pnnp.BIN (preset nn on paper
+ * p). The choice is kept in PAPER.CFG, one digit per preset id like GRAIN.CFG: 0 = the film's own paper ("default"),
+ * else 1..8. When the menu closes, paper_apply() puts the chosen files over FILMS\\Pnn.* and the matrix into LOOK.BIN,
+ * then the film's line into FILMS.TXT, last: that line says which paper the files are of, so whatever was interrupted,
+ * or built anew, is put right at the next close. The agent reads the film for the EXIF tag there too, up to a space
+ * and a "/": "Gold 200 / Ektacolor Edge" is tagged "Gold 200", "Gold 200/Crystal" with its paper. */
+#define STYLE_FILM 1
+#define STYLE_FILMS2 2
+#define N_PSETS 2
+static const struct { uint8_t set; const char *dir, *cfg, *looks, *matrix; } PSETS[N_PSETS] = {
+    {STYLE_FILM, "C:\\KPHB\\PAPER\\", "C:\\KPHB\\PAPER.CFG", "C:\\KPHB\\FILMS\\", "C:\\KPHB\\LOOK.BIN"},
+    {STYLE_FILMS2, "C:\\KPHB\\PAPER2\\", "C:\\KPHB\\PAPER2.CFG", "C:\\KPHB\\FILMS2\\", "C:\\KPHB\\FILMS2\\MATRIX.BIN"},
+};
+#define N_PAPERS 8
+/* name; in the preset's row and in EXIF; the value; what it does (measured over the five films) */
+static const struct { const char *name, *tag, *value, *text; } PAPERS[N_PAPERS] = {
+    {"Endura Premier", "Premier", "Premier", "\001High-contrast lab paper:\001\nstrong, saturated colour and deep shadows."},
+    {"Ektacolor Edge", "Ektacolor", "Ektacolor", "\001Bright photo lab paper:\001\nclear colour, golden skin, lifted shadows."},
+    {"Supra Endura", "Supra", "Supra Endura", "\001All-round lab paper:\001\nbalanced contrast, calm yellows and blues."},
+    {"Portra Endura", "Portra", "Portra Endura", "\001Portrait paper:\001\nsoft contrast, open shadows, quiet colour."},
+    {"Crystal Archive", "Crystal", "Crystal Arch", "\001The classic Fuji paper:\001\nfresh greens, muted blues, golden skin."},
+    {"Kodak 2383", "2383", "Kodak 2383", "\001Cinema print film:\001\ndense blacks, warm reds, soft highlights."},
+    {"Kodak 2393", "2393", "Kodak 2393", "\001High-contrast cinema print film:\001\nthe deepest blacks, clear blue skies."},
+    {"Ultra Endura", "Ultra", "Ultra Endura", "\001Vivid lab paper:\001\nstrong yellows and blues, olive greens."},
+};
+/* all by STYLES index; papers 1..8, own 0 = no colour negative */
+typedef struct {
+    uint8_t own[N_STYLES], want[N_STYLES], card[N_STYLES], any;   /* any: the card has the papers */
+    char film[N_STYLES][20], exif[N_STYLES][12];
+} paper_t;
+static paper_t papers[N_PSETS];
+static uint8_t paper_bad;    /* the last paper_apply() failed */
+/* the look set and the look's own preset (STYLES index) behind preset i in the set in use */
+static int look_from(int i, int *src) {
+    *src = style_set == STYLE_CUSTOM ? look_src(custom_look[i]) : i;
+    return style_set == STYLE_CUSTOM ? look_set(custom_look[i]) : style_set;
+}
+
+/* the papers of a look set; 0 = it has none */
+static paper_t *paper_set(int set) {
+    for (int k = 0; k < N_PSETS; k++) if (PSETS[k].set == set) return &papers[k];
+    return 0;
+}
+
+/* the papers preset i can choose from in the look set in use, and its place there; 0 = none */
+static paper_t *paper_of(int i, int *src) {
+    if (i < 0) return 0;
+    int set = look_from(i, src);
+    paper_t *pp = paper_set(set);
+    return pp && pp->own[*src] && all_films[set][*src][0] ? pp : 0;
+}
+
+/* a look's name: a colour negative with the paper that is chosen for it */
+static char *look_name(char *dst, int set, int src, int full) {
+    const paper_t *pp = paper_set(set);
+    if (!all_films[set][src][0] || !pp || !pp->own[src]) return put_s(dst, all_films[set][src]);
+    return put_s(put_s(put_s(dst, pp->film[src]), " / "), full ? PAPERS[pp->want[src] - 1].name : PAPERS[pp->want[src] - 1].tag);
+}
+
+/* the looks of the set in use: names (with their papers) and 3D LUTs */
+static void load_films(void) {
+    n_films = style_set && !style_have[style_set] ? -1 : 0;
+    for (int i = 0; i < N_STYLES; i++) {
+        int src, set = look_from(i, &src);
+        look_name(films[i], set, src, 0);
+        film_lut_only[i] = all_lut[set][src] & 1u;
+        film_lut[i] = all_lut[set][src] >> 1;
+        n_films += films[i][0] != 0;
+    }
+    api->printf("[MENU] %d films in FILMS.TXT\n", n_films);
+}
+
+/* what the camera shows preset i with: set and look, strength; 0 = the camera's own look */
+static uint32_t look_key(int i) {
+    int src, set = look_from(i, &src);
+    return set && style_pct ? (uint32_t)((set * N_STYLES + src) << 8 | style_pct) : 0u;
+}
+
+static uint32_t read_file(const char *path, void *buf, uint32_t max) {
+    uint32_t h = 0, size = 0;
+    if (!api->file_open(path, KPHB_O_RDONLY, &h)) return 0;
+    api->file_size(h, &size);
+    if (size > max || !api->file_read(h, buf, size)) size = 0;
+    api->file_close(h);
+    return size;
+}
+
+static int write_bytes(const char *path, const void *buf, uint32_t n) {
+    uint32_t h = 0;
+    api->file_delete(path);
+    if (!api->file_open(path, KPHB_O_CREATE, &h)) return 0;
+    int ok = api->file_write(h, buf, n);
+    api->file_close(h);
+    return ok;
+}
+
+/* The line of preset i in a FILMS.TXT: from its film to the line's end; 0 = none */
+static char *film_line(char *buf, int i, char **end) {
+    for (char *l = buf; *l;) {
+        char *e = l;
+        while (*e && *e != '\n' && *e != '\r') e++;
+        if (starts(l, STYLES[i])) {
+            char *v = l;
+            for (const char *q = STYLES[i]; *q; q++) v++;
+            while (*v == ' ') v++;
+            if (starts(v, "->")) {
+                for (v += 2; *v == ' '; v++) {}
+                *end = e;
+                return v;
+            }
+        }
+        l = *e ? e + 1 : e;
+    }
+    return 0;
+}
+
+static void load_paper_set(int k) {
+    static char buf[4096];
+    paper_t *pp = &papers[k];
+    char path[40];
+    char d[N_STYLES + 4] = {0};   /* the digits and the line end */
+    for (int i = 0; i < N_STYLES; i++) pp->own[i] = pp->want[i] = pp->card[i] = 0;
+    put_s(put_s(path, PSETS[k].dir), "PAPERS.TXT");
+    uint32_t n = read_file(path, buf, sizeof(buf) - 1u);
+    buf[n] = 0;
+    pp->any = n != 0;
+    for (const char *l = buf; *l;) {
+        uint32_t len = 0, bar = 5;
+        while (l[len] && l[len] != '\n' && l[len] != '\r') len++;
+        while (bar < len && l[bar] != '|') bar++;
+        if (bar < len && l[3] >= '1' && l[3] < '1' + N_PAPERS)
+            for (int i = 0; i < N_STYLES; i++) {
+                if (STYLE_PRESET[i] != parse_int(l, 2)) continue;
+                pp->own[i] = (uint8_t)(l[3] - '0');
+                copy_str(pp->film[i], l + 5, bar - 5u, sizeof(pp->film[i]));
+                copy_str(pp->exif[i], l + bar + 1, len - bar - 1u, sizeof(pp->exif[i]));
+            }
+        l += len;
+        while (*l == '\n' || *l == '\r') l++;
+    }
+    if (!pp->any) return;
+    read_file(PSETS[k].cfg, d, sizeof(d));
+    n = read_file(STYLE_LIST[PSETS[k].set], buf, sizeof(buf) - 1u);
+    buf[n] = 0;
+    for (int i = 0; i < N_STYLES; i++) {
+        if (!pp->own[i]) continue;
+        char c = d[STYLE_PRESET[i]], *end, *v = film_line(buf, i, &end);
+        pp->card[i] = pp->want[i] = pp->own[i];
+        if (c > '0' && c <= '0' + N_PAPERS) pp->want[i] = (uint8_t)(c - '0');
+        for (; v && v < end && *v != '/'; v++) {}
+        if (v && v < end && v[-1] != ' ')   /* "film/paper": not its own */
+            for (int p = 0; p < N_PAPERS; p++) if (starts(v + 1, PAPERS[p].tag)) pp->card[i] = (uint8_t)(p + 1);
+    }
+}
+static void load_papers(void) { for (int k = 0; k < N_PSETS; k++) load_paper_set(k); }
+
+/* 1 when the card has the choice (the looks follow when the menu closes) */
+static int set_paper(int i, int p) {
+    char out[N_STYLES + 3];
+    int src;
+    paper_t *pp = paper_of(i, &src);
+    uint8_t old = pp->want[src];
+    pp->want[src] = (uint8_t)p;
+    for (int k = 0; k < N_STYLES; k++)
+        out[STYLE_PRESET[k]] = (char)('0' + (pp->want[k] == pp->own[k] ? 0 : pp->want[k]));
+    put_s(out + N_STYLES, "\r\n");
+    int ok = write_file(PSETS[pp - papers].cfg, out);
+    if (!ok) pp->want[src] = old;
+    load_films();
+    api->printf("[MENU] paper %s: %s (%d)\n", STYLES[src], PAPERS[pp->want[src] - 1].name, ok);
+    return ok;
+}
+
+/* The looks of preset i of paper set k on its chosen paper: FILMS\\Pnn.LK, .TN, .LUT, its matrix in LOOK.BIN, its line in FILMS.TXT */
+typedef struct { uint32_t magic, matrix, size[3]; uint16_t m[10]; } paper_head_t;
+static int paper_put(int k, int i) {
+    static const char *const EXT[3] = {".LK", ".TN", ".LUT"};
+    static uint32_t look[2 + 2 * 64];
+    static char txt[4096], out[4096 + 64];
+    uint8_t *b = (uint8_t *)bufs[0];   /* the menu is closed: its frame is free */
+    const paper_head_t *h = (const paper_head_t *)bufs[0];
+    paper_t *pp = &papers[k];
+    const char *list = STYLE_LIST[PSETS[k].set];
+    int id = STYLE_PRESET[i];
+    char path[40], *p = put_s(put_s(path, PSETS[k].dir), "P");
+    *p++ = (char)('0' + (id >= 10));
+    *p++ = (char)('0' + (id >= 10 ? id - 10 : id));
+    *p++ = (char)('0' + pp->want[i]);
+    put_s(p, ".BIN");
+    uint32_t n = read_file(path, b, W * H * 4u), at = sizeof(*h);
+    if (n < at || h->magic != 0x3150504Bu /* KPP1 */ || at + h->size[0] + h->size[1] + h->size[2] != n) return 0;
+    /* everything is read and checked before the first file changes */
+    uint32_t ln = read_file(PSETS[k].matrix, look, sizeof(look)), hit = 0;
+    if (ln < 8u || look[0] != 0x314B4C4Bu /* KLK1 */ || ln != 8u + 8u * look[1]) return 0;
+    for (uint32_t k = 0; k < 9; k++) {   /* half words; the words of a matrix are shared with its neighbours */
+        uint32_t a = h->matrix + 2u * k, sh = (a & 2u) * 8u;
+        for (uint32_t w = 0; w < look[1]; w++)
+            if (look[2 + 2 * w] == (a & ~3u)) {
+                look[3 + 2 * w] = (look[3 + 2 * w] & ~(0xFFFFu << sh)) | (uint32_t)h->m[k] << sh;
+                hit++;
+            }
+    }
+    uint32_t tn = read_file(list, txt, sizeof(txt) - 1u);
+    txt[tn] = 0;
+    char *end, *v = film_line(txt, i, &end);
+    if (hit != 9u || !v) return 0;   /* hit: looks built before the papers list fewer words */
+    int own = pp->want[i] == pp->own[i];
+    copy_str(out, txt, (uint32_t)(v - txt), sizeof(out));
+    p = put_s(put_s(out + (v - txt), own ? pp->film[i] : pp->exif[i]), own ? " / " : "/");
+    put_s(put_s(p, own ? PAPERS[pp->want[i] - 1].name : PAPERS[pp->want[i] - 1].tag), end);
+    p = put_s(put_s(path, PSETS[k].looks), "P");
+    *p++ = (char)('0' + (id >= 10));
+    *p++ = (char)('0' + (id >= 10 ? id - 10 : id));
+    for (int f = 0; f < 3; at += h->size[f++]) {
+        put_s(p, EXT[f]);
+        if (h->size[f] && !write_bytes(path, b + at, h->size[f])) return 0;
+    }
+    if (!write_bytes(PSETS[k].matrix, look, ln) || !write_file(list, out)) return 0;
+    pp->card[i] = pp->want[i];
+    return 1;
+}
+
+/* At close: the files of every preset whose paper is not the chosen one; the agent reads the looks and the film again */
+static void paper_apply(void) {
+    int done = 0, src = 0, cur = custom_image();
+    const paper_t *in_use = paper_of(cur, &src);
+    paper_bad = 0;
+    for (int k = 0; k < N_PSETS; k++)
+        for (int i = 0; i < N_STYLES; i++) {
+            if (papers[k].want[i] == papers[k].card[i]) continue;
+            int ok = paper_put(k, i);
+            api->printf("[MENU] paper files %s: %s (%d)\n", STYLES[i], PAPERS[papers[k].want[i] - 1].name, ok);
+            /* the other set's looks are read when it is chosen */
+            done += ok && (PSETS[k].set == style_set || style_set == STYLE_CUSTOM);
+            if (ok && in_use == &papers[k] && i == src) look_stale = 1;
+            paper_bad |= (uint8_t)!ok;
+        }
+    if (!done) return;
+    char cmd[40];
+    put_s(put_u(put_s(put_s(put_s(cmd, "style "), STYLE_CFG_NAME[style_set]), " "), style_pct), "\n");
+    agent_cmd(cmd);
+    style_sent = api->ticks_ms() | 1u;
+    if (exif_on) agent_cmd("exif on\n");   /* it keeps the film's name until then */
+}
+
+/* the look in the JPEGs (agent `exif`, kpx_exif.h; KPHB\EXIF.OFF = off). 0 when the camera's fields have no room. */
 static int exif_has_room(void) {
 #ifdef KPX_SIM
     return 1;   /* the preview has no camera settings */
@@ -951,7 +1310,7 @@ static int set_lut(int on) {
 }
 
 /* 1 when the card file and the agent command were written. The agent takes it at once; the colour matrix of a
- * Custom Image changes when the style is selected again. */
+ * Custom Image changes when the preset is selected again (ci_apply, at close). */
 static int set_style(int set, int pct) {
     char cfg[24], cmd[32];
     char *p = put_s(cfg, STYLE_CFG_NAME[set]);
@@ -968,10 +1327,30 @@ static int set_style(int set, int pct) {
     if (ok) {
         style_set = (uint8_t)set;
         style_pct = (uint8_t)pct;
+        style_sent = api->ticks_ms() | 1u;
         load_films();
     }
     api->printf("[MENU] looks %s %d (%d)\n", STYLE_CFG_NAME[set], pct, ok);
     return ok;
+}
+
+/* preset i of the custom set gets this look; 1 when the card has it */
+static int set_custom(int i, int code) {
+    char out[4 * N_STYLES + 3];
+    uint8_t old = custom_look[i];
+    custom_look[i] = (uint8_t)code;
+    for (int k = 0; k < N_STYLES; k++) {
+        char *p = out + 4 * STYLE_PRESET[k];
+        int id = STYLE_PRESET[look_src(custom_look[k])];
+        p[0] = (char)('0' + AGENT_SET[look_set(custom_look[k])]);
+        p[1] = (char)('0' + (id >= 10));
+        p[2] = (char)('0' + (id >= 10 ? id - 10 : id));
+        p[3] = ' ';
+    }
+    put_s(out + 4 * N_STYLES, "\r\n");
+    if (!write_file(CUSTOM_CFG, out)) { custom_look[i] = old; return 0; }
+    api->printf("[MENU] custom %s: %s %s\n", STYLES[i], STYLE_LABEL[look_set(code)], STYLES[look_src(code)]);
+    return style_set != STYLE_CUSTOM || set_style(style_set, style_pct);   /* in use: the agent reads it again */
 }
 
 /* --- runtime mods master switch (settings tab; kept on the card at once, read by patcher.kphb at boot) */
@@ -1182,11 +1561,15 @@ static void check_box(int y, int on, uint32_t c) {
 }
 
 /* --- the rows of the list tabs (built at each open: build_rows) --- */
-enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_FILM, R_BOARD, R_KEYS, R_HEAD };
+enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_LUTSIZE, R_PAPER, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_CUSTOM, R_BACK, R_CUST, R_PICK, R_FILM, R_BOARD, R_KEYS, R_HEAD };
 typedef struct { uint8_t kind, idx; } row_t;
-#define MAX_ROWS 40
+#define MAX_ROWS 72
 static row_t rows[TAB_CRASH][MAX_ROWS];   /* the list tabs: all but crash */
 static int n_rows[TAB_CRASH];
+/* The settings tab's pages behind "Custom look set": the twelve presets, then the looks one of them can have. A page takes
+ * the tab's place (build_rows); page_sel: the row to go to after a page was opened or closed. */
+enum { PAGE_NONE, PAGE_CUSTOM, PAGE_LOOKS };
+static int page, page_preset, page_sel = -1;
 
 static void add_row(int tab, int kind, int idx) {
     if (tab < TAB_CRASH && n_rows[tab] < MAX_ROWS) {
@@ -1200,13 +1583,25 @@ static void build_rows(void) {
     for (int t = 0; t < TAB_CRASH; t++) n_rows[t] = 0;
     add_row(TAB_LOOKS, R_LOOKSET, 0);
     add_row(TAB_LOOKS, R_STRENGTH, 0);
-    add_row(TAB_LOOKS, R_LUT, 0);
+    add_row(TAB_LOOKS, R_PAPER, 0);
     add_row(TAB_LOOKS, R_HEAD, HEAD_PRESETS);
     for (int i = 0; i < N_STYLES; i++) add_row(TAB_LOOKS, R_FILM, i);
-    add_row(TAB_SETTINGS, R_THEME, 0);
+    if (page) {
+        add_row(TAB_SETTINGS, R_BACK, 0);
+        for (int i = 0; page == PAGE_CUSTOM && i < N_STYLES; i++) add_row(TAB_SETTINGS, R_CUST, i);
+        for (int code = 0, head = -1; page == PAGE_LOOKS && code < LOOK_CODES; code++) {
+            if (!look_fits(page_preset, code)) continue;
+            if (head != look_set(code)) add_row(TAB_SETTINGS, R_HEAD, N_HEADS + (head = look_set(code)));
+            add_row(TAB_SETTINGS, R_PICK, code);
+        }
+        goto mods;
+    }
+    add_row(TAB_SETTINGS, R_LUT, 0);
+    add_row(TAB_SETTINGS, R_LUTSIZE, 0);
+    add_row(TAB_SETTINGS, R_CUSTOM, 0);
+    add_row(TAB_SETTINGS, R_EXIF, 0);
+    add_row(TAB_SETTINGS, R_HEAD, HEAD_CAMERA);   /* the label and USB need mods at boot */
     add_row(TAB_SETTINGS, R_MASTER, 0);
-    add_row(TAB_SETTINGS, R_AUTO, 0);
-    add_row(TAB_SETTINGS, R_HOTKEY, 0);
     add_row(TAB_SETTINGS, R_DEBUG, MOD_DEBUG);
     /* USB: one row for the USB as stock mod (LEFT/RIGHT, at the next start) and the USB connect app (OK, now) */
     usb_app = -1;
@@ -1217,10 +1612,14 @@ static void build_rows(void) {
         if (apps[i].cat == CAT_SETTINGS && i != usb_app) add_row(TAB_SETTINGS, R_APP, i);
     for (int m = 0; m < N_MODS; m++)
         if (MOD_CAT[m] == CAT_SETTINGS && m != MOD_USB) add_row(TAB_SETTINGS, R_MOD, m);
-    add_row(TAB_SETTINGS, R_EXIF, 0);
+    add_row(TAB_SETTINGS, R_HEAD, HEAD_MENU);
+    add_row(TAB_SETTINGS, R_AUTO, 0);
+    add_row(TAB_SETTINGS, R_HOTKEY, 0);
+    add_row(TAB_SETTINGS, R_THEME, 0);
     add_row(TAB_SETTINGS, R_HEAD, HEAD_BOARD);
     add_row(TAB_SETTINGS, R_BOARD, 0);
     add_row(TAB_SETTINGS, R_KEYS, 0);
+mods:
     for (int c = 0; c < N_CATS; c++) {   /* mods tab: a heading per topic that has something, its apps, its mods */
         int head = n_rows[TAB_MODS];
         add_row(TAB_MODS, R_HEAD, c);
@@ -1231,6 +1630,20 @@ static void build_rows(void) {
         if (n_rows[TAB_MODS] == head + 1) n_rows[TAB_MODS] = head;   /* empty topic: no heading */
     }
 }
+
+/* opens a page, or closes it (PAGE_NONE); the row to go to: the first of this kind and index */
+static void open_page(int p, int preset, int kind, int idx) {
+    page = p;
+    page_preset = preset;
+    build_rows();
+    page_sel = -1;
+    for (int i = n_rows[TAB_SETTINGS] - 1; i >= 0; i--)
+        if (rows[TAB_SETTINGS][i].kind == kind && rows[TAB_SETTINGS][i].idx == idx) page_sel = i;
+}
+/* another tab: the settings tab starts with its own rows again */
+static void leave_page(void) { if (page) open_page(PAGE_NONE, 0, R_CUSTOM, 0); page_sel = -1; }
+
+static const char *head_name(int idx) { return idx < N_HEADS ? CAT_NAME[idx] : STYLE_LABEL[idx - N_HEADS]; }
 
 static int debug_label_shown(void) { return !(mod_on[MOD_DEBUG] && mod_val[MOD_DEBUG] == 1); }
 
@@ -1284,6 +1697,17 @@ static int has(const char *s, const char *needle) {
 typedef struct { const char *key, *also, *text; } look_desc_t;
 static const look_desc_t LOOK_DESC[] = {
     {"Gold 200", 0, "\nWarm consumer colour negative: \ngolden light, warm skin, gentle contrast. The holiday snapshot."},
+    {"Portra 160", 0, "\n\001Fine-grain portrait negative:\001\nsoft contrast, natural skin, quiet colour."},
+    {"Portra 800", 0, "\n\001Fast portrait negative:\001\nopen shadows, warm skin, gentle contrast."},
+    {"UltraMax", 0, "\nEveryday colour negative: \npunchy contrast, warm, cheerful colour."},
+    {"Superia", 0, "\n\001High-contrast colour negative:\001\ndeep shadows, fresh greens, bright lights."},
+    {"Fuji C200", 0, "\nEveryday colour negative: \nstrong contrast, modest colour, cool greens."},
+    {"Verita", 0, "\n\001Daylight movie\001 negative: strong contrast, clean, bright highlights."},
+    {"Double-X", 0, "\001Cinema black and white\001 on grade 2 paper. \nFilter Effect (yellow, orange, red) still works."},
+    {"Vision3 50D", "2393", "\n\001Fine-grain daylight movie\001 negative on a cinema print: deep blacks, clear blues."},
+    {"Vision3 50D", 0, "\n\001Fine-grain daylight movie\001 negative: clean, quiet colour."},
+    {"Vision3 200T", "2383", "\n\001Tungsten movie\001 negative on a cinema print: cool shadows, soft highlights."},
+    {"Vision3 200T", 0, "\n\001Tungsten movie\001 negative: cool shadows, soft highlights."},
     {"Portra", 0, "\001Portrait colour negative:\001 warm skin tones, low contrast, soft highlights."},
     {"Velvia", 0, "\n\001Landscape slide film:\001\ndeep, saturated greens and blues, \nstrong contrast."},
     {"Pro 400H", 0, "\nAiry pastel colour, cool greens, \nsoft contrast."},
@@ -1291,7 +1715,12 @@ static const look_desc_t LOOK_DESC[] = {
     {"Ektar", 0, "\001Fine-grain colour negative:\001\nvery saturated, vivid and crisp."},
     {"Provia", 0, "\001Neutral slide film:\001\n accurate colour, clean contrast, clear skies."},
     {"Tri-X", 0, "\001Classic black and white\001 on grade 3 paper. \nFilter Effect (yellow, orange, red) still works."},
+    {"Vision3 250D", "2383", "\n\001Daylight movie\001 negative on a cinema print: clean colour, deep blacks, soft highlights."},
+    {"Vision3 250D", 0, "\n\001Daylight movie\001 negative: clean colour, soft highlights."},
+    {"Ektachrome X-pro", 0, "\n\001Slide film in the wrong chemistry:\001\npurple shadows, pale green highlights. Each shot can differ."},
+    {"Ektachrome", 0, "\n\001Clean slide film:\001\ncalm blues, warm yellows, deep blacks."},
     {"Vision3 500T", "2383", "\n\001Tungsten movie\001 negative on a cinema print: teal shadows, warm skin, a soft roll-off."},
+    {"Vision3 500T", 0, "\n\001Tungsten movie\001 negative: teal shadows, warm skin, a soft roll-off."},
     {"5218", "2383", "\n\001Tungsten movie\001 negative on a \n\001warm\001 cinema print: rich and contrasty."},
     {"5218", "2395", "\n\001Tungsten movie\001 negative on a \001softer, cooler\001 cinema print."},
     {"REALA", 0, "\n\001Daylight movie\001 negative on a \001gentle\001 print: natural colour."},
@@ -1383,6 +1812,28 @@ static void add_note(char *s, char *end, const char *note, int max) {
     }
 }
 
+/* a look's full name, and what it is like */
+static char *look_title(char *dst, int set, int src) {
+    const paper_t *pp = paper_set(set);
+    if (pp && pp->own[src]) look_name(dst, set, src, 1);
+    else short_film(dst, all_films[set][src], 0);
+    while (*dst) dst++;
+    return dst;
+}
+static const char *look_text(int set, int src) {
+    char name[52];
+    const paper_t *pp = paper_set(set);
+    if (pp && pp->own[src] && pp->want[src] != pp->own[src]) return look_desc(pp->film[src]);
+    look_name(name, set, src, 0);
+    return look_desc(name);
+}
+
+/* another preset of the custom set that has this look; -1 = none (the camera's own is not a look) */
+static int look_used(int code, int preset) {
+    for (int i = 0; look_set(code) && i < N_STYLES; i++) if (i != preset && custom_look[i] == code) return i;
+    return -1;
+}
+
 static int film_shown(int i) { return films[i][0] && !(film_lut_only[i] && !lut_on); }
 
 /* the console's text for the selected row: what it is and what OK / LEFT / RIGHT do. Returns the next free line. */
@@ -1404,7 +1855,61 @@ static int row_help(const row_t *rw, int max) {
         put_s(line, "How much of the look is applied on top of the camera's own look.");
         break;
     case R_EXIF: put_s(line, "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use."); break;
-    case R_LUT: put_s(line, "Apply advanced 3D LUT film grading.\nadds circa 4 s per shot in processing time.\nNot supported by all looks!"); break;
+    case R_LUT: put_s(line, "Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!"); break;
+    case R_LUTSIZE:
+        p = put_s(line, LUTSIZE_HELP[lut_size]);
+        add_note(line, p, "Only with 3D LUTs on and a \0013D LUT\001 look.", max);
+        break;
+    case R_CUSTOM:
+        put_s(line, "Your own look for each Custom Image preset, from all looks on this card. Used by the look set \001custom\001, with the strength, paper and grain set in looks.");
+        break;
+    case R_BACK: put_s(line, page == PAGE_CUSTOM ? "Back to the settings." : "Back to the presets, the look stays as it was."); break;
+    case R_CUST:
+    case R_PICK: {
+        int code = rw->kind == R_PICK ? rw->idx : custom_look[rw->idx], set = look_set(code), src = look_src(code);
+        int to = rw->kind == R_PICK ? page_preset : rw->idx;
+        if (!all_films[set][src][0]) {   /* pentax, or a look that is not on this card */
+            put_s(put_s(line, "the camera's own. "), STOCK_DESC[to]);
+            break;
+        }
+        p = put_s(look_title(line, set, src), ". ");
+        p = put_s(p, look_text(set, src));
+        char note[128], *q = note;
+        int used = look_used(code, to);
+        if (used >= 0) q = put_s(put_s(put_s(q, "Already on \001"), STYLES[used]), "\001. ");
+        q = put_s(put_s(q, "From "), STYLE_LABEL[set]);
+        if (src != to) q = put_s(put_s(q, ", made for "), STYLES[src]);
+        q = put_s(q, ".");
+        if (all_lut[set][src]) put_s(q, " \0013D LUT\001.");
+        put_s(put_s(p, "\n"), note);
+        if (con_wrap(0, max + 1, line, 0, 0) > max) {   /* no room: where it is used stays, the rest goes */
+            *p = 0;
+            if (used >= 0) {
+                put_s(put_s(put_s(note, "Already on \001"), STYLES[used]), "\001.");
+                add_note(line, p, note, max);
+            }
+        }
+        break;
+    }
+    case R_PAPER: {
+        int i = ci_shown(), src = 0;
+        const paper_t *pp = paper_of(i, &src);
+        if (!pp) {
+            p = put_s(line, "The paper a colour negative is printed on.\n");
+            pp = i < 0 ? 0 : paper_set(look_from(i, &src));
+            if (style_set != STYLE_CUSTOM && !paper_set(style_set)) put_s(p, "Only in the look sets \001film\001 and \001films 2\001.");
+            else if (i < 0) put_s(p, "Select a Custom Image preset first.");
+            else if (pp && !pp->any) put_s(p, "Not on this card: build the looks again.");
+            else put_s(put_s(p, STYLES[i]), " has no colour negative: nothing to choose.");
+            break;
+        }
+        p = put_s(put_s(put_s(line, PAPERS[pp->want[src] - 1].name), ".\n"), PAPERS[pp->want[src] - 1].text);
+        char note[96];
+        if (pp->want[src] == pp->own[src]) put_s(put_s(put_s(note, "The \001default\001 for "), pp->film[src]), ".");
+        else put_s(put_s(put_s(note, "For "), pp->film[src]), ", not its default.");
+        add_note(line, p, note, max);
+        break;
+    }
     case R_THEME:
         put_s(line, "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.");
         break;
@@ -1430,9 +1935,8 @@ static int row_help(const row_t *rw, int max) {
         if (!film_shown(i)) p = put_s(put_s(line, STYLES[i]), ": ");   /* a film look: without the preset's name */
         else p = line;
         if (film_shown(i)) {   /* the 3D LUT only where the look has one */
-            short_film(p, films[i], 0);
-            while (*p) p++;
-            p = put_s(put_s(p, ". "), look_desc(films[i]));
+            int src, set = look_from(i, &src);
+            p = put_s(put_s(look_title(p, set, src), ". "), look_text(set, src));
             if (film_lut_only[i]) q = put_s(q, "A \0013D LUT\001 look.");
             else if (film_lut[i])
                 q = put_s(q, lut_on ? "With a \0013D LUT\001." : "Its \0013D LUT\001 is off: base look only.");
@@ -1480,7 +1984,7 @@ static void draw_rows(int tab, int sel) {
         int i = top + r, y = ROW_Y + r * ROW_H, on_sel = i == sel;
         const row_t *rw = &rows[tab][i];
         if (rw->kind == R_HEAD) {   /* a heading (a topic of the mods tab, the presets, the board): a rule, never selected */
-            int x = label(40, y + 1, CAT_NAME[rw->idx], C_TRIM, 2) + 12;
+            int x = label(40, y + 1, head_name(rw->idx), C_TRIM, 2) + 12;
             fill(x, y + 16, 688 - x, 1, C_LINE);
             continue;
         }
@@ -1514,6 +2018,41 @@ static void draw_rows(int tab, int sel) {
             check_box(y, lut_on, lut_on ? c : off);
             setting(y, "3D LUTs", lut_on ? "on" : "off", lut_on ? c : off);
             break;
+        case R_LUTSIZE: {   /* dim where it does nothing: 3D LUTs off, or no 3D LUT in the look in use */
+            int k = ci_shown();
+            setting(y, "LUT quality", LUTSIZE_LABEL[lut_size], lut_on && k >= 0 && (film_lut[k] || film_lut_only[k]) ? c : off);
+            break;
+        }
+        case R_CUSTOM: setting(y, "Custom look set", "edit", c); break;
+        case R_BACK: label(100, y, "back", c, 2); break;
+        case R_CUST:
+        case R_PICK: {   /* a preset and its look; or a look that can be chosen, "*" in front: a 3D LUT alone */
+            int code = rw->kind == R_PICK ? rw->idx : custom_look[rw->idx], set = look_set(code), src = look_src(code);
+            int lx = 100, wide = 36, dim = !all_films[set][src][0] || look_used(code, rw->kind == R_PICK ? page_preset : rw->idx) >= 0;
+            if (rw->kind == R_PICK) check_box(y, code == custom_look[page_preset], c);
+            else {
+                slant(100, y, rw->idx == STYLE_CROSS ? "Cross Process" : STYLES[rw->idx], c, 2);
+                lx = 330;
+                wide = FILM_CHARS;
+            }
+            char name[52];
+            look_name(name, set, src, 0);
+            if (all_lut[set][src] & 1u) {
+                lx = slant(lx, y, "*", C_ACCENT, 2);
+                wide--;
+            }
+            if (name[0]) short_film(v, name, (uint32_t)wide);
+            else put_s(v, "stock");
+            slant(lx, y, v, dim ? off : c, 2);
+            break;
+        }
+        case R_PAPER: {   /* of the Custom Image in use, or chosen here */
+            int src = 0;
+            const paper_t *pp = paper_of(ci_shown(), &src);
+            setting(y, "Print paper", !pp ? "not available" : pp->want[src] == pp->own[src] ? "default" : PAPERS[pp->want[src] - 1].value,
+                    pp ? c : off);
+            break;
+        }
         case R_THEME: setting(y, "Theme", THEMES[theme].name, c); break;
         case R_MASTER:
             check_box(y, mods_master, mods_master ? c : off);
@@ -1529,7 +2068,8 @@ static void draw_rows(int tab, int sel) {
             restart_mark(y, on_sel, mod_changed(MOD_USB));
             break;
         case R_DEBUG:
-            setting(y, "DebugMode label", debug_label_shown() ? "on" : "off", c);
+            check_box(y, debug_label_shown(), debug_label_shown() ? c : off);
+            setting(y, "DebugMode label", debug_label_shown() ? "on" : "off", debug_label_shown() ? c : off);
             restart_mark(y, on_sel, mod_changed(MOD_DEBUG));
             break;
         case R_FILM: {   /* italic; "*" in front: a 3D LUT alone; the box: the camera's Custom Image, OK selects it */
@@ -1627,7 +2167,9 @@ static void draw(int tab, int sel) {
     int unsaved = 0;
     for (int i = 0; i < N_MODS; i++) unsaved |= mod_changed(i);
     int hx = label(logo(16, 5, C_TRIM) + 12, 14, "// ", C_DIM, 1);
-    hx = label(hx, 14, TAB_NAME[tab], C_DIM, 1) + 12;
+    hx = label(hx, 14, TAB_NAME[tab], C_DIM, 1);
+    if (tab == TAB_SETTINGS && page) hx = label(label(hx, 14, " / ", C_DIM, 1), 14, page == PAGE_CUSTOM ? "custom look set" : STYLES[page_preset], C_DIM, 1);
+    hx += 12;
     fill(hx, 22, (unsaved ? 560 : 548) - hx, 1, C_LINE);
     if (unsaved) label(576, 6, "restart", C_MARK, 2);
     else text(560, 14, "v" KPX_VERSION "  fw 1.31", C_DIM, 1);
@@ -1661,19 +2203,22 @@ static void draw(int tab, int sel) {
         row_help(&rows[tab][sel], max);
     }
     fill(8, CON_Y, W - 16, 1, C_LINE);
-    if (status[0]) con_text(4, 1, status, status_color());
+    if (status[0]) con_text(4, 1, status, C_ERR);
     if (warn_open) draw_warning();
     show();
 }
 
+/* What was set shows in its row; the console's last line is only for what went wrong (menu_key clears it) */
+static __attribute__((noinline)) void say(int good, const char *problem) { if (!good) put_s(status, problem); }
+
 static void say_saved(void) {
-    put_s(status, !save_mods() ? "could not write MODS.INI: card locked?"
-                  : !mods_master ? "saved, but mods at boot is off (settings)"
-                  : (has_patcher() ? "saved: restart the camera to apply"
-                                   : "saved, but no KPHB\\PATCHER.KPH on the card"));
+    if (!save_mods()) say(0, "could not write MODS.INI: card locked?");
+    else if (!mods_master) say(0, "saved, but mods at boot is off (settings)");
+    else say(has_patcher(), "saved, but no KPHB\\PATCHER.KPH on the card");
 }
 
-/* OK (ok = 1), LEFT (dir -1) or RIGHT (dir 1) on a row. 1: an app ran full screen (its keys are not ours). */
+/* OK (ok = 1), LEFT (dir -1) or RIGHT (dir 1) on a row. OK switches what has a check box, opens and starts; a value
+ * with several choices changes with LEFT/RIGHT alone. 1: an app ran full screen (its keys are not ours). */
 static void wait_release(void);
 
 static int row_key(const row_t *rw, int ok, int dir) {
@@ -1686,8 +2231,8 @@ static int row_key(const row_t *rw, int ok, int dir) {
             api->printf("[MENU] background %s rc=%d\n", a->bin, rc);
             if (rc == 1) running = rw->idx;
             else if (rc == 0) running = -1;
-            char *p = put_s(status, rc == 1 ? "started: " :
-                                    rc == 0 ? "stopping: " : rc == -1 ? "another overlay runs: " : "failed: ");
+            if (rc == 0 || rc == 1) return 0;   /* its box shows it */
+            char *p = put_s(status, rc == -1 ? "another overlay runs: " : "failed: ");
             copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
             return 0;
         }
@@ -1695,8 +2240,10 @@ static int row_key(const row_t *rw, int ok, int dir) {
         ui_release();   /* apps get the camera as before */
         int rc = api->exec_kphb(a->bin);
         api->printf("[MENU] back from %s rc=%d\n", a->name, rc);
-        char *p = put_s(status, rc == 0 ? "back from " : (rc == -3 ? "power cycle first: " : "failed: "));
-        copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
+        if (rc) {
+            char *p = put_s(status, rc == -3 ? "power cycle first: " : "failed: ");
+            copy_str(p, a->name, sizeof(a->name), sizeof(status) - (uint32_t)(p - status));
+        }
         wait_release();
         ui_hold();
         shown = 0;   /* the app had OSD1: put ours back */
@@ -1716,14 +2263,12 @@ static int row_key(const row_t *rw, int ok, int dir) {
         if (dir) {   /* LEFT/RIGHT: its grain */
             int id = STYLE_PRESET[rw->idx], v = grain[id] + dir;
             if (v < 0 || v >= N_GRAIN) return 0;
-            if (set_grain(id, v)) status[0] = 0;   /* the row's info text names it */
-            else put_s(status, "could not write GRAIN.CFG: card locked?");
+            say(set_grain(id, v), "could not write GRAIN.CFG: card locked?");
             return 0;
         }
         if (!ok) return 0;
         ci_pending = rw->idx == custom_image() ? -1 : rw->idx;   /* back to the one in use: nothing to send */
         api->printf("[MENU] custom image %s (%d) chosen\n", STYLES[rw->idx], STYLE_PRESET[rw->idx]);
-        copy_str(put_s(status, "Custom Image at close: "), STYLES[rw->idx], 16, sizeof(status) - 23u);
         return 0;
     }
     case R_USB:   /* LEFT/RIGHT: debug or stock at the next start (usb_normal); OK: USB connect now */
@@ -1743,6 +2288,7 @@ static int row_key(const row_t *rw, int ok, int dir) {
             return row_key(&app, 1, 0);
         }
     case R_DEBUG:   /* off = the patcher writes "none" over the label; on = stock */
+        if (!ok && debug_label_shown() == (dir > 0)) return 0;
         if (debug_label_shown()) {
             mod_on[MOD_DEBUG] = 1;
             mod_val[MOD_DEBUG] = 1;
@@ -1751,61 +2297,85 @@ static int row_key(const row_t *rw, int ok, int dir) {
         }
         say_saved();
         return 0;
-    case R_LOOKSET: {   /* the next set that is on the card; OK steps forward */
-        int set = style_set, step = ok ? 1 : dir;
-        do set = (set + step + STYLE_N) % STYLE_N; while (!style_have[set]);
-        put_s(status, set_style(set, style_pct) ? "look set changed: re-select Custom Image"
-                                                : "could not write STYLE.CFG: card locked?");
+    case R_LOOKSET: {   /* the next set that is on the card */
+        int set = style_set;
+        if (!dir) return 0;
+        do set = (set + dir + STYLE_N) % STYLE_N; while (!style_have[set]);
+        say(set_style(set, style_pct), "could not write STYLE.CFG: card locked?");
         return 0;
     }
     case R_STRENGTH: {
-        int pct = ok ? (style_pct >= 100 ? 0 : style_pct + 10) : style_pct + 10 * dir;   /* OK: up in tens, round to 0 */
-        pct = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
-        put_s(status, set_style(style_set, pct) ? "strength changed: re-select Custom Image"
-                                                : "could not write STYLE.CFG: card locked?");
+        int pct = style_pct + 10 * dir;
+        if (!dir || pct < 0 || pct > 100) return 0;
+        say(set_style(style_set, pct), "could not write STYLE.CFG: card locked?");
         return 0;
     }
     case R_EXIF: {
         int want = ok ? !exif_on : dir > 0;
-        if (want == exif_on && !ok) return 0;
-        if (want && !exif_has_room()) put_s(status, "Artist/Copyright hold your text: stays off");
-        else put_s(status, set_exif(want) ? (want ? "look goes into the JPEGs" : "JPEGs stay untagged")
-                                          : "could not write EXIF.OFF: card locked?");
+        if (want == exif_on) return 0;
+        if (want && !exif_has_room()) say(0, "Artist/Copyright hold your text: stays off");
+        else say(set_exif(want), "could not write EXIF.OFF: card locked?");
         return 0;
     }
     case R_LUT: {
         int want = ok ? !lut_on : dir > 0;
-        if (want != lut_on || ok)
-            put_s(status, set_lut(want) ? (want ? "3D LUTs on (now and after restart)" : "3D LUTs off (now and after restart)")
-                                        : "could not write LUT.OFF: card locked?");
+        if (want != lut_on) say(set_lut(want), "could not write LUT.OFF: card locked?");
+        return 0;
+    }
+    case R_LUTSIZE:
+        if (dir) say(set_lutsize((lut_size + dir + N_LUTSIZE) % N_LUTSIZE), "could not write LUTSIZE.CFG: card locked?");
+        return 0;
+    case R_PAPER: {   /* default, then the other papers; round in a circle */
+        int i = ci_shown(), src;
+        const paper_t *pp = paper_of(i, &src);
+        if (!pp || !dir) return 0;
+        int own = pp->own[src], at = pp->want[src] == own ? 0 : pp->want[src];
+        do at = at + dir < 0 ? N_PAPERS : at + dir > N_PAPERS ? 0 : at + dir; while (at == own);
+        say(set_paper(i, at ? at : own), "could not write the paper: card locked?");
+        return 0;
+    }
+    case R_CUSTOM:
+        if (ok) open_page(PAGE_CUSTOM, 0, R_CUST, 0);
+        return 0;
+    case R_BACK:
+        if (dir > 0) return 0;
+        if (page == PAGE_LOOKS) open_page(PAGE_CUSTOM, 0, R_CUST, page_preset);
+        else open_page(PAGE_NONE, 0, R_CUSTOM, 0);
+        return 0;
+    case R_CUST:    /* LEFT/RIGHT: the look before or after; OK: the camera's own, and from there all looks it can have */
+    case R_PICK: {
+        int i = rw->kind == R_PICK ? page_preset : rw->idx, code = custom_look[i];
+        if (rw->kind == R_CUST && ok && !look_set(code)) {
+            open_page(PAGE_LOOKS, i, R_PICK, code);
+            if (page_sel < 0) page_sel = 0;   /* its look is not on this card */
+            return 0;
+        }
+        if (rw->kind == R_PICK && dir > 0) return 0;
+        if (rw->kind == R_CUST && ok) code = i;   /* set 0: stock */
+        else if (rw->kind == R_CUST) do code = code + dir < 0 ? LOOK_CODES - 1 : code + dir >= LOOK_CODES ? 0 : code + dir; while (!look_fits(i, code));
+        else if (ok) code = rw->idx;
+        if (code != custom_look[i]) say(set_custom(i, code), "could not write CUSTOM.CFG: card locked?");
+        if (rw->kind == R_PICK) open_page(PAGE_CUSTOM, 0, R_CUST, i);
         return 0;
     }
     case R_THEME: {
-        int t = (theme + (ok ? 1 : dir) + N_THEMES) % N_THEMES;
-        if (set_theme(t)) put_s(put_s(status, "theme "), THEMES[t].name);
-        else put_s(status, "could not write THEME.CFG: card locked?");
+        if (dir) say(set_theme((theme + dir + N_THEMES) % N_THEMES), "could not write THEME.CFG: card locked?");
         return 0;
     }
     case R_MASTER: {
         int want = ok ? !mods_master : dir > 0;
-        if (want != mods_master || ok)
-            put_s(status, !set_mods(want) ? "could not write MODS.OFF: card locked?"
-                          : !want ? "mods off after restart"
-                          : has_patcher() ? "mods on after restart"
-                                          : "on, but no KPHB\\PATCHER.KPH on the card");
+        if (want == mods_master) return 0;
+        if (!set_mods(want)) say(0, "could not write MODS.OFF: card locked?");
+        else say(!want || has_patcher(), "on, but no KPHB\\PATCHER.KPH on the card");
         return 0;
     }
     case R_HOTKEY: {
-        int k = (hotkey + (ok ? 1 : dir) + N_HK) % N_HK;
-        if (set_hotkey(k)) put_s(put_s(status, "hotkey "), HK_LONG[k]);
-        else put_s(status, "could not write HOTKEY.CFG: card locked?");
+        if (dir) say(set_hotkey((hotkey + dir + N_HK) % N_HK), "could not write HOTKEY.CFG: card locked?");
         return 0;
     }
     case R_AUTO: {
         int want = ok ? !auto_on : dir > 0;
-        if (want != auto_on || ok)
-            put_s(status, !set_auto(want) ? "could not write AUTO.ON: card locked?"
-                          : want ? "auto launch on: opens after power-on" : "auto launch off");
+        if (want != auto_on) say(set_auto(want), "could not write AUTO.ON: card locked?");
         return 0;
     }
     default:   /* the board, the key tester and headings: only to read */
@@ -1826,16 +2396,18 @@ static void wait_release(void) {
     for (int i = 0; i < 200 && any_menu_key(); i++) api->sleep_ms(25);
 }
 
-/* tab: TAB_CRASH when a caught fault opened the menu, else -1 (looks). It opens with the tab bar focused, so that
- * LEFT/RIGHT pick a tab at once; DOWN or OK go into the list. */
+/* tab: TAB_CRASH when a caught fault opened the menu, else -1. The first time it opens on looks with the tab bar
+ * focused, so that LEFT/RIGHT pick a tab at once; DOWN or OK go into the list. */
 /* What an open menu shows, read from the card (menu_session; the browser preview, sim/, calls it too) */
 static void menu_load(int tab) {
     load_mods();
     mark_saved();
     load_style();
-    load_films();
+    load_lists();
+    load_custom();
     load_theme();
     palette = theme >= THEME_MIXED ? 0 : theme;
+    page_sel = -1;
     build_rows();
     mods_master = !file_exists(MODS_OFF_PATH);
     ci_pending = -1;
@@ -1844,10 +2416,37 @@ static void menu_load(int tab) {
     load_hotkey();
     lut_on = (uint8_t)!file_exists(LUT_OFF_PATH);
     load_grain();
+    load_lutsize();
     exif_on = (uint8_t)!file_exists(EXIF_OFF_PATH);
+    load_papers();
+    load_films();
+    for (int i = 0; i < N_STYLES; i++) look_was[i] = look_key(i);
+    look_stale = 0;
+    style_sent = 0;
     bsod = tab == TAB_CRASH;   /* crash_new() just copied the record from the agent */
     if (!bsod) load_crash();
     n_tabs = crash[0] ? 4 : 3;
+}
+
+/* Where the menu was when it closed: it opens there again (until the camera is switched off) */
+static struct { int tab, sel, page, preset; } last_at = {TAB_LOOKS, -1, PAGE_NONE, 0};
+
+static void menu_leave(int tab, int sel) {
+    last_at.tab = tab;
+    last_at.sel = sel;
+    last_at.page = page;
+    last_at.preset = page_preset;
+}
+
+/* menu_load, and the tab and row to open with. want: TAB_CRASH, or -1 = where it was */
+static void menu_enter(int want, int *tab, int *sel) {
+    page = want < 0 ? last_at.page : PAGE_NONE;
+    page_preset = last_at.preset;
+    menu_load(want);
+    *tab = want < 0 ? last_at.tab : want;
+    *sel = want < 0 ? last_at.sel : -1;
+    if (*tab >= n_tabs) *tab = TAB_LOOKS, *sel = -1;   /* the crash record is gone */
+    if (*sel >= tab_rows(*tab) || (*sel >= 0 && rows[*tab][*sel].kind == R_HEAD)) *sel = -1;   /* another card */
 }
 
 /* UP (dir -1) or DOWN (dir 1) from `sel` (-1: the tab bar), round in a ring: tab bar, first row .. last row, tab bar */
@@ -1875,6 +2474,7 @@ static int needs_warning(const row_t *rw, int ok) {
 static int menu_key(int k, int *tab_p, int *sel_p) {
     int tab = *tab_p, sel = *sel_p, ran = 0;
     int ok = k == K_OK, dir = k == K_LEFT ? -1 : k == K_RIGHT ? 1 : 0;
+    status[0] = 0;
     if (warn_open) {   /* the warning: LEFT/RIGHT pick cancel or ok, OK takes it, any other key cancels */
         if (dir) warn_yes = dir > 0;
         else {
@@ -1882,7 +2482,6 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
             api->printf("[MENU] warning %s\n", go ? "ok" : "cancel");
             warn_open = 0;
             if (go) ran = row_key(&warn_row, 1, 0);
-            else put_s(status, "cancelled");
         }
         return ran;
     }
@@ -1892,25 +2491,33 @@ static int menu_key(int k, int *tab_p, int *sel_p) {
     }
     if (k == K_INFO || (sel < 0 && dir)) {   /* INFO, or LEFT/RIGHT on the tab bar: another tab */
         int next = k == K_INFO || dir > 0;   /* no %: the app links no divide routine */
+        leave_page();
         tab = next ? (tab + 1 < n_tabs ? tab + 1 : 0) : (tab > 0 ? tab - 1 : n_tabs - 1);
         sel = sel < 0 ? -1 : next_row(tab, -1, 1);   /* the focus stays on the tab bar, or the first row */
         if (sel < -1) sel = -1;
-        status[0] = 0;
     } else if (ok && tab == TAB_CRASH) {   /* the crash tab has no rows: OK deletes the record */
         if (crash[0]) {
             int gone = api->file_delete("C:\\KPHB\\CRASH.TXT");
             crash[0] = 0;
-            put_s(status, gone ? "CRASH.TXT deleted" : "no CRASH.TXT on the card");
+            say(gone, "no CRASH.TXT on the card");
         }
     } else if (sel < 0) {   /* OK on the tab bar: into the list */
         if (ok && next_row(tab, -1, 1) >= 0) sel = next_row(tab, -1, 1);
     } else {
+        const row_t *at = &rows[tab][sel];
+        if (dir && sel < tab_rows(tab) && at->kind == R_APP && apps[at->idx].bg)   /* an overlay's box: RIGHT on, LEFT off */
+            ok = (dir > 0) != (at->idx == running), dir = 0;
         if (sel < tab_rows(tab) && needs_warning(&rows[tab][sel], ok)) {
             warn_row = rows[tab][sel];
             warn_open = 1;
             warn_yes = 0;   /* cancel is the default */
             api->printf("[MENU] warning %s\n", warn_row.kind == R_APP ? apps[warn_row.idx].name : MODS[warn_row.idx].key);
-        } else if ((ok || dir) && sel < tab_rows(tab) && row_key(&rows[tab][sel], ok, dir)) ran = 1;
+        } else if ((ok || dir) && sel < tab_rows(tab)) {
+            row_t rw = rows[tab][sel];   /* a copy: a page puts other rows there */
+            page_sel = -1;
+            if (row_key(&rw, ok, dir)) ran = 1;
+            if (page_sel >= 0) sel = page_sel;
+        }
     }
     *tab_p = tab;
     *sel_p = sel;
@@ -1950,18 +2557,18 @@ static int wheel_step(wheel_t *w, int v, uint32_t now) {
 
 static int wheel_raw(uint32_t byte) { return (int8_t)api->switch_block[byte]; }
 
-/* n clicks of a wheel as that many key presses: rear UP/DOWN, front LEFT/RIGHT; in the warning both pick cancel or ok */
+/* n clicks of a wheel as that many key presses: front UP/DOWN, rear LEFT/RIGHT; in the warning both pick cancel or ok */
 static void wheel_keys(int rear, int n, int *tab, int *sel) {
-    int k = rear && !warn_open ? (n < 0 ? K_UP : K_DOWN) : (n < 0 ? K_LEFT : K_RIGHT);
+    int k = !rear && !warn_open ? (n < 0 ? K_UP : K_DOWN) : (n < 0 ? K_LEFT : K_RIGHT);
     for (n = n < 0 ? -n : n; n > 0; n--) menu_key(k, tab, sel);
 }
 
-static void menu_session(int tab) {
+static void menu_session(int want) {
     int main_on = api->key_is_down(KPHB_KEY_MAIN) != 0;
     /* Read the card before pausing stock tasks to avoid contending on FileSystemService locks */
-    menu_load(tab);
-    if (tab < 0) tab = TAB_LOOKS;
-    status[0] = 0;
+    int tab, sel;   /* sel -1: the tab bar */
+    menu_enter(want, &tab, &sel);
+    put_s(status, paper_bad ? "could not write the paper: card full?" : "");
     retakes = 0;
     retake_log = 0;
     shown = 0;
@@ -1970,7 +2577,6 @@ static void menu_session(int tab) {
     opened_at = api->ticks_ms();
     if (!pause_lit(tab)) return;
     api->printf("[MENU] open\n");
-    int sel = -1;   /* -1: the tab bar */
     uint32_t info = 0;
     uint8_t prev[6] = {1, 1, 1, 1, 1, 1};   /* held at open: not a press */
     static const uint8_t nav[6] = {KPHB_KEY_UP, KPHB_KEY_DOWN, KPHB_KEY_LEFT, KPHB_KEY_RIGHT, KPHB_KEY_OK, KPHB_KEY_INFO};
@@ -2020,6 +2626,7 @@ static void menu_session(int tab) {
         keep_osd();
         api->sleep_ms(4);   /* a stock change shows for at most about one frame */
     }
+    if (want < 0 || tab != want) menu_leave(tab, sel);   /* a crash that was only looked at changes nothing */
     api->osd_set_fb(stock_fb, stock_w, stock_h, stock_pitch);
     shown = 0;
     wait_release();
@@ -2045,7 +2652,9 @@ static void menu_session(int tab) {
         screen_log[screen_log_n] = 0;
         write_file(SCREEN_LOG, screen_log);
     }
-    ci_apply();   /* the preset chosen in the menu, now that the camera runs again */
+    paper_apply();   /* the papers chosen in the menu; before the preset, so that it loads them */
+    /* the preset chosen in the menu, or the one in use again if its look changed, now that the camera runs again */
+    ci_apply(!main_on || api->key_is_down(KPHB_KEY_MAIN));
 }
 
 __attribute__((section(".text.entry")))
