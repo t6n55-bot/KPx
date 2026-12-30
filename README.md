@@ -3,6 +3,8 @@
 Film looks on the Pentax KP's own Custom Image presets, loaded from the SD card into the camera's memory.
 The firmware is **not flashed or modified**. Firmware **1.31 only**.
 
+**Version history:** [what changed in each version](VERSION-HISTORY.md).
+
 ![A house behind a flowering oleander with the Fuji F125 / Kodak 2395 look](images/looks/film-04.jpg)
 
 Fuji F125 / Kodak 2395, in the `film` set with 3D LUTs on.
