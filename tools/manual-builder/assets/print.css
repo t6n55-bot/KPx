@@ -1,0 +1,113 @@
+/* the PDF: A5 pages with a vertical tab menu on the right edge */
+@page { size: 148mm 210mm; margin: 16mm 15mm 16mm 12mm;
+  @top-left { content: string(chapter); font: 7.5pt {{font}}; color: #555; }
+  @top-right { content: element(docname); }
+  @bottom-left { content: element(pager); width: 100mm; vertical-align: middle; }
+  @bottom-right { content: counter(page); font: bold 8pt {{font}}; color: #111; }
+  @right-middle { content: element(tabs); width: 12mm; vertical-align: middle; } }
+@page cover { margin: 0;
+  @top-left { content: none } @top-right { content: none } @bottom-left { content: none } @bottom-right { content: none }
+  @right-middle { content: none } }
+
+body { margin: 0; font-size: 8.8pt; color: #151515; }
+a { color: inherit; text-decoration: underline; text-decoration-color: {{accent}}; }
+.doc-name { position: running(docname); font-size: 7.5pt; color: #555; text-align: right; }
+section.chap { break-before: page; }
+section.chap > h1 { string-set: chapter content(text); font-size: 18pt; line-height: 1.15; margin: 0 0 3mm;
+  bookmark-level: 1; }
+.lead { color: #555; font-size: 9.6pt; margin: 0 0 4mm; }
+h2 { font-size: 10.5pt; border-left: 1.6mm solid {{accent}}; background: #ededed; padding: 1.4mm 2mm; margin: 6mm 0 2.5mm;
+  break-after: avoid; bookmark-level: 2; }
+h3 { font-size: 9.2pt; margin: 4.5mm 0 1.5mm; break-after: avoid; bookmark-level: 3; }
+p { orphans: 2; widows: 2; }
+ul, ol { padding-left: 5mm; margin: 1.5mm 0; }
+li { margin-bottom: 1mm; }
+
+/* links to another chapter also give its page, for printed copies; not in tables and lists of links, where space is short */
+.page-refs a.xref:not(.here)::after { content: " {{page}}\a0" target-counter(attr(href), page); color: #555;
+  font-size: .88em; }
+.page-refs td a.xref::after, .page-refs th a.xref::after { content: none !important; }
+
+thead { display: table-header-group; }
+th { background: {{ink}}; color: {{on-ink}}; padding: 1mm 1.6mm; }
+td { border-bottom: .4pt solid #bbb; padding: 1.1mm 1.6mm; }
+table { font-size: 8pt; }
+tr { break-inside: avoid; }
+pre { font-size: 7.4pt; background: #161616; color: #eee; border-left: 1mm solid {{accent}}; break-inside: avoid; }
+code { font-size: .88em; overflow-wrap: anywhere; }
+kbd { border-width: .7pt; border-radius: 2mm; padding: 0 1.3mm; font-size: 6.6pt; vertical-align: .3pt; }
+
+ol.steps { list-style: none; counter-reset: st; padding-left: 6.5mm; }
+ol.steps > li { counter-increment: st; position: relative; margin-bottom: 1.8mm; break-inside: avoid; }
+ol.steps > li::before { content: counter(st); position: absolute; left: -6.5mm; top: .05mm; width: 4.2mm; height: 4.2mm;
+  line-height: 4.2mm; border-radius: 50%; background: {{ink}}; color: {{accent-on-ink}}; font-size: 6.8pt;
+  font-weight: bold; text-align: center; }
+ol.steps > li:nth-child(2), ol.steps > li:last-child { break-before: avoid; }   /* no step alone on a page */
+aside { border-width: .5pt; border-left-width: 1.2mm; padding: 1.8mm 2.8mm; break-inside: avoid; font-size: 8.4pt; }
+
+figure { margin: 3.5mm 0; break-inside: avoid; }
+figure img, figure svg { max-height: 120mm; border-radius: 1mm; }
+figure.small img, figure.small svg { max-width: 60mm; }
+.figs, .beside { display: table; table-layout: fixed; width: 100%; break-inside: avoid; margin: 2.5mm 0; }
+.figs > *, .beside > * { display: table-cell; vertical-align: top; }
+.figs > * { padding-left: 4mm; } .figs > :first-child { padding-left: 0; }
+.figs img { width: 100%; }
+.beside > figure { width: 48mm; padding-right: 5mm; }
+.beside > figure img, .beside > figure svg { width: 48mm; }
+.gallery { display: flex; flex-wrap: wrap; gap: 3mm; }
+.gallery > figure { flex: 0 0 38mm; margin: 0; }
+.gallery img { width: 38mm; }
+.newpage { break-before: page; margin-top: 0; }
+
+.in-chapter { border-top: .5pt solid #bbb; border-bottom: .5pt solid #bbb; padding: 1.6mm 0; margin: 0 0 4mm; }
+.in-chapter p { color: #555; font-size: 7.6pt; }
+.in-chapter ul { columns: 2; column-gap: 5mm; font-size: 8.2pt; }
+.in-chapter li { margin: 0 0 .5mm; }
+.in-chapter a::after { content: "  " target-counter(attr(href), page); color: #777; }
+
+/* contents and index */
+.toc > ul, .toc ul ul { list-style: none; padding: 0; margin: 0; }
+.toc > ul > li { margin: 0 0 2mm; font-size: 9.8pt; font-weight: bold; break-inside: avoid; }
+.toc ul ul { margin: .4mm 0 0 4mm; font-size: 8.2pt; font-weight: normal; }
+.toc ul ul li { margin: 0 0 .3mm; }
+.toc > ul a { text-decoration: none; }
+.toc > ul a::after { content: leader('.') target-counter(attr(href), page); font-weight: normal; color: #555; }
+.ix-cols { columns: 2; column-gap: 6mm; font-size: 8.2pt; }
+.ix li { margin: 0 0 .4mm; }
+.ix a { text-decoration: none; }
+.ix a::after { content: target-counter(attr(href), page); }
+.ix-cols > .ix-letter:first-child { margin-top: 0; }
+.ix-letter { break-after: avoid; color: {{accent-text}}; }
+
+/* the tab menu and the footer links are running elements, so that their links work on every page */
+.tabs { position: running(tabs); width: 8mm; height: 178mm; margin: 0 0 0 auto; }
+.tabs img { display: block; width: 8mm; height: 178mm; }
+.tabs a { position: absolute; right: 0; width: 8mm; }
+.pager { position: running(pager); font-size: 7pt; color: #555; }
+.pager a { text-decoration: none; }
+.pager span { display: inline-block; width: 40mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  vertical-align: bottom; }
+.pager .mid { width: 18mm; text-align: center; }
+.pager .end { text-align: right; }
+
+/* the cover, also drawn for the EPUB */
+section.cover { page: cover; width: 148mm; height: 210mm; position: relative; box-sizing: border-box; overflow: hidden; }
+.cover p { margin: 0; }
+.cv-head { position: absolute; left: 12mm; top: 24mm; width: 124mm; }
+.cv-title { font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.cover .cv-sub { font-size: 6.4mm; line-height: 1.2; margin: 5mm 0 0; }
+.cv-rule { width: 34mm; border-top: 1mm solid; margin: 7mm 0 6mm; }
+.cv-doc { font-weight: bold; font-size: 4.6mm; letter-spacing: .06em; }
+.cover .cv-note { font-size: 3.4mm; margin-top: 2mm; opacity: .8; }
+.cv-pic { position: absolute; left: 12mm; right: 12mm; bottom: 26mm; }
+.cv-pic img { width: 124mm; object-fit: contain; object-position: left bottom; }
+.cover .cv-ed { position: absolute; left: 12mm; bottom: 14mm; font-size: 3.4mm; letter-spacing: .04em; }
+
+/* the quick start guide: no cover, a title band on its first page */
+.quick-head { padding: 7mm 6mm 6mm; margin: 0 0 4mm; border-bottom: 1.2mm solid; border-radius: 1mm 1mm 0 0; }
+.quick-head p { margin: 0; }
+.q-title { font-size: 21pt; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.quick-head .q-doc { font-size: 10pt; margin-top: 1.5mm; }
+.quick h2 { font-size: 11.5pt; }
+.quick figure img { max-height: 75mm; }
+.quick .away { color: #555; font-size: .9em; }

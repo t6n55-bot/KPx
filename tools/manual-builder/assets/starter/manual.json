@@ -1,0 +1,24 @@
+{
+  "title": "Product",
+  "subtitle": "What it does, in one short line",
+  "document": "User manual",
+  "version": "1.0",
+  "edition": "",
+  "notice": "",
+  "author": "",
+  "language": "en",
+  "formats": ["pdf"],
+  "theme": {
+    "accent": "#2bb8a0",
+    "ink": "#111111",
+    "cover_image": "images/cover.svg"
+  },
+  "quick_start": "quick-start.html",
+  "chapters": [
+    { "file": "introduction.html", "tab": "Start" },
+    { "file": "getting-started.html", "tab": "Set up" },
+    { "file": "everyday-use.html", "tab": "Use" },
+    { "file": "troubleshooting.html", "tab": "Help" },
+    { "file": "reference.html", "tab": "Reference" }
+  ]
+}

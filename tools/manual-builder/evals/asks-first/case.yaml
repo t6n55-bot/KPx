@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: asks-first
+expected_outcome: |
+  Before building, the user is asked in one round about formats, a quick start guide, readers and the missing facts about the app.

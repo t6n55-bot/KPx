@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: all-formats-from-readme
+expected_outcome: |
+  Five results from one source: manual PDF, quick start PDF, valid EPUB, website and linked Markdown, all with the same content.

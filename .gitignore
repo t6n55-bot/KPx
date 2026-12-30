@@ -22,6 +22,8 @@ report/
 !/manual/KPx-Manual.pdf
 !/manual/KPx-Manual.epub
 !/manual/src/*.html
+# the manual builder's starter chapters
+!/tools/manual-builder/assets/starter/src/*.html
 
 # Maintainer-only script (builds MANUAL.pdf in web/kp-card.zip)
 web/manual.py

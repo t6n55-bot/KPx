@@ -1,0 +1,19 @@
+/* the EPUB: text flows to fit the reader's screen, so sizes are relative and layouts are simple */
+body { margin: 0 .3em; }
+h1 { font-size: 1.6em; line-height: 1.2; border-bottom: 2px solid; padding-bottom: .2em; margin: 0 0 .5em; }
+h2 { font-size: 1.15em; border-left: .3em solid {{accent}}; padding-left: .4em; margin: 1.5em 0 .5em; page-break-after: avoid; }
+h3 { font-size: 1em; margin: 1.2em 0 .4em; page-break-after: avoid; }
+.lead { font-style: italic; }
+th { background: #111; color: #fff; }
+figure { page-break-inside: avoid; text-align: center; }
+figcaption { text-align: left; }
+.fig-no, figcaption, .cap { color: inherit; }
+.gallery figure { display: inline-block; width: 46%; margin: 1%; vertical-align: top; }
+ol.steps > li { margin-bottom: .5em; }
+.in-chapter { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: .5em 0; margin: 0 0 1em; }
+.chapter-links { border-top: 1px solid #999; margin-top: 2em; padding-top: .6em; text-align: center; font-size: .9em; }
+body.is-cover { margin: 0; text-align: center; }
+img.cover-page { max-width: 100%; height: auto; }
+nav ol { list-style: none; padding-left: 0; }
+nav ol ol { padding-left: 1.2em; }
+nav li { margin: .3em 0; }

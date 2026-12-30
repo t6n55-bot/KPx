@@ -332,6 +332,7 @@ the film and menu additions.
 | `card-src/` | Source of the other programs on the card: loader, agent, patcher and apps (GPL-2.0). |
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
 | `launcher/src/` | Source of the launcher menu (`menu.c`, GPL-2.0) and of its preview build. |
+| `tools/manual-builder/` | A general skill for coding agents that writes and builds manuals: A5 PDF, EPUB, website, Markdown and quick start guide. Not needed for KPx; the KPx manual has its own `manual/build.py`. |
 | other `tools/*.py` | Modules used by `build_looks.py` and the web page. |
 
 **Menu text editor:** open `launcher/editor.html` (no server needed) to change the texts, order, sizes, italics and colour themes of the

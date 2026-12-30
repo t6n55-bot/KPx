@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 190" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="17" fill="#111">
+<path d="M130 20 L250 95 L130 170 L10 95 Z" fill="#e4f5f2" stroke="#111" stroke-width="2.5"/>
+<text x="130" y="91" text-anchor="middle" font-weight="bold">Is the battery</text><text x="130" y="112" text-anchor="middle" font-weight="bold">charged?</text>
+<path d="M250 95 h50 M300 45 v100 M300 45 h50 M300 145 h50 M341 37 l9 8 l-9 8 M341 137 l9 8 l-9 8" fill="none" stroke="#111" stroke-width="2.5"/>
+<text x="318" y="36" text-anchor="middle" fill="#555">no</text><text x="318" y="168" text-anchor="middle" fill="#555">yes</text>
+<rect x="355" y="15" width="255" height="60" rx="10" fill="#f4f4f4" stroke="#111" stroke-width="2"/><text x="482" y="51" text-anchor="middle">Charge it for 30 minutes</text>
+<rect x="355" y="115" width="255" height="60" rx="10" fill="#f4f4f4" stroke="#111" stroke-width="2"/><text x="482" y="151" text-anchor="middle">Hold Power for ten seconds</text>
+</svg>

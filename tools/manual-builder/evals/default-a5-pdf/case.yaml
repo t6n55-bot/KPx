@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: default-a5-pdf
+expected_outcome: |
+  An illustrated A5 PDF manual with tabs and links, using only the facts given, and a note on the choices made.
