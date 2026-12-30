@@ -347,10 +347,13 @@ compares them with the preview. A launcher built this way has not been tried on 
 - [hcarvalhoalves/pentax-rom](https://github.com/hcarvalhoalves/pentax-rom): Pentax firmware tools.
 - [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw): KP zero-flash loader, runtime patcher, notes.
 
-## Feedback
+## Feedback and contributing
 
 Something off, or an idea for KPx? Please [open an issue on GitHub](https://github.com/t6n55-bot/KPx/issues). Feedback of any kind is welcome, also on what
 works well. Helpful: what you did, the look set and settings in use, and `KPHB/CRASH.TXT` from the card if there is one. Issues are public.
+
+Contributions are very welcome too: looks, mods, fixes, better texts, or tests on your KP. Send a
+[pull request](https://github.com/t6n55-bot/KPx/pulls), or open an issue first to talk about an idea. Please leave out firmware files and other people's LUTs.
 
 KPx is provided as is, without warranty.
 
