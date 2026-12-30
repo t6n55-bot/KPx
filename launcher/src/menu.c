@@ -85,7 +85,7 @@ static const char *const TAB_DESC[N_TAB_IDS] = {
     "Settings for custom image looks based on other cameras or film simulations. LEFT/RIGHT on film presets sets grain.\n\001*\001 needs 3D LUTs on, plain * is optional.",
     "3D LUTs, your custom look set, theme and general settings, a key code displayer.",
     "Apps and camera mods by topic. \nApps start at once; mods apply at the next start, with mods at boot on. \n\001Not fully tested on camera!\001",
-    "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
+    "Log of the script if it crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from the SD card.",
 };
 /* The mods tab's topics, in this order; an app (APPS.INI cat=) or a mod (MOD_CAT) is in one of them, or on settings */
 enum { CAT_LIVE, CAT_FOCUS, CAT_ASTRO, CAT_MOVIE, CAT_IMAGE, CAT_TOOLS, N_CATS, CAT_SETTINGS = 0xFE, CAT_NONE = 0xFF };
@@ -178,12 +178,12 @@ typedef char mod_cat_size_check[sizeof(MOD_CAT) / sizeof(MOD_CAT[0]) == N_MODS ?
 #define MOD_DEBUG (N_MODS - 1)   /* debug_banner: choices ".", "none"; on with "none" = no label */
 /* the console's text for each mod (the row's "restart" tag says when it applies) */
 static const char *const MOD_HELP[] = {
-    "If the 4:3 crop setting becomes a 1.3x or 1.7x crop\n",
-    "AF.C tracking in five steps.\n from sticky (holds through obstacles) \nto snappy (jumps to new subjects).",
+    "Whether the 4:3 crop setting becomes a 1.3x or 1.7x crop.\n",
+    "AF.C tracking in five steps.\nfrom sticky (holds through obstacles) \nto snappy (jumps to new subjects).",
     "Live view contrast Auto-Focus speed when using screw-drive lenses. Higher is faster but may hunt!",
-    "if Live view face detection focuses on the right or the left eye. when set to \nOff the camera picks automatically.",
-    "How far the Auto-Focus may drive the lens \nin motor pulses. right setting should prevent hunting through the whole range.",
-    "Movie bitrate in % of stock.\nleads to more detail but bigger files. \nThe card must be fast enough to keep up.",
+    "Whether live view face detection focuses on the right or the left eye. When set to \nOff, the camera picks automatically.",
+    "How far the Auto-Focus may drive the lens \nin motor pulses. The right setting should prevent hunting through the whole range.",
+    "Movie bitrate in % of stock.\nA higher value gives more detail but bigger files. \nThe card must be fast enough to keep up.",
     "Zebra stripes in live view on highlights \n\001at or above\001 this level (0-255).",
     "Zebra stripes in live view on shadows at or \001below\001 this level (0-255).",
     "How fast the Auto-Focus moves the focus while a movie records.",
@@ -1005,7 +1005,7 @@ static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"fast", "balanced", "pre
 static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"fast", "balanced", "precise"};
 static const char *const LUTSIZE_HELP[N_LUTSIZE] = {
     "\001Fast\001: rounds colours the most, for the shortest wait after a shot.\nSmooth skies can show faint bands.",
-    "\001Balanced\001: rounds colours a little, \nadds circa 2.5 s per shot processing time.",
+    "\001Balanced\001: rounds colours a little, \nadds circa 2.5 s processing time per shot.",
     "\001Precise\001: every colour exact.\nadds circa 3 s per shot."};
 static uint8_t lut_size = LUTSIZE_DEFAULT;
 
@@ -1719,7 +1719,7 @@ static const look_desc_t LOOK_DESC[] = {
     {"Pro 400H", 0, "\nAiry pastel colour, cool greens, \nsoft contrast."},
     {"Kodachrome", 0, "\n\001Classic slide film:\001\nrich reds, deep blues, dense shadows."},
     {"Ektar", 0, "\001Fine-grain colour negative:\001\nvery saturated, vivid and crisp."},
-    {"Provia", 0, "\001Neutral slide film:\001\n accurate colour, clean contrast, clear skies."},
+    {"Provia", 0, "\001Neutral slide film:\001\naccurate colour, clean contrast, clear skies."},
     {"Tri-X", 0, "\n\001Classic black and white\001 on \001grade 3 paper\001. \nColour filters (yellow, orange, red, etc.) still work."},
     {"Vision3 250D", "2383", "\n\001Daylight movie\001 negative on a cinema print: clean colour, deep blacks, soft highlights."},
     {"Vision3 250D", 0, "\n\001Daylight movie\001 negative: clean colour, soft highlights."},
@@ -1731,7 +1731,7 @@ static const look_desc_t LOOK_DESC[] = {
     {"5218", "2395", "\n\001Tungsten movie\001 negative on a \001softer, cooler\001 cinema print."},
     {"REALA", 0, "\n\001Daylight movie\001 negative on a \001gentle\001 print: natural colour."},
     {"F125", "2393", "\n\001Daylight\001 negative on a \001neutral\001 print: \nclean and natural."},
-    {"F125", "2395", "\n\001Daylight\001 negative on \001cooler, softer\001 print."},
+    {"F125", "2395", "\n\001Daylight\001 negative on a \001cooler, softer\001 print."},
     {"ETERNA", "3510", "\n\001Low-saturation cinema negative:\001\nmuted greens, quiet colour."},
     {"ETERNA", "2395", "\001Low-saturation cinema\001 negative on a \001cooler\001 print: muted, cross-printed colour."},
     {"5205", 0, "\n\001Daylight cinema negative on a cool print.\001"},
@@ -1855,13 +1855,13 @@ static int row_help(const row_t *rw, int max) {
     }
     case R_MOD: put_s(line, MOD_HELP[rw->idx]); break;
     case R_LOOKSET:
-        put_s(line, "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at the time.");
+        put_s(line, "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at a time.");
         break;
     case R_STRENGTH:
         put_s(line, "How much of the look is applied on top of the camera's own look.");
         break;
-    case R_EXIF: put_s(line, "Saves look, strength and grain in Artist or Copyright field in the image files data.\nOff if both fields are in use."); break;
-    case R_LUT: put_s(line, "Apply advanced film grading using\n3D Look Up Tables.\nadds ca. 2.5 s per shot in processing time.\n\001Not supported by all looks!\001"); break;
+    case R_EXIF: put_s(line, "Saves look, strength and grain in the Artist or Copyright field of the image file's data.\nOff if both fields are in use."); break;
+    case R_LUT: put_s(line, "Apply advanced film grading using\n3D look-up tables.\nadds ca. 2.5 s per shot in processing time.\n\001Not supported by all looks!\001"); break;
     case R_LUTSIZE:
         p = put_s(line, LUTSIZE_HELP[lut_size]);
         add_note(line, p, "Needs 3D LUTs to be on and a \0013D LUT\001 look.", max);

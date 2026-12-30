@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "b0ac537c975f0273",
+ "menu": "f3aa896500b7fcc3",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -145,7 +145,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Look set",
-     "desc": "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at the time.",
+     "desc": "The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at a time.",
      "value": {
       "options": [
        "film",
@@ -342,7 +342,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Fuji F125 / Kodak 2395",
-       "desc": "\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look.",
+       "desc": "\n`Daylight` negative on a `cooler, softer` print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "films2": {
@@ -357,7 +357,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji F125 Kodak 2395",
-       "desc": "\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look.",
+       "desc": "\n`Daylight` negative on a `cooler, softer` print.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {
@@ -452,7 +452,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Provia 100F",
-       "desc": "`Neutral slide film:`\n accurate colour, clean contrast, clear skies.\nWith a `3D LUT`.",
+       "desc": "`Neutral slide film:`\naccurate colour, clean contrast, clear skies.\nWith a `3D LUT`.",
        "lut": "with"
       },
       "films2": {
@@ -620,7 +620,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "3D LUTs",
-     "desc": "Apply advanced film grading using\n3D Look Up Tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`",
+     "desc": "Apply advanced film grading using\n3D look-up tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`",
      "check": true,
      "value": {
       "word": "on"
@@ -631,7 +631,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "LUT quality",
-     "desc": "`Balanced`: rounds colours a little, \nadds circa 2.5 s per shot processing time.\nNeeds 3D LUTs to be on and a `3D LUT` look.",
+     "desc": "`Balanced`: rounds colours a little, \nadds circa 2.5 s processing time per shot.\nNeeds 3D LUTs to be on and a `3D LUT` look.",
      "value": {
       "options": [
        "fast",
@@ -659,7 +659,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Look in EXIF",
-     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files data.\nOff if both fields are in use.",
+     "desc": "Saves look, strength and grain in the Artist or Copyright field of the image file's data.\nOff if both fields are in use.",
      "check": true,
      "value": {
       "word": "on"
@@ -868,7 +868,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "AF.C Sensitivity",
-     "desc": "AF.C tracking in five steps.\n from sticky (holds through obstacles) \nto snappy (jumps to new subjects).",
+     "desc": "AF.C tracking in five steps.\nfrom sticky (holds through obstacles) \nto snappy (jumps to new subjects).",
      "value": {
       "options": [
        "1:sticky",
@@ -895,7 +895,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Eye AF (LV face)",
-     "desc": "if Live view face detection focuses on the right or the left eye. when set to \nOff the camera picks automatically.",
+     "desc": "Whether live view face detection focuses on the right or the left eye. When set to \nOff, the camera picks automatically.",
      "value": {
       "options": [
        "right",
@@ -909,7 +909,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Focus limit pulses",
-     "desc": "How far the Auto-Focus may drive the lens \nin motor pulses. right setting should prevent hunting through the whole range.",
+     "desc": "How far the Auto-Focus may drive the lens \nin motor pulses. The right setting should prevent hunting through the whole range.",
      "value": {
       "number": "3000"
      }
@@ -977,7 +977,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Movie bitrate",
-     "desc": "Movie bitrate in % of stock.\nleads to more detail but bigger files. \nThe card must be fast enough to keep up.",
+     "desc": "Movie bitrate in % of stock.\nA higher value gives more detail but bigger files. \nThe card must be fast enough to keep up.",
      "value": {
       "number": "150"
      }
@@ -1019,7 +1019,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "mod",
      "label": "Crop 4:3 ->",
-     "desc": "If the 4:3 crop setting becomes a 1.3x or 1.7x crop\n",
+     "desc": "Whether the 4:3 crop setting becomes a 1.3x or 1.7x crop.\n",
      "value": {
       "options": [
        "1.3x",
@@ -1059,7 +1059,7 @@ const DEFAULT = {
   {
    "id": "crash",
    "name": "crash",
-   "desc": "Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card.",
+   "desc": "Log of the script if it crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from the SD card.",
    "rows": []
   }
  ],

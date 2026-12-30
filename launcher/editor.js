@@ -157,20 +157,35 @@ function from100b(m) {
   m.menu = "829c2f54181df3aa";                   // from100c goes on
 }
 
-/** a file made for the first launchers of KPx 1.00, in place: help texts that were still the launcher's follow it, the others stay */
+/** a file made for the earlier launchers of KPx 1.00, in place: help texts that were still the launcher's follow it, the others stay */
 function from100c(m) {
-  const was = {
-    luts: ["Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!"],
-    lutsize: ["`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look."],
-    customset: ["Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks."],
-    exif: ["Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use."],
-    boot: ["automatically apply the activated mods at power-on. \n\n"],
-    usb: ["USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.", "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP."],
+  const was = {   // a tab, an entry or an entry's look in a set, and what the launcher said there before
+    "lookset": ["The selected set of looks to be loaded\ninto the Image preset slots of the camera. all looks of a set are loaded, only one is active at the time."],
+    "preset:Vibrant/film": ["\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look."],
+    "preset:Vibrant/luts": ["\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look."],
+    "preset:Flat/film": ["`Neutral slide film:`\n accurate colour, clean contrast, clear skies.\nWith a `3D LUT`."],
+    "preset:Monochrome/film": ["`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works."],
+    "luts": ["Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!", "Apply advanced film grading using\n3D Look Up Tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`"],
+    "lutsize": ["`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look.", "`Balanced`: rounds colours a little, \nadds circa 2.5 s per shot processing time.\nNeeds 3D LUTs to be on and a `3D LUT` look."],
+    "customset": ["Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks."],
+    "exif": ["Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.", "Saves look, strength and grain in Artist or Copyright field in the image files data.\nOff if both fields are in use."],
+    "boot": ["automatically apply the activated mods at power-on. \n\n"],
+    "usb": ["USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.", "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP."],
+    "mod:afc_sensitivity": ["AF.C tracking in five steps.\n from sticky (holds through obstacles) \nto snappy (jumps to new subjects)."],
+    "mod:eye_af_side": ["if Live view face detection focuses on the right or the left eye. when set to \nOff the camera picks automatically."],
+    "mod:focus_limit_pulses": ["How far the Auto-Focus may drive the lens \nin motor pulses. right setting should prevent hunting through the whole range."],
+    "mod:bitrate_factor_pct": ["Movie bitrate in % of stock.\nleads to more detail but bigger files. \nThe card must be fast enough to keep up."],
+    "mod:crop_43_mode": ["If the 4:3 crop setting becomes a 1.3x or 1.7x crop\n"],
+    "tab:crash": ["Log of the script if crashed recently.\nFor debugging purposes only.\nOK deletes CRASH.TXT from sd card."],
   };
-  const mono = "`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works.";
-  for (const r of m.tabs.flatMap(t => t.rows || [])) {
-    if (was[r.id]?.includes(r.desc)) r.desc = originalRow(r.id).desc;
-    if (r.looks?.film?.desc === mono) r.looks.film.desc = originalRow(r.id).looks.film.desc;
+  const follow = (key, mine, now) => { if (mine && now && was[key]?.includes(mine.desc)) mine.desc = now.desc; };
+  for (const t of m.tabs) {
+    follow("tab:" + t.id, t, DEFAULT.tabs.find(d => d.id === t.id));
+    for (const r of t.rows || []) {
+      const now = originalRow(r.id);
+      follow(r.id, r, now);
+      for (const set in r.looks || {}) follow(`${r.id}/${set}`, r.looks[set], now?.looks?.[set]);
+    }
   }
   m.menu = DEFAULT.menu;
 }
@@ -199,7 +214,7 @@ function upgrade(m) {
   if (m.menu === "d99be1e2df0d230c") from099b(m);
   if (m.menu === "ec57d39f03e4ec42") from100(m);
   if (m.menu === "cbeae8c83e122d0d") from100b(m);
-  if (["829c2f54181df3aa", "7adf343260e79d1c"].includes(m.menu)) from100c(m);
+  if (["829c2f54181df3aa", "7adf343260e79d1c", "b0ac537c975f0273"].includes(m.menu)) from100c(m);
   return m;
 }
 
