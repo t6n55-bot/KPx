@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "b104de8ace1feb8a",
+ "menu": "bb653c3fc0d1792c",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,

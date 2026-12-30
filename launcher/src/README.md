@@ -11,4 +11,5 @@ Build the preview (needs clang with the WebAssembly target, and lld):
     python3 launcher/src/sim/build_sim.py launcher/menu.wasm
 
 Then bring the addresses and the checksum in `launcher/editor-data.mjs` up to date, run it, and compare with
-`node launcher/editor-check.mjs`. The card's `MENU.KPH` is not built from this folder.
+`node launcher/editor-check.mjs`; `node launcher/nav-check.mjs` checks the moves (UP/DOWN in a ring, the wheels).
+The card's `MENU.KPH`: `python3 launcher/src/build.py`, then into `2-install/KPHB/` of `web/kp-card.zip`.

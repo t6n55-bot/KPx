@@ -250,6 +250,13 @@ __attribute__((export_name("sim_key"))) void sim_key(int k) {
     draw(s_tab, s_sel);
 }
 
+/* n clicks of the rear (1) or front (0) wheel, + to the right (menu.c wheel_keys) */
+__attribute__((export_name("sim_wheel"))) void sim_wheel(int rear, int n) {
+    if (!s_open || bsod || !n) return;
+    wheel_keys(rear, n, &s_tab, &s_sel);
+    draw(s_tab, s_sel);
+}
+
 /* a camera key held (1) or let go (0), for the key tester; ids as kphb_api.h KPHB_KEY_* */
 __attribute__((export_name("sim_hold"))) void sim_hold(uint32_t id, int down) {
     if (id < sizeof(keys)) keys[id] = (uint8_t)(down != 0);
@@ -298,6 +305,8 @@ __attribute__((export_name("sim_click"))) int sim_click(int x, int y) {
 __attribute__((export_name("sim_frame"))) uint32_t *sim_frame(void) { return shown ? shown : frame[0]; }
 /* the theme in use (menu.c THEMES[].cfg) and the selected tab, for the page */
 __attribute__((export_name("sim_tab"))) int sim_tab(void) { return s_tab; }
+/* the selected row, -1 = the tab bar */
+__attribute__((export_name("sim_sel"))) int sim_sel(void) { return s_sel; }
 
 /* the page's theme picker wrote THEME.CFG: read it again and redraw, on the same tab and entry */
 __attribute__((export_name("sim_theme"))) void sim_theme(void) {
