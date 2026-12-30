@@ -3,6 +3,10 @@
 Film looks on the Pentax KP's own Custom Image presets, loaded from the SD card into the camera's memory.
 The firmware is **not flashed or modified**. Firmware **1.31 only**.
 
+![A house behind a flowering oleander with the Fuji F125 / Kodak 2395 look](images/looks/film-04.jpg)
+
+Fuji F125 / Kodak 2395, in the `film` set with 3D LUTs on.
+
 **Easiest: the KPx web page,** [t6n55-bot.github.io/KPx](https://t6n55-bot.github.io/KPx/). It gives you one zip
 for the card. Every file you drop on it is optional and adds looks: the KP firmware 1.31 zip adds the film
 and modern looks; with it, the KF firmware 1.33 zip adds the special looks and Photoshop's 3DLUTs folder adds the
@@ -180,6 +184,8 @@ python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw --out /
 Whether your licence allows converting Photoshop's LUTs for your own camera is for you to check.
 
 ## The film simulations
+
+The manual shows [all looks at a glance](https://t6n55-bot.github.io/KPx/manual/#ch15).
 
 The set `film`, in the order of the camera's Custom Image menu:
 
