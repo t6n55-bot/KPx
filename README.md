@@ -363,8 +363,23 @@ works well. Helpful: what you did, the look set and settings in use, and `KPHB/C
 
 Contributions are very welcome too: looks, mods, fixes, better texts, or tests on your KP. Send a
 [pull request](https://github.com/t6n55-bot/KPx/pulls), or open an issue first to talk about an idea. Please leave out firmware files and other people's LUTs.
+What you contribute is published under this project's licence (GPL-2.0, below).
 
 KPx is provided as is, without warranty.
+
+## Licence
+
+KPx is free software under the [GNU General Public License, version 2](LICENSE) (GPL-2.0): you may use, change and share it. If
+you pass on KPx or a changed version, keep it under GPL-2.0, keep the notices, say what you changed and give the source code too.
+
+Parts from others keep their own notices:
+
+- Launcher, loader, agent and apps: based on [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw), GPL-2.0.
+- 3D LUT method and code: ported from [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License,
+  Copyright (c) 2026 Shaurya Singh. The licence text is in the [manual](https://t6n55-bot.github.io/KPx/manual/#ch14-mit).
+- Launcher font: made from DejaVu Sans Mono Bold, Bitstream Vera licence.
+
+Firmware, Photoshop LUTs and other files you supply are not part of KPx, and this licence does not cover them.
 
 ## Disclaimer
 
