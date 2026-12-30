@@ -3,6 +3,8 @@
 Film looks on the Pentax KP's own Custom Image presets, loaded from the SD card into the camera's memory.
 The firmware is **not flashed or modified**. Firmware **1.31 only**.
 
+See all available film looks [here](https://t6n55-bot.github.io/KPx/manual/#ch15)!
+
 **Version history:** [what changed in each version](VERSION-HISTORY.md).
 
 ![A house behind a flowering oleander with the Fuji F125 / Kodak 2395 look](images/looks/film-04.jpg)
