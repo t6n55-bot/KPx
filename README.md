@@ -325,6 +325,7 @@ the film and menu additions.
 | `tools/build_looks.py` | Builds every look set from your own files (above). |
 | `tools/kplut.py` | `.cube` → KP 3D LUT. |
 | `agent-fast/` | The faster 3D LUT and grain code of the card's `AGENT.KPH`, and its check. |
+| `card-src/` | Source of the other programs on the card: loader, agent, patcher and apps (GPL-2.0). |
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
 | `launcher/src/` | Source of the launcher menu (`menu.c`, GPL-2.0) and of its preview build. |
 | other `tools/*.py` | Modules used by `build_looks.py` and the web page. |
@@ -374,7 +375,8 @@ you pass on KPx or a changed version, keep it under GPL-2.0, keep the notices, s
 
 Parts from others keep their own notices:
 
-- Launcher, loader, agent and apps: based on [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw), GPL-2.0.
+- Launcher, loader, agent and apps: based on [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw), GPL-2.0. Their source is in
+  `launcher/src/`, `card-src/` and `agent-fast/`.
 - 3D LUT method and code: ported from [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License,
   Copyright (c) 2026 Shaurya Singh. The licence text is in the [manual](https://t6n55-bot.github.io/KPx/manual/#ch14-mit).
 - Launcher font: made from DejaVu Sans Mono Bold, Bitstream Vera licence.
