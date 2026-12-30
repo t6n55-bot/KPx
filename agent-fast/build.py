@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Put the faster pixel loops (fastpix.c) into an AGENT.KPH.  Needs clang, ld.lld, llvm-objcopy and llvm-nm (LLVM).
 
-    python3 agent-fast/build.py [IN] [OUT]     IN: AGENT.KPH or kp-card.zip (default web/kp-card.zip)
-                                               OUT: default agent-fast/AGENT.KPH; copy it to KPHB/AGENT.KPH on the card
+    python3 agent-fast/build.py [IN] [OUT]     IN: the agent without them (default agent-fast/AGENT-base.KPH)
+                                               OUT: default agent-fast/AGENT.KPH; it goes into web/kp-card.zip
 
-The agent itself stays as it is. The new code goes behind its memory, and three places in it are changed:
-the first instructions of the LUT loop and of the grain loop (jumps to the new ones), and one call per picture.
+The agent itself stays as it is. The new code goes behind its memory, and five places in it are changed:
+the first instructions of the LUT loop and of the grain loop (jumps to the new ones), one call per picture, and the two calls
+that read the grain settings (the table size is read there too).
 Works with exactly one build of the agent (AGENT_SHA256); for another one the addresses below have to be found again.
 """
 import hashlib
@@ -14,15 +15,16 @@ import struct
 import subprocess
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent
-AGENT_SHA256 = "3140a04b20532982ae45993376afeb18fdf1c470e906553c3d24ad9df4143394"
+AGENT_SHA256 = "0ae036cc13cf15d033c5dcc4fec17531fec1397f7b20a832ef5eeac8dbb5138b"
 BASE = 0x48D00000
-LUT_LOOP, GRAIN_LOOP, BEGIN_CALL, CACHE_SYNC = 0x48D01E4C, 0x48D020A8, 0x48D01C78, 0x48D01E02
-API, LUT_TABLE, GRAIN_ENV = 0x48D0CFE8, 0x48D0CFEC, 0x48D0FAF8
-OLD = {LUT_LOOP: "f04f2de92cd04de2", GRAIN_LOOP: "2de9f04f83b08046", BEGIN_CALL: "00f0c3f8"}
+LUT_LOOP, GRAIN_LOOP, BEGIN_CALL, CACHE_SYNC = 0x48D02028, 0x48D02284, 0x48D01E54, 0x48D01FDE
+GRAIN_LOAD, LOAD_BOOT, LOAD_COMMAND = 0x48D03062, 0x48D09E5A, 0x48D00370
+API, LUT_TABLE, GRAIN_ENV = 0x48D0D6EC, 0x48D0D6F0, 0x48D101FC
+OLD = {LUT_LOOP: "f04f2de92cd04de2", GRAIN_LOOP: "2de9f04f83b08046", BEGIN_CALL: "00f0c3f8",
+       LOAD_BOOT: "f9f702f9", LOAD_COMMAND: "02f077fe"}
 OLD_SYNC = bytes.fromhex("11b3")   # first instruction at CACHE_SYNC (check.py)
 CFLAGS = ["--target=armv7a-none-eabi", "-mcpu=cortex-a9", "-mfpu=none", "-mfloat-abi=soft", "-marm", "-O2", "-fpie",
           "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
@@ -64,7 +66,7 @@ def compile_at(at):
         run(["clang", *CFLAGS, "-c", DIR / "fastpix.c", "-o", t / "f.o"])
         (t / "f.ld").write_text(LD.replace("@AT@", hex(at)))
         run(["ld.lld", "-T", t / "f.ld", f"--defsym=agent_lut={LUT_TABLE:#x}", f"--defsym=agent_env={GRAIN_ENV:#x}",
-             f"--defsym=agent_api={API:#x}", f"--defsym=agent_cache_sync={CACHE_SYNC | 1:#x}", t / "f.o", "-o", t / "f.elf"])
+             f"--defsym=agent_api={API:#x}", f"--defsym=agent_grain_load={GRAIN_LOAD | 1:#x}", f"--defsym=agent_cache_sync={CACHE_SYNC | 1:#x}", t / "f.o", "-o", t / "f.elf"])
         run(["llvm-objcopy", "-O", "binary", "-j", ".text", t / "f.elf", t / "f.bin"])
         code = (t / "f.bin").read_bytes()
         syms = {}
@@ -106,25 +108,20 @@ def patch(agent):
     # called in Thumb state: bx pc; nop -> ARM state at + 4
     put(GRAIN_LOOP, bytes.fromhex("784700bf") + arm_b(GRAIN_LOOP + 4, syms["fast_grain"]))
     put(BEGIN_CALL, thumb_blx(BEGIN_CALL, syms["fast_begin"]))
+    for call in (LOAD_BOOT, LOAD_COMMAND):
+        put(call, thumb_blx(call, syms["fast_settings"]))
     img = img.ljust(at - BASE, b"\0") + code        # the old bss becomes zeros in the file
     hdr[3], hdr[4] = len(img), syms["__bss_end"] - syms["__end"]
     return struct.pack("<8I", *hdr) + img + relocs, syms
-
-
-def read_agent(path):
-    if path.suffix == ".zip":
-        with zipfile.ZipFile(path) as z:
-            return z.read("2-install/KPHB/AGENT.KPH")
-    return path.read_bytes()
 
 
 def main():
     a = sys.argv[1:]
     if any(x.startswith("-") for x in a) or len(a) > 2:
         raise SystemExit(__doc__)
-    src = Path(a[0]) if a else DIR.parent / "web" / "kp-card.zip"
+    src = Path(a[0]) if a else DIR / "AGENT-base.KPH"
     out = Path(a[1]) if len(a) > 1 else DIR / "AGENT.KPH"
-    new, syms = patch(read_agent(src))
+    new, syms = patch(src.read_bytes())
     out.write_bytes(new)
     print(f"Wrote {out}: {len(new)} B, {struct.unpack_from('<I', new, 16)[0]} B bss")
 

@@ -1,0 +1,278 @@
+--- a/agent.c
++++ b/agent.c
+@@ -1045,7 +1045,7 @@
+             if (cnt > 0) { out("ok words "); out_dec((uint32_t)cnt); } else out("err see LOOK.LOG");
+         }
+     } else if (streq(cmd, "style")) {
+-        /* style [stock|film|modern|luts|kf [strength 0..100]]: ok set S pct P; kept in C:\KPHB\STYLE.CFG */
++        /* style [stock|film|films2|modern|luts|kf|custom [strength 0..100]]: ok set S pct P; kept in C:\KPHB\STYLE.CFG */
+         style_cmd(a1, a2);
+     } else if (streq(cmd, "film")) {
+         /* film [reload]: ok on N preset P handled H stock S */
+@@ -2831,20 +2831,71 @@
+ 
+ /* returns the number of words written, or -1 (nothing written) */
+ /* --- Look sets and strength (launcher menu rows, `style`) ---
+- * C:\KPHB\STYLE.CFG = "<set> <strength>\r\n", set = stock | film | modern | luts | kf; no file = film 100 (what a card
+- * without the file always did). film = C:\KPHB\FILMS + LOOK.BIN, modern / luts / kf = their own folder with Pnn.LK / .TN /
++ * C:\KPHB\STYLE.CFG = "<set> <strength>\r\n", set = stock | film | films2 | modern | luts | kf | custom; no file = film 100 (what a card
++ * without the file always did). film = C:\KPHB\FILMS + LOOK.BIN, films2 / modern / luts / kf = their own folder with Pnn.LK / .TN /
+  * .LUT and MATRIX.BIN (kp2 tools/kpsets.py), stock = the camera's own looks. Strength blends every stage from stock:
+  * matrix slots (from FILMS\STOCK.MX), hue sector matrices (from identity), tone table (from FILMS\STOCK.TN) and the
+- * 3D LUT's deltas. A matrix slot is read by the firmware when a preset is selected. */
++ * 3D LUT's deltas. A matrix slot is read by the firmware when a preset is selected.
++ * custom has no files: C:\KPHB\CUSTOM.CFG names a look of the other sets for each preset, twelve words "SPP" by preset id:
++ * S = the set (its place in STYLE_NAME, 0 = the camera's own), PP = the preset the look was built for. No file, or a word
++ * that makes no sense: the film set's look. A look's tone table fits the curve of its own preset; for another one it is
++ * worked out again (tone_table_moved) from both curves in FILMS\CURVES.BIN (12 x 256 u16, tools/kpfilms.py). */
+ #define STYLE_CFG       "C:\\KPHB\\STYLE.CFG"
+-#define STYLE_N         5u
++#define CUSTOM_CFG      "C:\\KPHB\\CUSTOM.CFG"
++#define CURVES_PATH     "C:\\KPHB\\FILMS\\CURVES.BIN"
++#define STYLE_N         7u
++#define STYLE_CUSTOM    6u
+ #define STYLE_STOCK     0u
+ #define STYLE_FILM      1u
+-static const char *const STYLE_NAME[STYLE_N] = { "stock", "film", "modern", "luts", "kf" };
++static const char *const STYLE_NAME[STYLE_N] = { "stock", "film", "modern", "luts", "kf", "films2", "custom" };
+ static const char *const STYLE_DIR[STYLE_N]  = { "", "C:\\KPHB\\FILMS\\", "C:\\KPHB\\MODERN\\", "C:\\KPHB\\LUTS\\",
+-                                                "C:\\KPHB\\KF\\" };
++                                                "C:\\KPHB\\KF\\", "C:\\KPHB\\FILMS2\\", "" };
+ static uint32_t g_style = STYLE_FILM, g_pct = 100u;
++static uint8_t g_custom[12][2];     /* by preset id: set, preset the look was built for */
++
++static void custom_load(void) {
++    char b[64];
++    uint32_t h = 0, size = 0;
++    if (api->file_open(CUSTOM_CFG, KPHB_O_RDONLY, &h)) {
++        api->file_size(h, &size);
++        if (size > sizeof(b)) size = sizeof(b);
++        if (!api->file_read(h, b, size)) size = 0;
++        api->file_close(h);
++    }
++    for (uint32_t i = 0; i < 12u; i++) {
++        uint32_t set = STYLE_FILM, src = i;
++        if (4u * i + 3u <= size) {
++            uint32_t s = (uint32_t)(b[4u * i] - '0'), t = (uint32_t)(b[4u * i + 1u] - '0'), o = (uint32_t)(b[4u * i + 2u] - '0');
++            if (s < STYLE_CUSTOM && t < 2u && o < 10u && 10u * t + o < 12u) { set = s; src = 10u * t + o; }
++        }
++        g_custom[i][0] = (uint8_t)set;
++        g_custom[i][1] = (uint8_t)src;
++    }
++}
++
++static char *style_preset(char *p, uint32_t set, uint32_t id, const char *ext);
++static int file_present(const char *path);
++
++/* custom: is the look chosen for preset i on the card? It has a tone table, a 3D LUT or both */
++static int custom_there(uint32_t i) {
++    char p[40];
++    uint32_t set = g_custom[i][0], id = g_custom[i][1];
++    if (set == STYLE_STOCK) return 0;
++    style_preset(p, set, id, "TN");
++    if (file_present(p)) return 1;
++    style_preset(p, set, id, "LUT");
++    return file_present(p);
++}
+ 
++/* custom: the set and preset whose look preset *id has; any other set: as it is */
++static void style_source(uint32_t *set, uint32_t *id) {
++    if (*set != STYLE_CUSTOM) return;
++    uint32_t i = *id;
++    if (i >= 12u) { *set = STYLE_STOCK; return; }
++    *set = custom_there(i) ? g_custom[i][0] : STYLE_STOCK;
++    *id = g_custom[i][1];
++}
++
+ /* p: 40 bytes. The set's folder + name */
+ static char *style_path(char *p, uint32_t set, const char *name) {
+     int n = 0;
+@@ -2943,6 +2994,30 @@
+  * FILMS\\STOCK.MX, the firmware's own) are written; the value such a slot held before the first write is kept and is
+  * what the strength blends from and what comes back when a set leaves the slot alone. So the patcher's matrix mods
+  * on other slots stay. Without STOCK.MX (a card from before the sets) the film set's LOOK.BIN is applied as it is. */
++static uint32_t g_mx_from[MX_WORDS];
++/* preset id -> its matrix slot; 0xFF: none (Cross Processing takes Vibrant's, Monochrome needs none) */
++static const uint8_t MX_SLOT[12] = { 0, 1, 2, 3, 4, 7, 8, 9, 10, 0xFF, 6, 0xFF };
++
++/* custom: each preset's slot from the matrices of the set its look is from */
++static void custom_matrix(void) {
++    char p[40];
++    uint8_t *to = (uint8_t *)g_mx_set;
++    const uint8_t *from = (const uint8_t *)g_mx_from;
++    for (uint32_t set = STYLE_FILM; set < STYLE_CUSTOM; set++) {
++        int read = 0;
++        for (uint32_t i = 0; i < 12u; i++) {
++            uint32_t a = MX_SLOT[g_custom[i][1]], b = MX_SLOT[i];
++            if (g_custom[i][0] != set || a == 0xFFu || b == 0xFFu || !custom_there(i)) continue;
++            if (!read) {
++                for (uint32_t k = 0; k < MX_WORDS; k++) g_mx_from[k] = g_mx_stock[k];
++                mx_read(set == STYLE_FILM ? LOOK_PATH : style_path(p, set, "MATRIX.BIN"), g_mx_from);
++                read = 1;
++            }
++            for (uint32_t k = 0; k < 18u; k++) to[2u + 18u * b + k] = from[2u + 18u * a + k];
++        }
++    }
++}
++
+ static int16_t g_mx_orig[11][9];
+ static uint32_t g_mx_mask;
+ 
+@@ -2952,6 +3027,7 @@
+         return g_style == STYLE_FILM ? look_apply(LOOK_PATH) : 0;
+     for (uint32_t i = 0; i < MX_WORDS; i++) g_mx_set[i] = g_mx_stock[i];
+     if (g_style == STYLE_FILM) mx_read(LOOK_PATH, g_mx_set);
++    else if (g_style == STYLE_CUSTOM) custom_matrix();
+     else if (g_style != STYLE_STOCK) mx_read(style_path(p, g_style, "MATRIX.BIN"), g_mx_set);
+     const uint8_t *s = (const uint8_t *)g_mx_stock, *t = (const uint8_t *)g_mx_set;
+     init_rw_window();
+@@ -3046,6 +3122,62 @@
+ static int tone_table_file_pct(const char *path, int pct);
+ static int tone_table_file(const char *path) { return tone_table_file_pct(path, 100); }
+ 
++/* A look's tone table (T[C(k)] = W(k), C = the curve of preset `from`) for preset `to`, whose curve is another one: W is
++ * read back at C, then laid out over the other curve as tools/kpfilms.py tone_table does. No divide routine here: the
++ * steps between two points are counted. */
++static uint16_t g_curve[2][256];
++__attribute__((noinline)) static int tone_table_moved(const char *path, uint32_t from, uint32_t to, int pct) {
++    uint32_t h = 0, size = 0;
++    if (!api->file_open(CURVES_PATH, KPHB_O_RDONLY, &h)) return -1;
++    api->file_size(h, &size);
++    int ok = size == 12u * 512u;
++    for (uint32_t i = 0; ok && i < 12u; i++) {          /* in file order, without a seek */
++        ok = api->file_read(h, g_look_buf, 512u);
++        const uint16_t *s = (const uint16_t *)g_look_buf;
++        for (uint32_t c = 0; ok && c < 2u; c++)
++            if (i == (c ? to : from))
++                for (uint32_t k = 0, top = 0; k < 256u; k++) {
++                    if (s[k] > top) top = s[k];
++                    g_curve[c][k] = (uint16_t)(top < TONE_N ? top : TONE_N - 1u);
++                }
++    }
++    api->file_close(h);
++    if (!ok || !api->file_open(path, KPHB_O_RDONLY, &h)) return -1;
++    api->file_size(h, &size);
++    ok = size == TONE_N * 2u;
++    uint16_t *w = g_curve[0];
++    const uint16_t *c = g_curve[1];
++    for (uint32_t done = 0, k = 0; ok && done < TONE_N; done += 2048u) {
++        uint32_t n = TONE_N - done < 2048u ? TONE_N - done : 2048u;
++        ok = api->file_read(h, g_look_buf, 2u * n);
++        const uint16_t *s = (const uint16_t *)g_look_buf;
++        for (; ok && k < 256u && w[k] < done + n; k++) w[k] = s[w[k] - done];
++    }
++    api->file_close(h);
++    if (!ok) return -1;
++    for (uint32_t k = 1; k < 256u; k++) if (w[k] < w[k - 1u]) w[k] = w[k - 1u];
++    if (pct != 100 && !api->file_open("C:\\KPHB\\FILMS\\STOCK.TN", KPHB_O_RDONLY, &h)) return -1;
++    volatile uint16_t *t = tone_rw();
++    uint32_t k = 0, v = w[0], rest = 0;
++    int fresh = 1;
++    for (uint32_t x = 0; ok && x < TONE_N; x++) {
++        const uint16_t *b = (const uint16_t *)g_tn_stock;
++        if (pct != 100 && !(x & 2047u)) ok = api->file_read(h, g_tn_stock, TONE_N - x < 2048u ? 2u * (TONE_N - x) : 4096u);
++        while (k < 254u && c[k + 1u] <= x) { k++; fresh = 1; }
++        uint32_t span = c[k + 1u] - c[k], rise = w[k + 1u] - w[k];
++        if (x >= c[255]) v = w[255];
++        else if (x <= c[k]) { v = w[k]; rest = span / 2u; fresh = 0; }
++        else {
++            if (fresh) { v = w[k]; rest = span / 2u; fresh = 0; }
++            for (rest += rise; rest >= span; rest -= span) v++;
++        }
++        t[x] = (uint16_t)(pct == 100 ? (int)v : blend(b[x & 2047u], (int)v, pct));
++    }
++    if (pct != 100) api->file_close(h);
++    cache_sync_range(TONE_TABLE, TONE_N * 2u);
++    return ok ? 0 : -1;
++}
++
+ /* pct < 100 blends from FILMS\STOCK.TN */
+ static int tone_table_file_pct(const char *path, int pct) {
+     uint32_t h = 0, size = 0, done = 0, hs = 0, ssize = 0;
+@@ -3106,6 +3238,7 @@
+ static void style_boot(void) {
+     char b[24];
+     uint32_t h = 0, size = 0;
++    custom_load();
+     if (!api->file_open(STYLE_CFG, KPHB_O_RDONLY, &h)) return;
+     api->file_size(h, &size);
+     if (size >= sizeof(b)) size = sizeof(b) - 1u;
+@@ -3128,6 +3261,8 @@
+     g_film_boot_t = api->ticks_ms();
+ }
+ 
++static void copy_path(char *p, const char *s) { while ((*p++ = *s++)) { } }
++
+ static void film_tick(void) {
+     if (!g_film_on || g_look_pending) return;          /* boot LOOK.BIN (matrices) first */
+     uint32_t now = api->ticks_ms();
+@@ -3139,17 +3274,26 @@
+     if (id > 99u || (int)id == g_film_last) return;
+     g_film_last = (int)id;
+     char lk[40], tn[40];
+-    int styled = id < 100u && g_style != STYLE_STOCK && g_pct != 0u;
++    uint32_t set = g_style, src = id;
++    style_source(&set, &src);
++    int styled = id < 100u && set != STYLE_STOCK && g_pct != 0u;
+     if (styled) {
+-        style_preset(lk, g_style, id, "LK");
+-        style_preset(tn, g_style, id, "TN");
++        style_preset(lk, set, src, "LK");
++        style_preset(tn, set, src, "TN");
+         styled = file_present(tn);
++        if (src != id) {                /* custom, a look of another preset */
++            if (!styled) {              /* a 3D LUT over that preset's own look */
++                copy_path(lk, FILM_STOCK_LK);
++                copy_path(tn, FILM_STOCK_TN);
++            }
++            styled = file_present(CURVES_PATH);
++        }
+     }
+     if (styled) {
+         look_log("film load id/ms", id, api->ticks_ms());
+         int n = look_apply_pct(lk, (int)g_pct);
+         look_log("film tone id/ms", id, api->ticks_ms());
+-        int t = tone_table_file_pct(tn, (int)g_pct);
++        int t = src == id ? tone_table_file_pct(tn, (int)g_pct) : tone_table_moved(tn, src, id, (int)g_pct);
+         g_film_stock = 0;
+         look_log((n > 0 && t == 0) ? "film preset/words" : "film FAILED preset/words", id, (uint32_t)n);
+     } else if (!g_film_stock) {
+@@ -3465,7 +3609,7 @@
+     g_lut_boot_t = api->ticks_ms();
+     g_lut_master = !file_present(LUT_OFF_PATH);
+     /* a LUT in any set: the hook is patched now (I-cache), whichever set is chosen */
+-    for (uint32_t set = STYLE_FILM; set < STYLE_N && !g_lut_presets; set++)
++    for (uint32_t set = STYLE_FILM; set < STYLE_CUSTOM && !g_lut_presets; set++)
+         for (uint32_t id = 0; id < 12u && !g_lut_presets; id++) g_lut_presets = file_present(style_preset(p, set, id, "LUT"));
+     g_lut_global = lut_load(LUT_PATH) == 0;
+     if (grain_load()) lut_install();   /* grain shares the hook */
+@@ -3488,8 +3632,10 @@
+     g_lut_last = (int)id;
+     char p[40];
+     int rc = -1;
+-    if (g_style != STYLE_STOCK && g_pct != 0u) {
+-        style_preset(p, g_style, id, "LUT");
++    uint32_t set = g_style, src = id;
++    style_source(&set, &src);
++    if (set != STYLE_STOCK && g_pct != 0u) {
++        style_preset(p, set, src, "LUT");
+         if (file_present(p)) rc = lut_load(p);
+         else if (g_lut_global && g_style == STYLE_FILM) rc = lut_load(LUT_PATH);
+     }
+@@ -3560,6 +3706,7 @@
+ static void exif_read_film(uint32_t set, uint32_t id) {
+     g_exif_film[0] = 0;
+     g_exif_lut_only = 0;
++    style_source(&set, &id);
+     if (set == STYLE_STOCK || id >= 12u) return;
+     char p[40];
+     const char *path = set == STYLE_FILM ? "C:\\KPHB\\FILMS.TXT" : style_path(p, set, "FILMS.TXT");
+@@ -3707,6 +3854,8 @@
+     if (set == STYLE_N || (*a2 && (!number(a2, &pct) || pct > 100u))) { out("err arg"); return; }
+     g_style = set;
+     g_pct = pct;
++    custom_load();
++    g_exif_key = -1;
+     char b[24];
+     int n = 0;
+     for (const char *q = STYLE_NAME[set]; *q; q++) b[n++] = *q;

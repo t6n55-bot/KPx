@@ -1,16 +1,22 @@
 /* Faster pixel loops for the KPx agent (AGENT.KPH): the 3D LUT pass and the film grain. Drop-in replacements for the
- * agent's own two functions, with the same arguments and, byte for byte, the same output. build.py links this file
- * behind the agent's image and turns the first instruction of each old function into a jump to the new one.
+ * agent's own two functions, with the same arguments. build.py links this file behind the agent's image and turns the
+ * first instruction of each old function into a jump to the new one.
  *
  * Integer only: no VFP and no NEON, since the camera's still task may run with the VFP off. No relocations: every
  * address is taken relative to the PC, because the loader moves the agent in memory.
  *
  * LUT: the old loop interpolates the table again for every pixel pair whose colour differs from the pair before it. Here
- * each colour (y, cb, cr) is interpolated once and its three corrections are kept in a table of all 2^24 colours (64 MB
- * of the firmware's IMAGE pool, taken at the first graded picture; without the memory every pair is interpolated, as
- * before). The table fills as colours come up and stays for the next pictures, until another LUT is loaded.
- * Grain: the old loop does a table read, a multiplication and a clamp per pixel. Here all 256 x 256 cases (luma, noise)
- * of a strength are worked out once per power-on and then only read.
+ * each colour (y, cb, cr) is interpolated once and its three corrections are kept in a table of colours, which fills as
+ * colours come up and stays for the next pictures, until another LUT is loaded. KPHB\LUTSIZE.CFG (the launcher's "LUT quality")
+ * says how large it is; the memory comes from the firmware's IMAGE pool at the first graded picture:
+ *   fast      4 MB, 2^20 colours: y in full, 6 bits each of cb, cr
+ *   balanced 16 MB, 2^22 colours: y in full, 7 bits each of cb, cr; also without the file
+ *   precise  64 MB, 2^24 colours: all; the picture is byte for byte that of the old loop
+ * A colour that shares its place is rounded to the middle of the cell. Without the memory every pair is interpolated.
+ * With grain on, rows get the LUT 8 at a time, so that the two tables take turns in the cache less often.
+ * Grain: the old loop does a table read, a multiplication and a clamp per pixel. Here all cases (256 lumas, 64 steps of noise)
+ * of a strength are worked out once per power-on and then only read: 16 KB, which fits into the L1 cache. Pixels differ
+ * from the old loop's by 1 at most.
  */
 #include <stdint.h>
 #include <arm_acle.h>
@@ -23,16 +29,39 @@
 /* In the agent's own image (addresses set by build.py) */
 extern HIDDEN const uint32_t agent_lut[];     /* 17 x 9 x 9 vertices, 2 words each: y | cb << 16, cr (0.5 LSB, + 128) */
 extern HIDDEN const int16_t agent_env[];      /* grain strength by luma: 256 for weak, 256 for strong */
-extern HIDDEN const uint32_t *const agent_api; /* kphb_api_t; word 6 = alloc(size) */
+extern HIDDEN const uint32_t *const agent_api; /* kphb_api_t; its words: */
+enum { API_ALLOC = 6, API_FREE = 7, API_OPEN = 8, API_CLOSE = 9, API_READ = 10, API_SIZE = 13 };
+extern HIDDEN const uint8_t agent_grain_load[];   /* Thumb code: reads GRAIN.CFG, -> 1 when a preset has grain */
 extern HIDDEN const uint8_t agent_cache_sync[];   /* Thumb code: (addr, len); the symbol has bit 0 set */
 
 #define LUT_WORDS (17u * 9u * 9u * 2u + 1u)   /* the vertices and, behind them, the agent's cb/cr order flag */
-#define COLOURS (1u << 24)
+enum { BALANCED, FAST, PRECISE };             /* 0 = without a choice */
+#define BAND 8
+
+static inline __attribute__((always_inline)) uint32_t colours_of(uint32_t size) {
+    return size == PRECISE ? 1u << 24 : size == FAST ? 1u << 20 : 1u << 22;
+}
+/* cc: the two chroma bytes; bits above them are left out */
+static inline __attribute__((always_inline)) uint32_t colour_at(uint32_t size, uint32_t y, uint32_t cc) {
+    return size == PRECISE ? (cc & 0xFFFFu) << 8 | y
+         : size == FAST ? y | (cc & 0xFCu) << 6 | (cc & 0xFC00u) << 4
+                        : y | (cc & 0xFEu) << 7 | (cc & 0xFE00u) << 6;
+}
+/* of the cell that a colour shares */
+static uint32_t middle(uint32_t size, uint32_t cc) {
+    return size == PRECISE ? cc : size == FAST ? (cc & 0xFCFCu) | 0x0202u : (cc & 0xFEFEu) | 0x0101u;
+}
 #define EMPTY 0x80000000u                    /* never a result: its two y bytes differ */
 
-HIDDEN uint32_t *colours;                    /* by y | c[0] << 8 | c[1] << 16 */
+HIDDEN volatile uint32_t want_size;          /* the choice; read from the card in the agent's own task */
+HIDDEN uint32_t *colours;                    /* by colour_at(colours_size, y, c[0] | c[1] << 8) */
+HIDDEN uint32_t colours_size;
 HIDDEN uint32_t lut_copy[LUT_WORDS];         /* the LUT that `colours` belongs to */
-HIDDEN uint8_t grain_out[2][65536] __attribute__((aligned(32)));
+#define GRAIN_DROP 2      /* low bits of the noise that the grain table leaves out */
+#define GRAIN_BITS (8 - GRAIN_DROP)
+#define GRAIN_MASK ((0xFFu >> GRAIN_DROP) * 0x00010001u)
+#define GRAIN_AT(p, g) ((uint32_t)(p) << GRAIN_BITS | (uint32_t)(g) >> GRAIN_DROP)
+HIDDEN uint8_t grain_out[2][256u << GRAIN_BITS] __attribute__((aligned(32)));
 HIDDEN uint32_t grain_ready[2];
 
 #define PRE 128   /* bytes to prefetch ahead */
@@ -65,8 +94,9 @@ __attribute__((noinline)) static uint32_t lut_eval(uint32_t y, uint32_t cb, uint
 
 /* The corrections for one colour, from the table if there is one. cc: the two chroma bytes as in the picture */
 __attribute__((noinline)) static uint32_t colour(uint32_t y, uint32_t cc, uint32_t swap) {
-    uint32_t *e = colours ? colours + (cc << 8) + y : 0;
+    uint32_t *e = colours ? colours + colour_at(colours_size, y, cc) : 0;
     if (e && *e != EMPTY) return *e;
+    if (e) cc = middle(colours_size, cc);
     uint32_t c0 = cc & 0xFFu, c1 = cc >> 8, d;
     if (!swap) {
         d = lut_eval(y, c0, c1);
@@ -90,10 +120,12 @@ __attribute__((noinline)) static void lut_pairs(uint8_t *py, uint8_t *pc, uint8_
     }
 }
 
-/* One picture (or one row) of 4:2:2 in place. c: cb, cr pairs, or cr, cb with `swap` */
-__attribute__((used)) void fast_lut(uint8_t *y, uint8_t *c, uint32_t w, int32_t h, uint32_t ystride, uint32_t cstride,
-                                    uint32_t swap) {
-    uint32_t *const t = colours;
+/* The luma plane of the picture being graded, and how far the LUT is done. One task grades, one picture at a time */
+HIDDEN uintptr_t band_begin, band_end, band_done;
+
+/* The rows with one size of table: each size gets its own loop. t = 0: no table */
+static inline __attribute__((always_inline)) void rows(uint32_t size, uint32_t *const t, uint8_t *y, uint8_t *c, uint32_t w,
+                                                       int32_t h, uint32_t ystride, uint32_t cstride, uint32_t swap) {
     uint32_t ones = 0x00010001u;
     __asm__("" : "+r"(ones));   /* keep it in a register */
     for (; h > 0; h--, y += ystride, c += cstride) {
@@ -108,8 +140,7 @@ __attribute__((used)) void fast_lut(uint8_t *y, uint8_t *c, uint32_t w, int32_t 
             do {   /* two pairs, a and b; the halves of a word are a (low) and b (high) */
                 uint32_t yw = *(const uint32_t *)py, cw = *(const uint32_t *)pc;
                 uint32_t y0 = __uxtb16(yw), y1 = __uxtb16(__ror(yw, 8)), s = y0 + y1 + ones;
-                uint32_t *ea = t + ((cw & 0xFFFFu) << 8), *eb = t + (cw >> 16 << 8);
-                uint32_t a = ea[s >> 1 & 0xFFu], b = eb[s >> 17];
+                uint32_t a = t[colour_at(size, s >> 1 & 0xFFu, cw)], b = t[colour_at(size, s >> 17, cw >> 16)];
                 if (__builtin_expect(a == EMPTY || b == EMPTY, 0)) {
                     a = colour(s >> 1 & 0xFFu, cw & 0xFFFFu, swap);
                     b = colour(s >> 17, cw >> 16, swap);
@@ -130,19 +161,60 @@ __attribute__((used)) void fast_lut(uint8_t *y, uint8_t *c, uint32_t w, int32_t 
     }
 }
 
+/* One picture (or one row) of 4:2:2 in place. c: cb, cr pairs, or cr, cb with `swap` */
+__attribute__((used)) void fast_lut(uint8_t *y, uint8_t *c, uint32_t w, int32_t h, uint32_t ystride, uint32_t cstride,
+                                    uint32_t swap) {
+    uintptr_t at = (uintptr_t)y;
+    if (h == 1 && at >= band_begin && at < band_end) {     /* the agent goes row by row: there is grain */
+        if (at < band_done) return;
+        while (h < BAND && (uint32_t)h * ystride < band_end - at) h++;
+        band_done = at + (uint32_t)h * ystride;
+    }
+    if (colours_size == PRECISE) rows(PRECISE, colours, y, c, w, h, ystride, cstride, swap);
+    else if (colours_size == FAST) rows(FAST, colours, y, c, w, h, ystride, cstride, swap);
+    else rows(BALANCED, colours, y, c, w, h, ystride, cstride, swap);
+}
+
+/* In place of the agent's grain_load, which it calls at power-on and for `grain reload`, in a task that may use files: the
+ * table size first, then what was asked. The size is taken by the next picture (fast_begin). */
+__attribute__((used)) int fast_settings(void) {
+    static const char PATH[] = "C:\\KPHB\\LUTSIZE.CFG";
+    const uint32_t *api = agent_api;
+    uint32_t h = 0, n = 0, word = 0;
+    if (((int (*)(const char *, int, uint32_t *))(uintptr_t)api[API_OPEN])(PATH, 1, &h)) {
+        ((int (*)(uint32_t, uint32_t *))(uintptr_t)api[API_SIZE])(h, &n);
+        if (n > 4u) n = 4u;
+        if (n) ((int (*)(uint32_t, void *, uint32_t))(uintptr_t)api[API_READ])(h, &word, n);
+        ((int (*)(uint32_t))(uintptr_t)api[API_CLOSE])(h);
+    }
+    uint32_t first = word & 0xFFu;      /* of fast, balanced, precise */
+    want_size = first == 'f' ? FAST : first == 'p' ? PRECISE : BALANCED;
+    uintptr_t f = (uintptr_t)agent_grain_load;
+    __asm__("" : "+r"(f));
+    return ((int (*)(void))f)();
+}
+
 /* The agent calls its cache maintenance on the luma plane once per picture, before the first row: get the colour table
- * ready there (with another LUT than last time it is emptied), then do what was asked. Also runs for pictures with
+ * ready there (with another LUT than last time it is emptied, with another size it is a new one), then do what was asked. Also runs for pictures with
  * grain only; then the LUT is the same as last time, or none is loaded, and nothing happens. */
 __attribute__((used)) void fast_begin(uint32_t addr, uint32_t len) {
+    band_begin = band_done = addr;
+    band_end = addr + len;
+    uint32_t size = want_size;
+    if (size != colours_size) {             /* another size: give the old table back first */
+        if (colours) ((void (*)(void *))(uintptr_t)agent_api[API_FREE])(colours);
+        colours = 0;
+        colours_size = size;
+    }
     uint32_t same = colours != 0;
     if (!same && !(agent_lut[0] | agent_lut[1])) same = 2;   /* no LUT loaded yet: take no memory */
     for (uint32_t i = 0; same == 1u && i < LUT_WORDS; i++) same = lut_copy[i] == agent_lut[i];
     if (!same) {
         uint32_t *t = colours;
-        if (!t) t = ((uint32_t *(*)(uint32_t))(uintptr_t)agent_api[6])(COLOURS * 4u);
+        if (!t) t = ((uint32_t *(*)(uint32_t))(uintptr_t)agent_api[API_ALLOC])(colours_of(size) * 4u);
         if (t) {
             for (uint32_t i = 0; i < LUT_WORDS; i++) lut_copy[i] = agent_lut[i];
-            for (uint32_t *p = t, *end = t + COLOURS; p < end; p += 8)
+            for (uint32_t *p = t, *end = t + colours_of(size); p < end; p += 8)
                 p[0] = p[1] = p[2] = p[3] = p[4] = p[5] = p[6] = p[7] = EMPTY;
             colours = t;
         }
@@ -156,7 +228,10 @@ __attribute__((noinline)) static void grain_build(uint32_t k) {
     uint8_t *o = grain_out[k];
     for (uint32_t p = 0; p < 256u; p++) {
         int32_t e = agent_env[k * 256u + p];
-        for (uint32_t g = 0; g < 256u; g++) *o++ = (uint8_t)__usat((int32_t)p + ((e * (int8_t)g + 512) >> 10), 8);
+        for (uint32_t g = 0; g < 256u; g += 1u << GRAIN_DROP) {
+            int32_t twice = 2 * (int8_t)g + (1 << GRAIN_DROP) - 1;   /* the middle of the noise values that share this entry */
+            *o++ = (uint8_t)__usat((int32_t)p + ((e * twice + 1024) >> 11), 8);
+        }
     }
     __asm__ volatile("dmb ish" ::: "memory");
     grain_ready[k] = 1;
@@ -180,9 +255,9 @@ static inline __attribute__((always_inline)) void grain_words(uint8_t *px, const
                 g4 = lo | g4 << (32u - sh);
                 lo = next;
             }
-            /* (luma << 8 | noise) of pixels 0, 2 and of 1, 3 */
-            uint32_t a = (p4 & mask) << 8 | (g4 & mask);
-            uint32_t b = (p4 & ~mask) | (g4 >> 8 & mask);
+            /* (luma << 8 | noise) of pixels 0, 2 and of 1, 3; without the low bits of the noise */
+            uint32_t a = (p4 & mask) << GRAIN_BITS | (g4 >> GRAIN_DROP & GRAIN_MASK);
+            uint32_t b = (p4 & ~mask) >> GRAIN_DROP | (g4 >> (8 + GRAIN_DROP) & GRAIN_MASK);
             uint32_t o = t[a & 0xFFFFu];
             o |= (uint32_t)t[a >> 16] << 16;
             o |= (uint32_t)t[b & 0xFFFFu] << 8;
@@ -214,13 +289,13 @@ __attribute__((used)) void fast_grain(uint8_t *px, uint32_t w, uint32_t row, con
             const uint8_t *q = g + s;
             n -= run;
             s = 0;
-            for (; run && ((uintptr_t)px & 3u); run--, px++, q++) *px = t[(uint32_t)*px << 8 | *q];
+            for (; run && ((uintptr_t)px & 3u); run--, px++, q++) *px = t[GRAIN_AT(*px, *q)];
             uint32_t words = run >> 2, off = (uintptr_t)q & 3u;
             if (off) grain_words(px, q, words, off, t, mask, end);
             else grain_words(px, q, words, 0, t, mask, end);
             px += words * 4u;
             q += words * 4u;
-            for (run &= 3u; run; run--, px++, q++) *px = t[(uint32_t)*px << 8 | *q];
+            for (run &= 3u; run; run--, px++, q++) *px = t[GRAIN_AT(*px, *q)];
         }
     }
 }

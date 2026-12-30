@@ -69,7 +69,7 @@
 </head>
 <body>
 
-<h1>KP<em>x</em><br><span class="small" style="display:block;font-size:clamp(.66rem,1.95vw,1.8rem);line-height:1.3;letter-spacing:0;font-weight:500;margin:.3em 0 .4em">(for KP firmware version 1.31 only!)</span><span class="small" style="font-size:.25em;letter-spacing:0">v0.95</span></h1>
+<h1>KP<em>x</em><br><span class="small" style="display:block;font-size:clamp(.66rem,1.95vw,1.8rem);line-height:1.3;letter-spacing:0;font-weight:500;margin:.3em 0 .4em">(for KP firmware version 1.31 only!)</span><span class="small" style="font-size:.25em;letter-spacing:0">v1.00</span></h1>
 
 <label id="drop" class="big">
   Drop files here
@@ -79,7 +79,7 @@
 
 <ul class="feat big" style="font-size:clamp(1.6rem,4.2vw,3.6rem)">
   <li class="on"><b>Launcher</b><span>always included, with the camera's own looks</span></li>
-  <li id="f-kp"><b>Film + Modern</b><span id="s-kp">add the
+  <li id="f-kp"><b>Film, Films 2 + Modern</b><span id="s-kp">add the
     <a href="https://www.ricoh-imaging.co.jp/english/support/digital/kp.html" target="_blank" rel="noopener">KP firmware 1.31</a>: enables the looks from the
     <a href="https://github.com/shaunsingh/sigma-dp2m-cfw" target="_blank" rel="noopener">Sigma Merrill Custom Firmware</a></span></li>
   <li id="f-kf"><b>Special looks</b><span id="s-kf">add the
@@ -150,6 +150,7 @@
           <li>Pick a Custom Image preset. Each preset now carries its own look; the <b>looks</b> tab in KPx lists
             which look sits on which preset.</li>
           <li>In KPx: LEFT/RIGHT picks a tab, DOWN selects the entries, OK switches, LEFT/RIGHT changes a value.
+            The front wheel works as UP/DOWN, the rear wheel as LEFT/RIGHT.
             Settings are saved at once.</li>
           <li>To have KPx open by itself after power-on, switch <b>Auto launch</b> on in its settings tab (off by
             default).</li>
@@ -213,7 +214,7 @@
       the card stay, and a look is baked into the JPEGs you take with it.</li>
     <li>While the card's agent runs, plugging in USB lets the connected computer read and write the camera's memory. Do
       not connect it to a computer you do not trust.</li>
-    <li>Charge the battery. Any SD card with about 2 MB free will do; your photos can stay on it.</li>
+    <li>Charge the battery. Any SD card with about 16 MB free will do; your photos can stay on it.</li>
     <li><b>Your files stay on your computer.</b> The build runs in this browser tab. It downloads the Python runtime
       (Pyodide, from jsDelivr) and the film data of the MIT-licensed
       <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">sigma-dp2m-cfw</a> project (from GitHub); your firmware and

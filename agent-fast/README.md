@@ -1,41 +1,47 @@
 # Faster 3D LUT and grain
 
-A test build of the card's agent (`KPHB/AGENT.KPH`) with new pixel loops. **Not tried on a camera yet**, and not in the
-card zip or on the web page. Nothing is flashed: without this file on the card the camera is as before.
+The pixel loops of the card's agent (`KPHB/AGENT.KPH`), which put the 3D LUT and the film grain on a still. `build.py`
+adds them to `AGENT-base.KPH`; the result is in `web/kp-card.zip`. Nothing is flashed.
 
     python3 agent-fast/build.py            # needs LLVM (clang, lld); writes agent-fast/AGENT.KPH
     python3 agent-fast/check.py            # needs: pip install unicorn numpy
 
-Keep the old `KPHB/AGENT.KPH`, copy the new one in its place, restart the camera. To go back, copy the old one back.
+`AGENT-base.KPH` is the agent of KPx 0.95 with `looks.patch`: it knows the look sets *films 2* (`KPHB/FILMS2`) and *custom*
+(`KPHB/CUSTOM.CFG`: a look of any set for each preset). For *custom* it puts the look's colour matrix on the preset's own, and
+fits the look's tone table to the preset's tone curve (`KPHB/FILMS/CURVES.BIN`, written by `tools/build_looks.py`). Apply the patch to its source and build it as before. `build.py` works with that one build of the agent only
+and checks its SHA-256.
 
-## What was slow, what is new
+## What it does
 
-| | Before | Now |
+| | KPx 0.95 | Now |
 |---|---|---|
-| 3D LUT | Every pixel pair whose colour differs from the one before is interpolated | Each colour is interpolated once, then read from a table (64 MB of RAM, filled as colours come up) |
-| Grain | Table read, multiplication and clamp per pixel | One table read per pixel, four pixels at a time |
-| Instructions per pixel, LUT | 56 | 12 (57 for a colour seen for the first time) |
-| Instructions per pixel, grain | 11 | 7 |
+| 3D LUT | Every pixel pair whose colour differs from the one before is interpolated | Each colour is interpolated once, then read from a table that fills up as colours come |
+| Grain | 256 noise steps; table read, multiplication and clamp per pixel | 64 noise steps in a 16 KB table; one table read per pixel |
+| Order | The whole picture gets the LUT, then the grain | Eight rows at a time get both |
 
-`check.py` runs the old and the new code in an ARM emulator, with the agent moved in memory as the loader does it. The
-pictures are the same, byte for byte, for the loops and for the agent's whole function for a still.
+## LUT quality
 
-**The time on the camera is not measured.** Instructions are not seconds: the table is large and its reads often miss the
-cache, more so in noisy high-ISO pictures. The first picture after a change of LUT also has to empty the table. The
-agent's own `lut bench` uses random colours, the worst case for the table; time real photos instead.
+The launcher's **LUT quality** is the size of the colour table. Brightness is always kept in full; the blue and red
+differences are rounded in the two smaller tables. The launcher writes the choice to `KPHB/LUTSIZE.CFG`; the agent reads it
+at the start and when the setting changes. No file, or anything else in it, means *balanced*.
 
-If the 64 MB cannot be had, every pair is interpolated as before. On the KP, 316 MB in one piece were free in live view
-and a still needs about 57 MB (notes of [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw)).
+| Value | Table | Blue and red difference | Off by at most |
+|---|---|---|---|
+| fast | 4 MB | 6 bits each | 4 levels of 255 |
+| balanced | 16 MB | 7 bits each | 2 levels |
+| precise | 64 MB | 8 bits each | exact |
 
-`build.py` works with one build of the agent only and checks its SHA-256. With the agent's source at hand, move
-`fast_lut` and `fast_grain` in there instead.
+*fast* has not been tried on a camera yet. If the memory for the table cannot be had, every pair is interpolated as before.
 
-## Kolmogorov-Arnold network (KAN) instead of the 3D LUT?
+The smaller grain table changes brightness by 1 level of 255 at most. Strength and size of the grain stay the same.
 
-As software: no. Four branches need 32 table reads and 128 multiplications per pixel, more than the interpolation.
+## The check
 
-As hardware: possible, speed unknown. The method was drawn up for the K10D's RESCON unit, whose addresses do not exist on the KP. But the
-KP has an image unit with matrices and six curve tables. What is known about it, how close a KAN gets to the KPx LUTs, and what has to
-be tested on a camera: [KAN-IIP.md](KAN-IIP.md).
+`check.py` runs the old and the new code in an ARM emulator, with the agent moved in memory as the loader does it. *precise*
+must equal the old loop byte for byte; *balanced* and *fast* must equal the same rounding done in numpy. It also covers the
+switch between the sizes, the setting file, a still without memory for the table, and the tone tables of *custom* (against
+`tools/kpfilms.py`). `check.py fast` runs one part (`none`, `balanced`, `fast`, `precise`, `custom`, `other`).
 
 GPL-2.0, like the agent.
+
+Created and maintained with the help of agentic ai coding tools.
