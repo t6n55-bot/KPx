@@ -53,7 +53,7 @@ the same menu program as on the camera, with every tab, entry and theme.
     shortened to fit. A print paper that is not the film's default is named after the film (*Portra 400/Crystal*).
 - While the card's agent runs, plugging in USB switches the camera to a mode in which the connected computer can
   read and write the camera's memory. Do not connect it to a computer you do not trust.
-- Charge the battery. Any SD card with about 16 MB free will do; your photos can stay on it.
+- Charge the battery. Any SD card will do, with about 16 MB free on cards up to 32 GB, about 40 MB on larger ones; your photos can stay on it.
 
 ## Install
 
