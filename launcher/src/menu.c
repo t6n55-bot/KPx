@@ -1005,7 +1005,7 @@ static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"fast", "balanced", "pre
 static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"fast", "balanced", "precise"};
 static const char *const LUTSIZE_HELP[N_LUTSIZE] = {
     "\001Fast\001: rounds colours the most, for the shortest wait after a shot.\nSmooth skies can show faint bands.",
-    "\001Balanced\001: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.",
+    "\001Balanced\001: rounds colours a little, \nadds circa 2.5 s per shot processing time.",
     "\001Precise\001: every colour exact.\nadds circa 3 s per shot."};
 static uint8_t lut_size = LUTSIZE_DEFAULT;
 
@@ -1720,7 +1720,7 @@ static const look_desc_t LOOK_DESC[] = {
     {"Kodachrome", 0, "\n\001Classic slide film:\001\nrich reds, deep blues, dense shadows."},
     {"Ektar", 0, "\001Fine-grain colour negative:\001\nvery saturated, vivid and crisp."},
     {"Provia", 0, "\001Neutral slide film:\001\n accurate colour, clean contrast, clear skies."},
-    {"Tri-X", 0, "\001Classic black and white\001 on grade 3 paper. \nFilter Effect (yellow, orange, red) still works."},
+    {"Tri-X", 0, "\n\001Classic black and white\001 on \001grade 3 paper\001. \nColour filters (yellow, orange, red, etc.) still work."},
     {"Vision3 250D", "2383", "\n\001Daylight movie\001 negative on a cinema print: clean colour, deep blacks, soft highlights."},
     {"Vision3 250D", 0, "\n\001Daylight movie\001 negative: clean colour, soft highlights."},
     {"Ektachrome X-pro", 0, "\n\001Slide film in the wrong chemistry:\001\npurple shadows, pale green highlights. Each shot can differ."},
@@ -1860,14 +1860,14 @@ static int row_help(const row_t *rw, int max) {
     case R_STRENGTH:
         put_s(line, "How much of the look is applied on top of the camera's own look.");
         break;
-    case R_EXIF: put_s(line, "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use."); break;
-    case R_LUT: put_s(line, "Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!"); break;
+    case R_EXIF: put_s(line, "Saves look, strength and grain in Artist or Copyright field in the image files data.\nOff if both fields are in use."); break;
+    case R_LUT: put_s(line, "Apply advanced film grading using\n3D Look Up Tables.\nadds ca. 2.5 s per shot in processing time.\n\001Not supported by all looks!\001"); break;
     case R_LUTSIZE:
         p = put_s(line, LUTSIZE_HELP[lut_size]);
-        add_note(line, p, "Only with 3D LUTs on and a \0013D LUT\001 look.", max);
+        add_note(line, p, "Needs 3D LUTs to be on and a \0013D LUT\001 look.", max);
         break;
     case R_CUSTOM:
-        put_s(line, "Your own look for each Custom Image preset, from all looks on this card. Used by the look set \001custom\001, with the strength, paper and grain set in looks.");
+        put_s(line, "\001customisable look set selection.\001\nchoose from all looks on this card.\nUsed by the \001custom\001 look set, with strength, paper and grain set in looks.");
         break;
     case R_BACK: put_s(line, page == PAGE_CUSTOM ? "Back to the settings." : "Back to the presets, the look stays as it was."); break;
     case R_CUST:
@@ -1920,7 +1920,7 @@ static int row_help(const row_t *rw, int max) {
         put_s(line, "The colour theme for the KPx menu:\nelectric mint, baby pink, plasma blue, signal yellow, midnight, or mixed.");
         break;
     case R_MASTER:
-        put_s(line, "automatically apply the activated mods at power-on. \n\n");
+        put_s(line, "automatically activate selected mods.\n\n");
         break;
     case R_AUTO:
         put_s(line, "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.");
@@ -1929,7 +1929,7 @@ static int row_help(const row_t *rw, int max) {
         put_s(put_s(put_s(line, "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n"), HK_LONG[hotkey]), ". Works at once.");
         break;
     case R_USB:
-        put_s(line, "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP.");
+        put_s(line, "how the camera deals with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both. \npress OK to connect now via PTP.");
         break;
     case R_DEBUG:
         put_s(line, "The red DebugMode label on the screen. Applies after a restart, with mods at boot.");

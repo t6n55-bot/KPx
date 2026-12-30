@@ -154,6 +154,24 @@ function from100(m) {
 function from100b(m) {
   const looks = m.tabs.find(t => t.id === "looks"), now = DEFAULT.tabs.find(t => t.id === "looks").desc;
   if (looks?.desc) looks.desc = looks.desc.replace(" Looks marked with `*` need 3D LUTs enabled.", now.slice(now.indexOf("\n`*`")));
+  m.menu = "829c2f54181df3aa";                   // from100c goes on
+}
+
+/** a file made for the first launchers of KPx 1.00, in place: help texts that were still the launcher's follow it, the others stay */
+function from100c(m) {
+  const was = {
+    luts: ["Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!"],
+    lutsize: ["`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look."],
+    customset: ["Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks."],
+    exif: ["Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use."],
+    boot: ["automatically apply the activated mods at power-on. \n\n"],
+    usb: ["USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.", "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP."],
+  };
+  const mono = "`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works.";
+  for (const r of m.tabs.flatMap(t => t.rows || [])) {
+    if (was[r.id]?.includes(r.desc)) r.desc = originalRow(r.id).desc;
+    if (r.looks?.film?.desc === mono) r.looks.film.desc = originalRow(r.id).looks.film.desc;
+  }
   m.menu = DEFAULT.menu;
 }
 
@@ -181,6 +199,7 @@ function upgrade(m) {
   if (m.menu === "d99be1e2df0d230c") from099b(m);
   if (m.menu === "ec57d39f03e4ec42") from100(m);
   if (m.menu === "cbeae8c83e122d0d") from100b(m);
+  if (["829c2f54181df3aa", "7adf343260e79d1c"].includes(m.menu)) from100c(m);
   return m;
 }
 

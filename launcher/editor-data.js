@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "7adf343260e79d1c",
+ "menu": "b0ac537c975f0273",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -557,7 +557,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Tri-X 400 / grade 3 paper",
-       "desc": "`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works.",
+       "desc": "\n`Classic black and white` on `grade 3 paper`. \nColour filters (yellow, orange, red, etc.) still work.",
        "lut": ""
       },
       "films2": {
@@ -620,7 +620,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "3D LUTs",
-     "desc": "Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!",
+     "desc": "Apply advanced film grading using\n3D Look Up Tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`",
      "check": true,
      "value": {
       "word": "on"
@@ -631,7 +631,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "LUT quality",
-     "desc": "`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look.",
+     "desc": "`Balanced`: rounds colours a little, \nadds circa 2.5 s per shot processing time.\nNeeds 3D LUTs to be on and a `3D LUT` look.",
      "value": {
       "options": [
        "fast",
@@ -646,7 +646,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Custom look set",
-     "desc": "Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks.",
+     "desc": "`customisable look set selection.`\nchoose from all looks on this card.\nUsed by the `custom` look set, with strength, paper and grain set in looks.",
      "value": {
       "options": [
        "edit"
@@ -659,7 +659,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Look in EXIF",
-     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files EXIF data. Off if both fields are in use.",
+     "desc": "Saves look, strength and grain in Artist or Copyright field in the image files data.\nOff if both fields are in use.",
      "check": true,
      "value": {
       "word": "on"
@@ -675,7 +675,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "Mods at boot",
-     "desc": "automatically apply the activated mods at power-on. \n\n",
+     "desc": "automatically activate selected mods.\n\n",
      "check": false,
      "value": {
       "word": "off"
@@ -698,7 +698,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "USB",
-     "desc": "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP.",
+     "desc": "how the camera deals with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both. \npress OK to connect now via PTP.",
      "tag": "restart",
      "value": {
       "options": [
