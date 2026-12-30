@@ -520,6 +520,7 @@ It shows the error record, which is also saved on the card as <i>KPHB/CRASH.TXT<
 </section><section id="ch06" class="chap"><h1><span class="tab">LOOKS</span>Looks</h1>
 <p class="lead">KPx puts its looks on the camera's own Custom Image presets. You pick a look the way you always pick a
 Custom Image; the launcher's looks tab decides which set of looks the presets carry, and how strongly.</p>
+<p>Every look, set by set, with its character and where it comes from: <a href="#ch11">Film Guide</a>.</p>
 
 <h2 id="ch06-how">How looks work</h2>
 <ul>
@@ -580,7 +581,7 @@ film.</td><td>KP firmware zip; Photoshop LUTs too for Natural, Vibrant and Cross
 <tr><td>Films 2</td><td>films 2</td><td>Twelve more films: UltraMax, Portra 160 and 800, Superia, Vision3, Ektachrome,
 Double-X and others.</td><td>KP firmware zip</td></tr>
 <tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
-and more.</td><td>KP firmware zip</td></tr>
+and more. Most come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>.</td><td>KP firmware zip</td></tr>
 <tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
 <tr><td>Special looks</td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
@@ -1093,8 +1094,7 @@ picture there; in the camera's own set, the Custom Image name does.</p>
 A colour negative (Portra, Gold, Ektar) is printed on a paper (Endura, Ektacolor, Crystal Archive), and the print is
 what you see. A slide film (Velvia, Provia, Kodachrome) is viewed directly. A cinema negative (Vision3, ETERNA) is
 printed on a cinema print film (2383, 2395).</p>
-<p>The colour films and their LUTs come from the film pack of the Sigma DP Merrill custom firmware project
-(shaunsingh/sigma-dp2m-cfw), fitted to the colour tables of your own KP firmware. The camera's processing gives each
+<p>The colour films and their LUTs come from the film pack of the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>, fitted to the colour tables of your own KP firmware. The camera's processing gives each
 look its colour and tone curve at no extra time; the optional 3D LUT adds the finer colour shifts a simple colour
 table cannot do.</p>
 <p>The black-and-white looks are approximations calculated for KPx: a simulated negative on a simulated print. Tri-X 400 (in D-76, on
@@ -1192,6 +1192,10 @@ The descriptions follow the film pack's data, averaged over the five films of th
 <td class="o2"><img loading="lazy" src="../images/looks/large-natural.jpg" alt="Natural"/>
 <p class="cap">The same picture with the camera's own Natural.</p></td></tr></table>
 <p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
+<p><b>Most of these looks come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a></b>: the colours of Warm Gold, Rich, Forest Green, Sunset Red (also on Cross
+Processing), Teal &amp; Orange, 709 Look, Cinema and FOV Classic Yellow. KPx fits them to the KP and adds some contrast and
+saturation. Soft Punch and Clean Punch are simple contrast and saturation adjustments, and the black and white is the
+simulated Tri-X on a harder paper.</p>
 <table><thead><tr><th>Custom Image</th><th>Look</th><th>Character</th></tr></thead>
 <tr><td>Bright</td><td><a href="#ch15-look-modern-01">Warm Gold</a>&#160;<span class="opt">*</span></td><td>A warm golden cast over everything.</td></tr>
 <tr><td>Natural</td><td><a href="#ch15-look-modern-00">Rich</a>&#160;<span class="opt">*</span></td><td>Deep, dense colour.</td></tr>
@@ -1210,9 +1214,7 @@ shifted, surreal tones.</td></tr>
 </table>
 <p>Warm Gold, Rich and 709 Look are built only by the command-line build with Rust installed
 (<a href="#ch04">Building Looks on Your Computer</a>). From the web page these three presets stay stock.
-Warm Gold and Rich add a 3D LUT to their base; the other modern looks have none. Most
-modern looks come from the Sigma project; Soft Punch and Clean Punch are simple contrast and saturation adjustments, and the black and white is the simulated
-Tri-X on a harder paper.</p>
+Warm Gold and Rich add a 3D LUT to their base; the other modern looks have none.</p>
 
 <h2 id="ch11-kf">The special looks (pntx special)</h2>
 <table class="open"><tr><td class="o1"><img loading="lazy" src="../images/looks/large-kf.jpg" alt="Satobi"/>
@@ -1541,7 +1543,7 @@ mods at boot off, auto launch on, the hotkey, print papers, LUT quality, your ow
 <h2 id="ch14-credits">Built on these projects</h2>
 <ul>
 <li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
-data and the 3D LUT method. The colour films and their 3D LUTs come from its film pack (MIT License, Copyright (c)
+data and the 3D LUT method. The colour films and their 3D LUTs, and most of the modern looks, come from it (MIT License, Copyright (c)
 2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
 <a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
 <li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,
@@ -1610,6 +1612,7 @@ Ricoh / Pentax, Fujifilm, Kodak, Sigma, Adobe or any other camera, film, paper o
 </table>
 
 <h2 id="ch15-modern">The modern set (modern)</h2>
+<p class="small" style="break-after:avoid">Most of these looks come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>. More in the <a href="#ch11-modern">Film Guide</a>.</p>
 <table class="looks">
 <tr><td id="ch15-look-modern-01"><img loading="lazy" src="../images/looks/modern-01.jpg" alt="Warm Gold"/><p>Warm Gold&#160;<span class="opt">*</span></p></td>
 <td id="ch15-look-modern-00"><img loading="lazy" src="../images/looks/modern-00.jpg" alt="Rich"/><p>Rich&#160;<span class="opt">*</span></p></td>

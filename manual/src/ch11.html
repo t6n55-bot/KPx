@@ -15,8 +15,7 @@ picture there; in the camera's own set, the Custom Image name does.</p>
 A colour negative (Portra, Gold, Ektar) is printed on a paper (Endura, Ektacolor, Crystal Archive), and the print is
 what you see. A slide film (Velvia, Provia, Kodachrome) is viewed directly. A cinema negative (Vision3, ETERNA) is
 printed on a cinema print film (2383, 2395).</p>
-<p>The colour films and their LUTs come from the film pack of the Sigma DP Merrill custom firmware project
-(shaunsingh/sigma-dp2m-cfw), fitted to the colour tables of your own KP firmware. The camera's processing gives each
+<p>The colour films and their LUTs come from the film pack of the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>, fitted to the colour tables of your own KP firmware. The camera's processing gives each
 look its colour and tone curve at no extra time; the optional 3D LUT adds the finer colour shifts a simple colour
 table cannot do.</p>
 <p>The black-and-white looks are approximations calculated for KPx: a simulated negative on a simulated print. Tri-X 400 (in D-76, on
@@ -117,6 +116,10 @@ The descriptions follow the film pack's data, averaged over the five films of th
 <td class="o2"><img src="images/looks/large-natural.jpg" alt="Natural"/>
 <p class="cap">The same picture with the camera's own Natural.</p></td></tr></table>
 <p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
+<p><b>Most of these looks come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a></b>: the colours of Warm Gold, Rich, Forest Green, Sunset Red (also on Cross
+Processing), Teal &amp; Orange, 709 Look, Cinema and FOV Classic Yellow. KPx fits them to the KP and adds some contrast and
+saturation. Soft Punch and Clean Punch are simple contrast and saturation adjustments, and the black and white is the
+simulated Tri-X on a harder paper.</p>
 <table>
 <tr><th>Custom Image</th><th>Look</th><th>Character</th></tr>
 <tr><td>Bright</td><td><a href="ch15.xhtml#look-modern-01">Warm Gold</a>&#160;<span class="opt">*</span></td><td>A warm golden cast over everything.</td></tr>
@@ -136,9 +139,7 @@ shifted, surreal tones.</td></tr>
 </table>
 <p>Warm Gold, Rich and 709 Look are built only by the command-line build with Rust installed
 (<a href="ch04.xhtml">Building Looks on Your Computer</a>). From the web page these three presets stay stock.
-Warm Gold and Rich add a 3D LUT to their base; the other modern looks have none. Most
-modern looks come from the Sigma project; Soft Punch and Clean Punch are simple contrast and saturation adjustments, and the black and white is the simulated
-Tri-X on a harder paper.</p>
+Warm Gold and Rich add a 3D LUT to their base; the other modern looks have none.</p>
 
 <h2 id="kf">The special looks (pntx special)</h2>
 <table class="open"><tr><td class="o1"><img src="images/looks/large-kf.jpg" alt="Satobi"/>

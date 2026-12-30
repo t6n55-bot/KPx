@@ -256,7 +256,8 @@ you built are offered. The name in brackets is the one the launcher shows.
 - **Pentax** (`pentax`): the camera's own looks.
 - **Film** (`film`): the first table above.
 - **Film 2** (`films 2`): the second table above, twelve more films.
-- **Modern** (`modern`): punchier, less retro looks (table below).
+- **Modern** (`modern`): punchier, less retro looks (table below). Most of them come from the
+  [Sigma custom firmware](https://github.com/shaunsingh/sigma-dp2m-cfw).
 - **Special looks** (`pntx special`): the six looks of the Pentax KF (table below).
 - **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy.
 - **Custom** (`custom`): your own choice from all of these, preset by preset (below). It starts with the looks of `film`.
@@ -297,11 +298,13 @@ paper directly.
 
 ## Where the looks come from
 
-- The colour films and their 3D LUTs come from the film pack of
-  [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License, Copyright (c) 2026
+- The colour films and their 3D LUTs come from the film pack of the
+  [Sigma custom firmware](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License, Copyright (c) 2026
   Shaurya Singh. The LUT solver, lattice and file format are that project's work too. It credits [spektrafilm](https://github.com/andreavolpato/spektrafilm) for early film and
   paper profiles.
-- Most of the modern set comes from the same project. Soft Punch and Clean Punch are simple contrast and saturation adjustments.
+- Most of the modern set comes from the Sigma custom firmware too: the colours of Warm Gold, Rich, Forest Green, Sunset Red (also on Cross Processing),
+  Teal & Orange, 709 Look, Cinema and FOV Classic Yellow. They are fitted to the KP here, with some contrast and saturation added.
+  Soft Punch and Clean Punch are simple contrast and saturation adjustments.
 - The special looks are read from the KF firmware file you supply.
 - The black-and-white looks are approximations calculated for this project: a simulated negative on a simulated print. Tri-X uses values from Kodak's datasheet; the Double-X curve
   is fitted to [Kodak's datasheet](https://www.kodak.com/content/products-brochures/Film/DOUBLEX-Technical-Data-EN.pdf), the grade 2 paper is not from the datasheet.
