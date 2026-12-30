@@ -1,8 +1,7 @@
 # KPx version history
 
 What changed in each version, newest first. All versions are for Pentax KP firmware **1.31** only. The card files of the
-newest version are on the [KPx web page](https://t6n55-bot.github.io/KPx/). To update a card, build the looks again and copy the whole
-`2-install` folder to it.
+newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KPx/). 
 
 ## 1.00 (30 December 2026)
 
@@ -25,20 +24,11 @@ newest version are on the [KPx web page](https://t6n55-bot.github.io/KPx/). To u
 **Manual**
 
 - Every look on one example photo, and a new chapter, *All Looks at a Glance*.
-- The side tabs of the PDF are links.
+- The side tabs of the PDF are links
 
-**Updates since the release, same version number (30 December 2026)**
++ various improvements and fixes
 
-- With 3D LUTs off, a look that is a 3D LUT alone now shows the camera's own look in every set. Before, *luts* showed a neutral picture.
-  Switching 3D LUTs on or off loads the look in use again when the launcher closes.
-- The USB texts in the launcher now say that KPx opens its own PTP connection with both settings, *debug* and *stock*.
-- The README and the manual name the modern looks that come from the Sigma Merrill Custom Firmware.
-- The Film Guide in the manual is now called Looks Guide.
-- The source of all programs on the card is in `card-src/`, and the GPL-2.0 licence is in the repository.
-- Corrected free space on the card: about 16 MB on cards up to 32 GB, about 40 MB on larger ones.
-
-**Not tried on a camera yet:** *films 2* and its print papers, Natural in *film* with 3D LUTs on, *custom* with another print paper, LUT
-quality *fast*, and the 3D LUTs off change above. Reports are welcome as an [issue](https://github.com/t6n55-bot/KPx/issues).
+Report issues here [issue](https://github.com/t6n55-bot/KPx/issues) or even better: fix yourself and open a pull request!
 
 0.97 and 0.99 were test versions on the way to 1.00. They were never on the web page.
 
