@@ -159,7 +159,7 @@ static const mod_def_t MODS[] = {
     /* astro */
     {"astrotracer_speed_pct","AstroTracer speed", 25,  100, 25,   50, 0, 0},               /* 50 = Type 2 half-speed */
     /* system */
-    {"usb_normal",          "USB as stock",       1,    1,  1,    1, 0, 0},               /* MSC/PTP instead of "PC DEBUG" */
+    {"usb_normal",          "USB as stock",       1,    1,  1,    1, 0, 0},               /* the firmware's own USB mode instead of "PC DEBUG"; the agent opens its PTP connection either way */
     {"debug_banner",        "DebugMode label",    0,    1,  1,    0, BANNER_CHOICES, 1},  /* text value */
 };
 #define N_MODS ((int)(sizeof(MODS) / sizeof(MODS[0])))
@@ -189,7 +189,7 @@ static const char *const MOD_HELP[] = {
     "How fast the Auto-Focus moves the focus while a movie records.",
     "How far the movie Auto-Focus wobbles the focus to find its direction, in % of stock.",
     "AstroTracer speed in % of the sky's motion. 50: half speed, sharp landscape and stars in one shot.",
-    "With a USB cable in, the camera is a normal drive or PTP device instead of PC DEBUG.",
+    "The camera's own USB mode instead of PC DEBUG. KPx still opens its own PTP connection.",
     "The DebugMode label.",
 };
 typedef char mod_help_size_check[sizeof(MOD_HELP) / sizeof(MOD_HELP[0]) == N_MODS ? 1 : -1];
@@ -710,6 +710,7 @@ static int n_films;                       /* -1: no FILMS.TXT on the card */
 /* --- look set and strength (agent `style`; KPHB\STYLE.CFG = "<set> <pct>", no file = film 100) --- */
 #define STYLE_CFG "C:\\KPHB\\STYLE.CFG"
 #define STYLE_N   7
+#define STYLE_LUTS   4
 #define STYLE_CUSTOM 6   /* has no files of its own: a look of the other sets for each preset (CUSTOM.CFG) */
 static const char *const STYLE_CFG_NAME[STYLE_N] = {"stock", "film", "films2", "modern", "luts", "kf", "custom"};
 static const char *const STYLE_LABEL[STYLE_N] = {"pentax", "film", "films 2", "modern", "luts", "pntx special", "custom"};
@@ -1107,9 +1108,11 @@ static void load_films(void) {
     api->printf("[MENU] %d films in FILMS.TXT\n", n_films);
 }
 
-/* what the camera shows preset i with: set and look, strength; 0 = the camera's own look */
+/* what the camera shows preset i with: set and look, strength; 0 = the camera's own look. With 3D LUTs off the agent gives
+ * a look that is a 3D LUT alone the camera's own colours: a change where it has others, in luts or from another preset */
 static uint32_t look_key(int i) {
     int src, set = look_from(i, &src);
+    if (film_lut_only[i] && !lut_on && (set == STYLE_LUTS || src != i)) return 0u;
     return set && style_pct ? (uint32_t)((set * N_STYLES + src) << 8 | style_pct) : 0u;
 }
 
@@ -1304,7 +1307,10 @@ static int set_lut(int on) {
     int ok = on ? (api->file_delete(LUT_OFF_PATH), !file_exists(LUT_OFF_PATH))
                 : write_file(LUT_OFF_PATH, "3D LUT grading off (launcher menu)\r\n");
     ok &= agent_cmd(on ? "lut master on\n" : "lut master off\n");
-    if (ok) lut_on = (uint8_t)on;
+    if (ok) {
+        lut_on = (uint8_t)on;
+        style_sent = api->ticks_ms() | 1u;   /* the agent loads the look in use again */
+    }
     api->printf("[MENU] 3D LUTs %s (%d)\n", on ? "on" : "off", ok);
     return ok;
 }
@@ -1923,7 +1929,7 @@ static int row_help(const row_t *rw, int max) {
         put_s(put_s(put_s(line, "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n"), HK_LONG[hotkey]), ". Works at once.");
         break;
     case R_USB:
-        put_s(line, "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.");
+        put_s(line, "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP.");
         break;
     case R_DEBUG:
         put_s(line, "The red DebugMode label on the screen. Applies after a restart, with mods at boot.");

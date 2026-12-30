@@ -173,7 +173,7 @@
     <a href="manual/KPx-Manual.epub" download>EPUB</a></span></p>
 </br>
 <p class="manual big"><a class="m" href="launcher/">Preview</a>
-  <span class="small">Try a simluation of the menu in your browser.</span></p>
+  <span class="small">Try a simulation of the menu in your browser.</span></p>
 </br>
 <div class="manual big" id="uninstall"><a class="m" href="manual/#ch03-uninstall">Uninstall</a>
   <div class="small">If you want to uninstall KPx from your camera.
@@ -217,7 +217,7 @@
     <li>Charge the battery. Any SD card will do, with about 16 MB free on cards up to 32 GB, about 40 MB on larger ones; your photos can stay on it.</li>
     <li><b>Your files stay on your computer.</b> The build runs in this browser tab. It downloads the Python runtime
       (Pyodide, from jsDelivr) and the film data of the MIT-licensed
-      <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">sigma-dp2m-cfw</a> project (from GitHub); your firmware and
+      <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a> (sigma-dp2m-cfw, from GitHub); your firmware and
       LUT files are not uploaded anywhere.</li>
     <li>No manufacturer's firmware or data is part of this site: the looks are made from the files you supply.</li>
     <li><b>Something off, or an idea?</b> Please <a href="https://github.com/t6n55-bot/KPx/issues">open an issue on GitHub</a>. Feedback of any kind is
@@ -268,7 +268,7 @@ worker.onmessage = ({ data }) => {
   if (data.state) {
     busy--; have = data.state;
     const allLuts = have.luts === have.luts_all;
-    feature("kp", have.kp, false, have.kp ? "film data from the Sigma Merrill CFW, fitted to the colour tables in your KP firmware 1.31" : "");
+    feature("kp", have.kp, false, have.kp ? "film data from the Sigma Merrill Custom Firmware, fitted to the colour tables in your KP firmware 1.31" : "");
     feature("kf", have.kf && have.kp, have.kf && !have.kp, have.kf ? (have.kp ? "from your KF firmware 1.33" : "KF firmware found · waiting for the KP firmware") : "");
     feature("luts", allLuts && have.kp, have.luts > 0 && !(allLuts && have.kp),
       !have.luts ? "" : !allLuts ? `${have.luts} of ${have.luts_all} LUTs found · drop the whole 3DLUTs folder`

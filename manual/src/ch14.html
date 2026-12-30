@@ -6,8 +6,8 @@
 <tr><th>Folder or file</th><th>What it is</th></tr>
 <tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
 <tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
-<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
-<tr><td><i>KPHB/FILMS2/</i></td><td>The <i>films 2</i> set.</td></tr>
+<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files). Its list is <i>KPHB/FILMS.TXT</i>.</td></tr>
+<tr><td><i>KPHB/FILMS2/</i></td><td>The <i>films 2</i> set, with its own <i>FILMS.TXT</i>.</td></tr>
 <tr><td><i>KPHB/PAPER/</i>, <i>PAPER2/</i></td><td>The colour negatives of <i>film</i> and <i>films 2</i> on each print paper.</td></tr>
 <tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
@@ -21,15 +21,15 @@ mods at boot off, auto launch on, the hotkey, print papers, LUT quality, your ow
 
 <h2 id="still-open">Known limits</h2>
 <ul>
-<li>The 3D LUT pass takes about 2.5 s per still. Looks without a 3D LUT and without grain take no extra time. <i>LUT quality: fast</i> has not been timed on a camera yet.</li>
+<li>The 3D LUT pass takes about 2.5 s per still (<i>precise</i>: about 3 s). Looks without a 3D LUT and without grain take no extra time. <i>LUT quality: fast</i> has not been timed on a camera yet.</li>
 <li>A comparison of each look with its film on the same scenes is still to come.</li>
 <li>Most camera mods are not yet tried on a camera.</li>
 </ul>
 
 <h2 id="credits">Built on these projects</h2>
 <ul>
-<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
-data and the 3D LUT method. The colour films and their 3D LUTs, and most of the modern looks, come from it (MIT License, Copyright (c)
+<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a> (shaunsingh/sigma-dp2m-cfw): the inspiration, the film
+data and the 3D LUT method. The colour films and their 3D LUTs, and most of the modern looks, come from it, but not the looks made from Photoshop's LUTs (MIT License, Copyright (c)
 2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
 <a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
 <li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,

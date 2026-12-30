@@ -235,12 +235,13 @@ def main(argv=None):
         s.tone(pid, punch(W, a_s))
         if l3:
             (s.dir / f"P{pid:02d}.LUT").write_bytes(kf.d2ml_of(l3, kf.lut_tag(name)))
-        s.rows.append((pid, name, "Sigma fp/BF, with 3D LUT" if l3 else
-                       "Sigma" if name in QUATTRO or name in fp or name == "Teal & Orange" else "own recipe"))
+        s.rows.append((pid, name, "Sigma Merrill Custom Firmware, with 3D LUT" if l3 else
+                       "Sigma Merrill Custom Firmware" if name in QUATTRO or name in fp or name == "Teal & Orange" else
+                       "contrast and saturation adjustment"))
     s.tone(kf.MONO_PRESET, kf.bw_print(MODERN_MONO))
     (s.dir / f"P{kf.MONO_PRESET:02d}.LK").write_bytes(kf.words_of(kf.stock_words(s.stock_sectors)))
     s.rows.append((kf.MONO_PRESET, MODERN_MONO["name"], "tone only"))
-    s.rows.append((9, "Sunset Red colours", "its matrix is Vibrant's; own cross-processing curves"))
+    s.rows.append((9, "Sunset Red colours", "Sigma Merrill Custom Firmware; its matrix is Vibrant's, the camera's cross-processing curves"))
     s.finish("Modern looks")
 
     if lut_dir.is_dir():

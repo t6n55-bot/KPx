@@ -1,10 +1,10 @@
 <h1>Settings &amp; USB</h1>
-<p class="lead">The settings tab holds the settings for 3D LUTs, your own look set and the launcher itself. Every change is saved at once.</p>
+<p class="lead">The settings tab holds the settings for 3D LUTs, your own look set, the camera (mods at boot, USB) and the launcher itself. Every change is saved at once.</p>
 
 <h2 id="entries">The settings tab</h2>
 <table>
 <tr><th>Entry</th><th>Values</th><th>What it does</th></tr>
-<tr><td>3D LUTs</td><td>on / off</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
+<tr><td>3D LUTs</td><td>on / off (on)</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
 time per shot (<i>balanced</i>). Not supported by all looks; those without a 3D LUT stay as fast as the camera's original Custom Images. Works at once.</td></tr>
 <tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
 long you wait after a shot (<a href="ch06.xhtml#quality">LUT quality</a>). From the next shot. Only with <i>3D LUTs</i> on and a look that has a 3D LUT.</td></tr>
@@ -19,9 +19,9 @@ into Copyright if Artist holds your name. If both are yours, nothing is written.
 Off: the camera starts stock. After a restart. Caution: most mods are untested on a camera.</td></tr>
 <tr><td>DebugMode label</td><td>on / off (on)</td><td>The red DebugMode label on the screen. After a restart, with
 <i>Mods at boot</i> on.</td></tr>
-<tr><td>USB</td><td>debug / stock (debug); OK: connect</td><td>LEFT/RIGHT: with a USB cable in, the camera is a
+<tr><td>USB</td><td>debug / stock (debug); OK: connect</td><td>LEFT/RIGHT: what the camera itself does with a USB cable: a
 debug connection (PC DEBUG) or, with <i>stock</i>, a normal drive or PTP device. After a restart, with <i>Mods at
-boot</i> on. OK starts a PTP connection now, without a restart (the former <i>USB connect</i>).</td></tr>
+boot</i> on; not confirmed on a camera yet. OK starts a PTP connection now, without a restart. See <a href="#usb">below</a>.</td></tr>
 <tr style="break-after: avoid"><td colspan="3"><b>menu</b></td></tr>
 <tr><td>Auto launch</td><td>on / off (off)</td><td>Open the launcher by itself a few seconds after power-on, instead of
 holding the hotkey. Close it with a half-press as usual. Takes effect at the next start.</td></tr>
@@ -43,7 +43,7 @@ strength. If a set has no film list on the card, it says so.</p>
 <h2 id="keys">Key tester</h2>
 <p>Select the entry and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
 RAW, MOVIE, GREEN, AF, the shutter, PLAY, LIGHT, GPS and the card door). Useful to check a button that feels unsure.
-<span class="b">MENU</span>, <span class="b">ERASE</span> and a half-press still close the launcher.</p>
+<span class="b">MENU</span>, <span class="b">ERASE</span>, <span class="b">PLAY</span> and a half-press still close the launcher.</p>
 
 <h2 id="label">The DebugMode label</h2>
 <p>The red label shows that the unlock is on. You can hide it with <i>DebugMode label</i> off and <i>Mods at boot</i>
@@ -54,5 +54,6 @@ on. It comes back when you start without the card, and it is gone for good only 
 <p>With the unlock on, the camera treats a USB cable as a debug connection: the screen shows <b>PC DEBUG</b>, and
 while KPx runs the connected computer can read and write the camera's memory. Do not connect it to a computer you do
 not trust.</p>
-<p>To copy photos over USB as usual, set <i>USB</i> to <i>stock</i> (with <i>Mods at boot</i> on) and restart. Or take
-the card out and use a card reader.</p>
+<p>KPx opens this connection by itself when you plug in a cable, <b>with <i>USB</i> on <i>stock</i> too</b>. <i>stock</i> only
+changes what the camera's own firmware does with the cable, and it is not confirmed on a camera yet.</p>
+<p>To copy photos, take the card out and use a card reader.</p>

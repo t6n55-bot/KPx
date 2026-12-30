@@ -2840,7 +2840,9 @@ static void look_log(const char *msg, uint32_t a, uint32_t b) {
  * custom has no files: C:\KPHB\CUSTOM.CFG names a look of the other sets for each preset, twelve words "SPP" by preset id:
  * S = the set (its place in STYLE_NAME, 0 = the camera's own), PP = the preset the look was built for. No file, or a word
  * that makes no sense: the film set's look. A look's tone table fits the curve of its own preset; for another one it is
- * worked out again (tone_table_moved) from both curves in FILMS\CURVES.BIN (12 x 256 u16, tools/kpfilms.py). */
+ * worked out again (tone_table_moved) from both curves in FILMS\CURVES.BIN (12 x 256 u16, tools/kpfilms.py).
+ * With 3D LUTs off (`lut master off`) a look that is a 3D LUT alone is the camera's own look: no matrix, hue or tone
+ * table either (lut_look_off). */
 #define STYLE_CFG       "C:\\KPHB\\STYLE.CFG"
 #define CUSTOM_CFG      "C:\\KPHB\\CUSTOM.CFG"
 #define CURVES_PATH     "C:\\KPHB\\FILMS\\CURVES.BIN"
@@ -2848,6 +2850,7 @@ static void look_log(const char *msg, uint32_t a, uint32_t b) {
 #define STYLE_CUSTOM    6u
 #define STYLE_STOCK     0u
 #define STYLE_FILM      1u
+#define STYLE_LUTS      3u
 static const char *const STYLE_NAME[STYLE_N] = { "stock", "film", "modern", "luts", "kf", "films2", "custom" };
 static const char *const STYLE_DIR[STYLE_N]  = { "", "C:\\KPHB\\FILMS\\", "C:\\KPHB\\MODERN\\", "C:\\KPHB\\LUTS\\",
                                                 "C:\\KPHB\\KF\\", "C:\\KPHB\\FILMS2\\", "" };
@@ -2888,13 +2891,24 @@ static int custom_there(uint32_t i) {
     return file_present(p);
 }
 
-/* custom: the set and preset whose look preset *id has; any other set: as it is */
+/* 3D LUTs are off and this look is a 3D LUT alone: the luts set (its tone table is only the LUT's neutral base), or a
+ * look without a tone table */
+static volatile uint32_t g_lut_master;      /* `lut master`, further down */
+static int lut_look_off(uint32_t set, uint32_t id) {
+    char p[40];
+    if (g_lut_master || set == STYLE_STOCK || set >= STYLE_CUSTOM) return 0;
+    return set == STYLE_LUTS || !file_present(style_preset(p, set, id, "TN"));
+}
+
+/* the set and preset whose look preset *id has: custom names them, any other set as it is; stock for lut_look_off */
 static void style_source(uint32_t *set, uint32_t *id) {
-    if (*set != STYLE_CUSTOM) return;
-    uint32_t i = *id;
-    if (i >= 12u) { *set = STYLE_STOCK; return; }
-    *set = custom_there(i) ? g_custom[i][0] : STYLE_STOCK;
-    *id = g_custom[i][1];
+    if (*set == STYLE_CUSTOM) {
+        uint32_t i = *id;
+        if (i >= 12u) { *set = STYLE_STOCK; return; }
+        *set = custom_there(i) ? g_custom[i][0] : STYLE_STOCK;
+        *id = g_custom[i][1];
+    }
+    if (*id < 100u && lut_look_off(*set, *id)) *set = STYLE_STOCK;
 }
 
 /* p: 40 bytes. The set's folder + name */
@@ -3008,7 +3022,8 @@ static void custom_matrix(void) {
         int read = 0;
         for (uint32_t i = 0; i < 12u; i++) {
             uint32_t a = MX_SLOT[g_custom[i][1]], b = MX_SLOT[i];
-            if (g_custom[i][0] != set || a == 0xFFu || b == 0xFFu || !custom_there(i)) continue;
+            if (g_custom[i][0] != set || a == 0xFFu || b == 0xFFu || !custom_there(i) ||
+                lut_look_off(set, g_custom[i][1])) continue;
             if (!read) {
                 for (uint32_t k = 0; k < MX_WORDS; k++) g_mx_from[k] = g_mx_stock[k];
                 mx_read(set == STYLE_FILM ? LOOK_PATH : style_path(p, set, "MATRIX.BIN"), g_mx_from);
@@ -3029,7 +3044,8 @@ static int style_matrix(void) {
     for (uint32_t i = 0; i < MX_WORDS; i++) g_mx_set[i] = g_mx_stock[i];
     if (g_style == STYLE_FILM) mx_read(LOOK_PATH, g_mx_set);
     else if (g_style == STYLE_CUSTOM) custom_matrix();
-    else if (g_style != STYLE_STOCK) mx_read(style_path(p, g_style, "MATRIX.BIN"), g_mx_set);
+    else if (g_style != STYLE_STOCK && !(g_style == STYLE_LUTS && !g_lut_master))
+        mx_read(style_path(p, g_style, "MATRIX.BIN"), g_mx_set);
     const uint8_t *s = (const uint8_t *)g_mx_stock, *t = (const uint8_t *)g_mx_set;
     init_rw_window();
     volatile int16_t *live = (volatile int16_t *)((LOOK_CC0 + 2u - RAM_BASE) + g_rw_base);
@@ -3324,8 +3340,8 @@ static void film_tick(void) {
 #include "kplut.h"
 #define LUT_PATH        "C:\\KPHB\\LUT.BIN"
 /* Master switch (launcher menu row "3D LUTs", `lut master on|off`): this file on the card = LUT grading off, kept over
- * power cycles; no file = on (the behaviour before the switch). The hook and the per-preset loads stay as they are, so
- * switching back on needs no I-cache step and takes the current preset's LUT at once. */
+ * power cycles; no file = on (the behaviour before the switch). The hook stays, so switching back on needs no I-cache
+ * step; the look in use is loaded again (looks_again), as a look that is a 3D LUT alone is stock while LUTs are off. */
 #define LUT_OFF_PATH    "C:\\KPHB\\LUT.OFF"
 #define LUT_SITE        0x403B2B08u   /* pass 1 `bl 0x403b28e4` in 0x403b2a9c */
 #define LUT_SITE_OLD    0xEBFFFF75u
@@ -3550,6 +3566,8 @@ static void grain_cmd(const char *a1, const char *a2) {
     for (uint32_t i = 0; i < GRAIN_PRESETS; i++) out_dec(g_grain[i]);
 }
 
+static void looks_again(void);
+
 static void lut_cmd(const char *a1, const char *a2) {
     int rc = 0;
     uint32_t v = 0;
@@ -3573,6 +3591,7 @@ static void lut_cmd(const char *a1, const char *a2) {
                 api->file_close(h);
             }
         }
+        looks_again();
     } else if (streq(a1, "swap") && number(a2, &v)) {
         g_lut_swap = v ? 1u : 0u;
     } else if (streq(a1, "gate") && (streq(a2, "any") || streq(a2, "still"))) {
@@ -3847,6 +3866,17 @@ static void style_status(void) {
     out("ok set "); out(STYLE_NAME[g_style]); out(" pct "); out_dec(g_pct);
 }
 
+/* take a changed set, strength or LUT switch over: the matrix slots on the next look tick, tone / hue / LUT on the next
+ * film and LUT ticks */
+static void looks_again(void) {
+    g_look_pending = 1;
+    g_look_t0 = api->ticks_ms();
+    g_film_last = -1;
+    g_lut_last = -1;
+    g_exif_key = -1;
+    g_style_changed = 1;
+}
+
 static void style_cmd(const char *a1, const char *a2) {
     if (!*a1) { style_status(); return; }
     uint32_t set = STYLE_N, pct = g_pct;
@@ -3856,7 +3886,6 @@ static void style_cmd(const char *a1, const char *a2) {
     g_style = set;
     g_pct = pct;
     custom_load();
-    g_exif_key = -1;
     char b[24];
     int n = 0;
     for (const char *q = STYLE_NAME[set]; *q; q++) b[n++] = *q;
@@ -3872,12 +3901,7 @@ static void style_cmd(const char *a1, const char *a2) {
         api->file_write(h, b, (uint32_t)n);
         api->file_close(h);
     }
-    /* take it over: the matrix slots on the next look tick, tone / hue / LUT on the next film and LUT ticks */
-    g_look_pending = 1;
-    g_look_t0 = api->ticks_ms();
-    g_film_last = -1;
-    g_lut_last = -1;
-    g_style_changed = 1;
+    looks_again();
     style_status();
 }
 

@@ -18,13 +18,13 @@ import tempfile
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent
-AGENT_SHA256 = "0ae036cc13cf15d033c5dcc4fec17531fec1397f7b20a832ef5eeac8dbb5138b"
+AGENT_SHA256 = "0b7b1b425d741eeb0a092779424f46c6a05d79a1fb75e9acf2ad22fbff8a2fd3"
 BASE = 0x48D00000
-LUT_LOOP, GRAIN_LOOP, BEGIN_CALL, CACHE_SYNC = 0x48D02028, 0x48D02284, 0x48D01E54, 0x48D01FDE
-GRAIN_LOAD, LOAD_BOOT, LOAD_COMMAND = 0x48D03062, 0x48D09E5A, 0x48D00370
-API, LUT_TABLE, GRAIN_ENV = 0x48D0D6EC, 0x48D0D6F0, 0x48D101FC
+LUT_LOOP, GRAIN_LOOP, BEGIN_CALL, CACHE_SYNC = 0x48D02038, 0x48D02294, 0x48D01E64, 0x48D01FEE
+GRAIN_LOAD, LOAD_BOOT, LOAD_COMMAND = 0x48D03072, 0x48D09E66, 0x48D00370
+API, LUT_TABLE, GRAIN_ENV = 0x48D0D7E0, 0x48D0D7E4, 0x48D102F0
 OLD = {LUT_LOOP: "f04f2de92cd04de2", GRAIN_LOOP: "2de9f04f83b08046", BEGIN_CALL: "00f0c3f8",
-       LOAD_BOOT: "f9f702f9", LOAD_COMMAND: "02f077fe"}
+       LOAD_BOOT: "f9f704f9", LOAD_COMMAND: "02f07ffe"}
 OLD_SYNC = bytes.fromhex("11b3")   # first instruction at CACHE_SYNC (check.py)
 CFLAGS = ["--target=armv7a-none-eabi", "-mcpu=cortex-a9", "-mfpu=none", "-mfloat-abi=soft", "-marm", "-O2", "-fpie",
           "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-fno-asynchronous-unwind-tables",

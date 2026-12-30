@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "829c2f54181df3aa",
+ "menu": "7adf343260e79d1c",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -698,7 +698,7 @@ const DEFAULT = {
      "type": "entry",
      "kind": "setting",
      "label": "USB",
-     "desc": "USB connection: debug mode (PC DEBUG) or stock (drive, PTP). \npress OK to connect now via PTP.",
+     "desc": "What the camera does with a USB cable: \ndebug (PC DEBUG) or stock. KPx opens its own PTP connection with both.\npress OK to connect now via PTP.",
      "tag": "restart",
      "value": {
       "options": [

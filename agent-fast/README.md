@@ -8,7 +8,9 @@ adds them to `AGENT-base.KPH`; the result is in `web/kp-card.zip`. Nothing is fl
 
 `AGENT-base.KPH` is the agent of KPx 0.95 with `looks.patch`: it knows the look sets *films 2* (`KPHB/FILMS2`) and *custom*
 (`KPHB/CUSTOM.CFG`: a look of any set for each preset). For *custom* it puts the look's colour matrix on the preset's own, and
-fits the look's tone table to the preset's tone curve (`KPHB/FILMS/CURVES.BIN`, written by `tools/build_looks.py`). `card-src/agent.c` is the source with the patch already in it; `card-src/build.py` builds it. `build.py` works with that one build of the agent only
+fits the look's tone table to the preset's tone curve (`KPHB/FILMS/CURVES.BIN`, written by `tools/build_looks.py`). With 3D LUTs
+off, a look that is a 3D LUT alone is the camera's own look. `card-src/agent.c` is the source with the patch already in it;
+`card-src/build.py` builds it. `build.py` works with that one build of the agent only
 and checks its SHA-256.
 
 ## What it does

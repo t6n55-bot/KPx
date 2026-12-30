@@ -29,8 +29,9 @@ Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
 <h2 id="own-luts">Your own .cube LUTs</h2>
 <p>Any 3D LUT in the common <i>.cube</i> format can be converted for the camera:</p>
 <pre>python3 tools/kplut.py fit your.cube P00.LUT</pre>
-<p>The number in the file name is the Custom Image preset it replaces. <i>P00.LUT</i> is preset 0, Natural. Put the
-file in <i>KPHB/FILMS/</i> on the card.</p>
+<p>The number in the file name is the Custom Image preset the LUT is for: <i>P00.LUT</i> is preset 0, Natural. Put the
+file in <i>KPHB/FILMS/</i> on the card. It takes the place of that preset's 3D LUT in the <i>film</i> set, if it has one; the base of the
+look stays.</p>
 <table>
 <tr><th>File</th><th>Preset</th><th>File</th><th>Preset</th></tr>
 <tr><td>P00.LUT</td><td>Natural</td><td>P06.LUT</td><td>Reversal Film</td></tr>
@@ -40,8 +41,9 @@ file in <i>KPHB/FILMS/</i> on the card.</p>
 <tr><td>P04.LUT</td><td>Vibrant</td><td>P10.LUT</td><td>Flat</td></tr>
 <tr><td>P05.LUT</td><td>Muted</td><td></td><td>(Monochrome has no LUT)</td></tr>
 </table>
-<p> It is applied with <i>settings › 3D LUTs</i> on and the <i>film</i> set
-selected.</p>
+<p>It is applied with <i>settings › 3D LUTs</i> on and the <i>film</i> set
+selected. Building the looks again, or choosing another print paper for that preset, puts the film's own LUT back: keep a copy
+of yours.</p>
 <div class="note">
 <p class="nt">NOTE</p>
 <ul>

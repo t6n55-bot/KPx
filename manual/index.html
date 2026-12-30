@@ -104,7 +104,7 @@ b.star { color: var(--hi); }
   <a class="logo" href="../">KP<em>x</em></a>
   <div class="ver">manual · v1.00 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
-  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Film Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li><li><a href="#ch15">All Looks at a Glance</a></li></ol>
+  <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods &amp; Apps in Detail</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Looks Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li><li><a href="#ch15">All Looks at a Glance</a></li></ol>
 </nav>
 <main>
 <header class="top">
@@ -147,9 +147,9 @@ it can start KPx from the card. You set it once per camera and can switch it off
 
 <h2 id="ch01-at-a-glance">Features at a glance</h2>
 <table><thead><tr><th>Area</th><th>What KPx adds</th><th>Chapter</th></tr></thead>
-<tr><td>Film simulations</td><td>Two sets of twelve Custom Image presets re-graded as film stocks: Kodak Gold, Portra, Ektar,
+<tr><td>Film simulations</td><td>Two sets of film looks for the Custom Image presets: Kodak Gold, Portra, Ektar,
 Kodachrome, Ektachrome, Vision3, Tri-X, Double-X; Fuji Velvia, Provia, Pro 400H, Superia and more. Optional 3D LUT grading for a closer match.</td>
-<td><a href="#ch11">Film Guide</a></td></tr>
+<td><a href="#ch11">Looks Guide</a></td></tr>
 <tr><td>Look sets</td><td>Switch the whole camera between <i>pentax</i> (stock), <i>film</i>, <i>films 2</i>, <i>modern</i>,
 <i>pntx special</i> (special looks) and <i>luts</i>, or make your own set, <i>custom</i>. A strength dial from 0 to 100 %, eight print
 papers for the colour negatives, and film grain per preset.</td>
@@ -158,10 +158,10 @@ papers for the colour negatives, and film grain per preset.</td>
 an explanation line for every entry, six colour themes. Settings are saved at once.</td>
 <td><a href="#ch05">The KPx Launcher</a></td></tr>
 <tr><td>Apps</td><td>15 apps from pentax-kp-fw: live view histogram, tone curve and subject tracker, focus
-stacking, fine focus, Star AF, star size, AstroTracer calibration, astro processing, MJPEG video up to 3K, grad ND,
+stacking, fine focus, Star AF, star size, star drift measuring, astro processing, MJPEG video up to 3K, grad ND,
 USER mode banks, Doom (your own files) and more.</td><td><a href="#ch08">Mods &amp; Apps</a></td></tr>
 <tr><td>Camera mods</td><td>1.3× / 1.7× crop, five-step AF.C sensitivity, LV AF speed, eye choice for face AF, AF
-range limit, movie bitrate and movie AF, zebra levels, AstroTracer half speed, USB as a normal drive. All off by default.</td>
+range limit, movie bitrate and movie AF, zebra levels, AstroTracer half speed, USB as stock. All off by default.</td>
 <td><a href="#ch08">Mods &amp; Apps</a></td></tr>
 <tr><td>More tools</td><td>Tethering with Prism Studio and an emulator of the camera, from the pentax-kp-fw
 project KPx is built on. Not on the KPx card.</td>
@@ -227,8 +227,8 @@ screens.</b></li>
 
 <h2 id="ch02-usb">USB</h2>
 <p>While KPx runs, plugging in a USB cable switches the camera to a mode in which the connected computer can read and
-write the camera's memory. Do not connect it to a computer you do not trust. <i>Settings › USB › stock</i> makes the
-camera a normal drive again (<a href="#ch10-usb">Settings tab</a>).</p>
+write the camera's memory. Do not connect it to a computer you do not trust: <i>settings › USB › stock</i> does not
+prevent this (<a href="#ch10-usb">USB</a>). To copy photos, use a card reader.</p>
 
 <h2 id="ch02-before-you-start">Before you start</h2>
 <ul>
@@ -250,7 +250,8 @@ only switch the camera on. To remove it again, see <a href="#ch03-uninstall">Uni
 again for a new version</td></tr>
 <tr><td>2. Unlock</td><td>Switch on the camera's script mode with the files in <i>1-unlock</i>.</td><td>Once per
 camera</td></tr>
-<tr><td>3. Install</td><td>Copy <i>2-install</i> to the card.</td><td>Once per card</td></tr>
+<tr><td>3. Install</td><td>Copy <i>2-install</i> to the card.</td><td>Once per card, and
+again for a new version</td></tr>
 </table>
 
 <h2 id="ch03-build">Building the card files</h2>
@@ -259,7 +260,7 @@ for the card in your browser. Every file you drop on it is optional and adds loo
 <table><thead><tr><th>You drop</th><th>You get</th></tr></thead>
 <tr><td>nothing</td><td>The launcher, the mods and the camera's own looks.</td></tr>
 <tr><td>The KP firmware 1.31 zip</td><td>The <i>film</i>, <i>films 2</i> and <i>modern</i> look
-sets: it enables the looks from the Sigma Merrill Custom Firmware.</td></tr>
+sets. Most of their looks come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a>.</td></tr>
 <tr><td>The KF firmware 1.33 zip (needs the KP zip too)</td><td>The <i>pntx special</i> set: the six special
 looks of the Pentax KF.</td></tr>
 <tr><td>Photoshop's <i>Presets/3DLUTs</i> folder, whole (needs the KP zip too)</td><td>The <i>luts</i> set: ten film LUTs; and the
@@ -329,6 +330,11 @@ Hold <span class="b">AF mode</span> + <span class="b">+/-</span> to open the KPx
 <ul>
 <li>Build a new zip and copy its <i>2-install</i> over the old folders on the card. The unlock does not have to be
 repeated.</li>
+<li>The new files set some things back: the theme, <i>Mods at boot</i> (off) and, with film looks in the zip, <i>Look set</i> and
+<i>Strength</i> (<i>film</i>, 100 %). Check them afterwards. If you chose other print papers, open and close the launcher once: it
+puts them on the new looks.</li>
+<li>The other settings stay if your computer <b>merges</b> the folders. If it <b>replaces</b> them (<i>Replace</i> in the Mac's Finder), all
+KPx settings start over, and files you added to <i>KPHB</i>, such as Doom or your own LUTs, are gone: copy them first.</li>
 </ul>
 </div>
 
@@ -401,8 +407,9 @@ Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
 <h2 id="ch04-own-luts">Your own .cube LUTs</h2>
 <p>Any 3D LUT in the common <i>.cube</i> format can be converted for the camera:</p>
 <pre>python3 tools/kplut.py fit your.cube P00.LUT</pre>
-<p>The number in the file name is the Custom Image preset it replaces. <i>P00.LUT</i> is preset 0, Natural. Put the
-file in <i>KPHB/FILMS/</i> on the card.</p>
+<p>The number in the file name is the Custom Image preset the LUT is for: <i>P00.LUT</i> is preset 0, Natural. Put the
+file in <i>KPHB/FILMS/</i> on the card. It takes the place of that preset's 3D LUT in the <i>film</i> set, if it has one; the base of the
+look stays.</p>
 <table><thead><tr><th>File</th><th>Preset</th><th>File</th><th>Preset</th></tr></thead>
 <tr><td>P00.LUT</td><td>Natural</td><td>P06.LUT</td><td>Reversal Film</td></tr>
 <tr><td>P01.LUT</td><td>Bright</td><td>P07.LUT</td><td>Bleach Bypass</td></tr>
@@ -411,8 +418,9 @@ file in <i>KPHB/FILMS/</i> on the card.</p>
 <tr><td>P04.LUT</td><td>Vibrant</td><td>P10.LUT</td><td>Flat</td></tr>
 <tr><td>P05.LUT</td><td>Muted</td><td></td><td>(Monochrome has no LUT)</td></tr>
 </table>
-<p> It is applied with <i>settings › 3D LUTs</i> on and the <i>film</i> set
-selected.</p>
+<p>It is applied with <i>settings › 3D LUTs</i> on and the <i>film</i> set
+selected. Building the looks again, or choosing another print paper for that preset, puts the film's own LUT back: keep a copy
+of yours.</p>
 <div class="note">
 <p class="nt">NOTE</p>
 <ul>
@@ -436,7 +444,7 @@ the apps and mods, and the launcher's own settings.</p>
 <span class="b">GREEN</span> with AF/AE-L, Fx1 (RAW), Fx2 (ERASE), Fx3 (+/-) or MENU. In Hyper P and M,
 <span class="b">GREEN</span> resets the exposure before the launcher can open. Not while the shutter button is
 pressed.</td></tr>
-<tr><td>Close it</td><td><span class="b">MENU</span>, <span class="b">ERASE</span>, or a half-press of the shutter
+<tr><td>Close it</td><td><span class="b">MENU</span>, <span class="b">ERASE</span>, <span class="b">PLAY</span>, or a half-press of the shutter
 button. Switching off works too.</td></tr>
 </table>
 <p>While the launcher is open the camera pauses; it carries on where it was when you close it.</p>
@@ -462,10 +470,10 @@ things that switch on and off), its name, its value, and a tag: <i>on/off</i> or
 <tr><td>Console</td><td>The bottom third explains the selected entry. A red last line says if something went wrong, for example
 <i>could not write STYLE.CFG: card locked?</i></td></tr>
 </table>
-<p>Upright text is something you can change. <i>Slanted</i> text is only to read: the Custom Image presets at the
-bottom of the looks tab (where <span class="b">OK</span> selects that Custom Image, applied when the launcher closes,
-and <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> set its <a href="#ch11-grain">film grain</a>), and the board and key tester at the
-end of the settings tab.</p>
+<p>Upright text is a setting, an app or a mod. <i>Slanted</i> text shows what is there now: the Custom Image presets at the
+bottom of the looks tab with their looks, and the board and key tester at the end of the settings tab. The board and key tester are only
+to read. On a preset, <span class="b">OK</span> selects that Custom Image, applied when the launcher closes,
+and <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> set its <a href="#ch11-grain">film grain</a>.</p>
 
 <h2 id="ch05-navigation">Navigating the menus</h2>
 <p>The launcher opens where you left it, on the same tab and entry; the first time after power-on, with the tab bar of the looks
@@ -502,13 +510,14 @@ when it is built.</p>
 <tr><td>mixed</td><td>One colour per tab: looks blue, settings yellow, mods mint, crash pink.</td><td>per tab, as above</td></tr>
 </table>
 <p>The apps with a screen of their own (Fine focus, User box, Grad ND, Astro process) use the theme too; with
-<i>mixed</i> they take the mods tab's colour. The accent colour marks the <b class="star">*</b> of a look that needs 3D LUTs in the presets list (<a href="#ch07-presets">The
+<i>mixed</i> they take the mods tab's colour. The accent colour marks the <b class="star">*</b> in front of a look that needs 3D LUTs in the presets list (<a href="#ch07-presets">The
 presets</a>).</p>
 
 <h2 id="ch05-crash">The crash tab</h2>
-<p>If KPx catches an error, the camera keeps running and the launcher opens on a blue screen at the <b>crash</b> tab.
-It shows the error record, which is also saved on the card as <i>KPHB/CRASH.TXT</i>. Press
-<span class="b">OK</span> on the crash tab to delete the record; the tab then goes away.</p>
+<p>If KPx catches an error, the camera keeps running and a blue screen shows
+the error record, which is also saved on the card as <i>KPHB/CRASH.TXT</i>. <span class="b">MENU</span> goes back to the camera,
+<span class="b">INFO</span> to the launcher's <b>crash</b> tab, which shows the record again. Press
+<span class="b">OK</span> there to delete the record; the next time you open the launcher, the tab is gone.</p>
 <div class="note">
 <p class="nt">AFTER A CRASH</p>
 <ul>
@@ -520,7 +529,7 @@ It shows the error record, which is also saved on the card as <i>KPHB/CRASH.TXT<
 </section><section id="ch06" class="chap"><h1><span class="tab">LOOKS</span>Looks</h1>
 <p class="lead">KPx puts its looks on the camera's own Custom Image presets. You pick a look the way you always pick a
 Custom Image; the launcher's looks tab decides which set of looks the presets carry, and how strongly.</p>
-<p>Every look, set by set, with its character and where it comes from: <a href="#ch11">Film Guide</a>.</p>
+<p>Every look, set by set, with its character and where it comes from: <a href="#ch11">Looks Guide</a>.</p>
 
 <h2 id="ch06-how">How looks work</h2>
 <ul>
@@ -540,10 +549,10 @@ the camera's own look, 100 % the full set.</td></tr>
 <tr><td>Print paper</td><td>default, or one of seven other papers</td><td>The paper the film of the Custom Image in use
 is printed on (<a href="#ch06-paper">below</a>). Only for the colour negatives of <i>film</i> and <i>films 2</i>, in <i>custom</i> too.</td></tr>
 </table>
-<p>Below these three entries the tab lists the twelve Custom Image presets and the look each one carries;
+<p><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> or the rear wheel change these three values.</p>
+<p>Below them the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes. <span class="b arrow" title="LEFT">◀</span>
 <span class="b arrow" title="RIGHT">▶</span> on one set its film grain (<a href="#ch07">Custom Image Presets</a>).</p>
-<p><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span> or the rear wheel change these three values.</p>
 <p>The other look settings, <i>3D LUTs</i>, <i>LUT quality</i>, <i>Custom look set</i> and <i>Look in EXIF</i>, are at the top of
 the <a href="#ch10-entries">settings tab</a>.</p>
 
@@ -561,7 +570,7 @@ power-on.</p>
 <h2 id="ch06-paper">Choosing the print paper</h2>
 <p>A colour negative gets its final colour and contrast from the paper it is printed on. Five looks of the <i>film</i> set
 are colour negatives: Bright, Portrait, Muted, Bleach Bypass and Radiant. In <i>films 2</i> it is all but Vibrant,
-Monochrome and Cross Processing. Each can be printed on any of eight papers (<a href="#ch11-papers">Film Guide</a>).</p>
+Monochrome and Cross Processing. Each can be printed on any of eight papers (<a href="#ch11-papers">Looks Guide</a>).</p>
 <ol class="steps">
 <li>In the looks tab, <span class="b">OK</span> on the preset, if it is not the Custom Image in use.</li>
 <li>On <i>Print paper</i>, press <span class="b arrow" title="LEFT">◀</span> or <span class="b arrow" title="RIGHT">▶</span>. <i>default</i> is the
@@ -575,21 +584,21 @@ papers were added needs its looks built again.</p>
 
 <h2 id="ch06-sets">The look sets</h2>
 <table><thead><tr><th>Set</th><th>Launcher name</th><th>What it is</th><th>Needs</th></tr></thead>
-<tr><td>Pentax</td><td>pentax</td><td>The camera's own looks.</td><td>Always there</td></tr>
-<tr><td>Film</td><td>film</td><td>Film simulations: colour negative, slide, cinema and black-and-white
+<tr><td><a href="#ch11-pentax">Pentax</a></td><td>pentax</td><td>The camera's own looks.</td><td>Always there</td></tr>
+<tr><td><a href="#ch11-film">Film</a></td><td>film</td><td>Film simulations: colour negative, slide, cinema and black-and-white
 film.</td><td>KP firmware zip; Photoshop LUTs too for Natural, Vibrant and Cross Processing</td></tr>
-<tr><td>Films 2</td><td>films 2</td><td>Twelve more films: UltraMax, Portra 160 and 800, Superia, Vision3, Ektachrome,
+<tr><td><a href="#ch11-films2">Films 2</a></td><td>films 2</td><td>Twelve more films: UltraMax, Portra 160 and 800, Superia, Vision3, Ektachrome,
 Double-X and others.</td><td>KP firmware zip</td></tr>
-<tr><td>Modern</td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
-and more. Most come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>.</td><td>KP firmware zip</td></tr>
-<tr><td>3D LUTs</td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
+<tr><td><a href="#ch11-modern">Modern</a></td><td>modern</td><td>Punchier, less retro grades: Teal &amp; Orange, Clean Punch, Cinema, Forest Green
+and more. All but three come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a> (<a href="#ch11-modern">which ones</a>).</td><td>KP firmware zip</td></tr>
+<tr><td><a href="#ch11-luts">3D LUTs</a></td><td>luts</td><td>Ten cinema film LUTs from Photoshop's 3DLUTs folder, on a neutral
 base.</td><td>KP firmware zip + Photoshop LUTs</td></tr>
-<tr><td>Special looks</td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
+<tr><td><a href="#ch11-kf">Special looks</a></td><td>pntx special</td><td>Six looks from later Pentax cameras, read from the KF firmware: Satobi and Gold, and the seasonal Katen (summer), Harubeni (spring), Kyushu (autumn),
 Fuyuno (winter).</td><td>KP + KF firmware zips</td></tr>
-<tr><td>Custom</td><td>custom</td><td>Your own choice from the other sets, preset by preset (<a href="#ch06-custom">below</a>).</td><td>Any
-of the sets above</td></tr>
+<tr><td><a href="#ch06-custom">Custom</a></td><td>custom</td><td>Your own choice from the other sets, preset by preset.</td><td>At
+least one set besides Pentax</td></tr>
 </table>
-<p>Which look sits on which preset, set by set: <a href="#ch11">Film Guide</a>. On the camera:
+<p>Which look sits on which preset, set by set: <a href="#ch11">Looks Guide</a>, or select a set in the table. On the camera:
 the presets at the bottom of the <i>looks</i> tab.</p>
 
 <h2 id="ch06-custom">Your own look set</h2>
@@ -626,10 +635,10 @@ still before the JPEG is written, for a closer match.</p>
 <tr><td>Colour</td><td>The camera's approximation</td><td>A closer film match</td></tr>
 <tr><td>Time per shot</td><td>As stock</td><td>Looks with a 3D LUT: about 2.5 s more per still (<i>balanced</i>). Looks without one: as stock</td></tr>
 <tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
-<tr><td>Looks that are LUT only</td><td>Stock</td><td>The LUT look</td></tr>
+<tr><td>Looks that are LUT only</td><td>The camera's own look</td><td>The LUT look</td></tr>
 </table>
-<p>In the presets list a <b class="star">*</b> in the accent colour marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
-camera's own look. A <span class="opt">*</span> in the colour of the name marks a look with an optional 3D LUT: it also works without.</p>
+<p>In the presets list a <b class="star">*</b> in the accent colour, in front of the name, marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
+camera's own look, and the list says <i>stock (luts off)</i>. A <span class="opt">*</span> in the colour of the name marks a look with an optional 3D LUT: it also works without.</p>
 <p>Film grain is a step of its own. If a preset has grain on, each shot takes longer even without a 3D LUT: about 1 s,
 estimated.</p>
 
@@ -666,7 +675,7 @@ says which look the preset carries in the selected look set, with a short descri
 <p class="quote">Portra 400 / Portra Endura. Portrait colour negative: warm skin tones, low contrast, soft highlights. With a 3D
 LUT.</p>
 <p>A <b class="star">*</b> in front of a film name, in the theme's accent colour, marks a 3D LUT look: it is a 3D LUT and nothing else, so
-with <i>settings › 3D LUTs</i> off the preset shows the camera's own look. A <span class="opt">*</span> in the colour of the name marks a look with an
+with <i>settings › 3D LUTs</i> off the preset shows the camera's own look, and the list says <i>stock (luts off)</i>. A <span class="opt">*</span> in the colour of the name marks a look with an
 optional 3D LUT: it adds the LUT to a base that also works alone. The console mentions the 3D LUT only for a look that
 has one: <i>A 3D LUT look.</i>, or for a look that adds a LUT to its base, <i>With a 3D LUT.</i> (with LUTs off: <i>Its
 3D LUT is off: base look only.</i>). With the <i>pentax</i> set, the entries describe the camera's own looks.</p>
@@ -707,7 +716,7 @@ class="b">RAW</span> (Fx) button as their trigger in live view.</p>
 <p class="nt">APPS ARE EXPERIMENTAL TOO</p>
 <ul>
 <li>Most apps are tested in the emulator, not all on a camera.</li>
-<li>Focus stack, Fine focus, Star AF and AstroTracer T3 drive the focus motor or the stabiliser.</li>
+<li>Focus stack, Fine focus, Star AF and Astrotracer T3 drive the focus motor or the stabiliser.</li>
 </ul>
 </div>
 
@@ -720,7 +729,7 @@ class="b">RAW</span> (Fx) button as their trigger in live view.</p>
 <tr><td>tools</td><td><a href="#ch09-fxhold">Fx while pressed</a>, <a href="#ch09-userbox">User box</a> (run), <a href="#ch09-doom">Doom</a> (run, not included)</td></tr>
 <tr><td>settings tab</td><td>USB: OK connects now (run)</td></tr>
 </table>
-<p>Each app is described in <a href="#ch09">Mods</a>.</p>
+<p>Each app is described in <a href="#ch09">Mods &amp; Apps in Detail</a>.</p>
 
 <h2 id="ch08-mods">Camera mods</h2>
 <p>A mod entry has a check box (on or off), a value and the tag <i>restart</i>. <span class="b">OK</span> switches it on
@@ -734,7 +743,7 @@ on.</p>
 <tr><td>movie</td><td><a href="#ch09-bitrate">Movie bitrate</a>, <a href="#ch09-movieaf">Movie AF speed, Movie AF wobble</a></td></tr>
 <tr><td>image</td><td><a href="#ch09-crop">Crop 4:3 -&gt;</a></td></tr>
 </table>
-<p>Each mod, with its range and default, is described in <a href="#ch09">Mods</a>.</p>
+<p>Each mod, with its range and default, is described in <a href="#ch09">Mods &amp; Apps in Detail</a>.</p>
 <p>The <i>USB</i> row (stock or debug, and connect) is on the settings tab (<a href="#ch10-usb">Settings &amp; USB</a>).</p>
 
 <h2 id="ch08-enable">Switching a mod on</h2>
@@ -750,13 +759,13 @@ on.</p>
 <ul>
 <li>The apps and mods that drive the focus motor, the stabiliser or the movie encoder are untested on a camera.
 Before one starts, a red <i>Untested! Proceed with caution!</i> box asks: <i>cancel</i> or <i>ok</i> (LEFT/RIGHT,
-then OK; cancel is selected). The list is in <a href="#ch09">Mods</a>.</li>
+then OK; cancel is selected). The list is in <a href="#ch09">Mods &amp; Apps in Detail</a>.</li>
 <li>A mod that drives the lens or the stabiliser (focus limit, AF speeds, AstroTracer) can make noises or behave
 oddly with some lenses. Try it with a lens you know, on a table, before you take it out.</li>
 <li>A higher movie bitrate needs a fast card. If recording stops early, lower it.</li>
 </ul>
 </div>
-</section><section id="ch09" class="chap"><h1><span class="tab">MODS</span>Mods</h1>
+</section><section id="ch09" class="chap"><h1><span class="tab">MODS</span>Mods &amp; Apps in Detail</h1>
 <p class="lead">Every app and camera mod in the mods tab, one by one: what it does, how to use it and what to watch out
 for. How the tab itself works, and how to switch a mod on, is in <a href="#ch08">Mods &amp; Apps</a>.</p>
 
@@ -984,7 +993,7 @@ way) and which shot goes on top.</li>
 
 <h3 id="ch09-crop">Crop 4:3 -&gt; <span class="tag">mod · restart</span></h3>
 <p>The camera's 4:3 crop setting becomes a <b>1.3x</b> or <b>1.7x</b> crop instead, as on the K-3 III: a tighter
-field of view straight from the camera, for example for distant subjects.</p>
+field of view straight from the camera, for example for distant subjects. Default: 1.7x.</p>
 
 <h2 id="ch09-tools">Tools</h2>
 
@@ -1017,15 +1026,15 @@ on the card as <i>KPHB/APPS/DOOM.KPH</i> and the shareware <i>DOOM1.WAD</i> as <
 href="#ch13-apps">More Apps &amp; Tools</a>). Without them the entry says <i>failed</i>.</p>
 
 <h2 id="ch09-settings-tab">In the settings tab</h2>
-<p><i>USB</i> (debug or stock at the next start; OK tells the camera a USB cable is in, for a PTP connection without
-restarting, and again for "out") and <i>DebugMode label</i> are on the settings tab: see <a
+<p><i>USB</i> (debug or stock at the next start; OK starts a PTP connection now, without a
+restart) and <i>DebugMode label</i> are on the settings tab: see <a
 href="#ch10">Settings &amp; USB</a>.</p>
 </section><section id="ch10" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
-<p class="lead">The settings tab holds the settings for 3D LUTs, your own look set and the launcher itself. Every change is saved at once.</p>
+<p class="lead">The settings tab holds the settings for 3D LUTs, your own look set, the camera (mods at boot, USB) and the launcher itself. Every change is saved at once.</p>
 
 <h2 id="ch10-entries">The settings tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
-<tr><td>3D LUTs</td><td>on / off</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
+<tr><td>3D LUTs</td><td>on / off (on)</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
 time per shot (<i>balanced</i>). Not supported by all looks; those without a 3D LUT stay as fast as the camera's original Custom Images. Works at once.</td></tr>
 <tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
 long you wait after a shot (<a href="#ch06-quality">LUT quality</a>). From the next shot. Only with <i>3D LUTs</i> on and a look that has a 3D LUT.</td></tr>
@@ -1040,9 +1049,9 @@ into Copyright if Artist holds your name. If both are yours, nothing is written.
 Off: the camera starts stock. After a restart. Caution: most mods are untested on a camera.</td></tr>
 <tr><td>DebugMode label</td><td>on / off (on)</td><td>The red DebugMode label on the screen. After a restart, with
 <i>Mods at boot</i> on.</td></tr>
-<tr><td>USB</td><td>debug / stock (debug); OK: connect</td><td>LEFT/RIGHT: with a USB cable in, the camera is a
+<tr><td>USB</td><td>debug / stock (debug); OK: connect</td><td>LEFT/RIGHT: what the camera itself does with a USB cable: a
 debug connection (PC DEBUG) or, with <i>stock</i>, a normal drive or PTP device. After a restart, with <i>Mods at
-boot</i> on. OK starts a PTP connection now, without a restart (the former <i>USB connect</i>).</td></tr>
+boot</i> on; not confirmed on a camera yet. OK starts a PTP connection now, without a restart. See <a href="#ch10-usb">below</a>.</td></tr>
 <tr style="break-after: avoid"><td colspan="3"><b>menu</b></td></tr>
 <tr><td>Auto launch</td><td>on / off (off)</td><td>Open the launcher by itself a few seconds after power-on, instead of
 holding the hotkey. Close it with a half-press as usual. Takes effect at the next start.</td></tr>
@@ -1064,7 +1073,7 @@ strength. If a set has no film list on the card, it says so.</p>
 <h2 id="ch10-keys">Key tester</h2>
 <p>Select the entry and hold any button: the console lists the buttons held (OK, the arrows, INFO, LV, AF MODE, ERASE,
 RAW, MOVIE, GREEN, AF, the shutter, PLAY, LIGHT, GPS and the card door). Useful to check a button that feels unsure.
-<span class="b">MENU</span>, <span class="b">ERASE</span> and a half-press still close the launcher.</p>
+<span class="b">MENU</span>, <span class="b">ERASE</span>, <span class="b">PLAY</span> and a half-press still close the launcher.</p>
 
 <h2 id="ch10-label">The DebugMode label</h2>
 <p>The red label shows that the unlock is on. You can hide it with <i>DebugMode label</i> off and <i>Mods at boot</i>
@@ -1075,11 +1084,12 @@ on. It comes back when you start without the card, and it is gone for good only 
 <p>With the unlock on, the camera treats a USB cable as a debug connection: the screen shows <b>PC DEBUG</b>, and
 while KPx runs the connected computer can read and write the camera's memory. Do not connect it to a computer you do
 not trust.</p>
-<p>To copy photos over USB as usual, set <i>USB</i> to <i>stock</i> (with <i>Mods at boot</i> on) and restart. Or take
-the card out and use a card reader.</p>
-</section><section id="ch11" class="chap"><h1><span class="tab">FILM GUIDE</span>Film Guide</h1>
-<p class="lead">What each look is, preset by preset and set by set, and which one to reach for. A star
-in colour, <b class="star">*</b>, marks a look that needs <i>settings › 3D LUTs</i> on: without it you get the camera's own look (in <i>luts</i> a neutral picture).
+<p>KPx opens this connection by itself when you plug in a cable, <b>with <i>USB</i> on <i>stock</i> too</b>. <i>stock</i> only
+changes what the camera's own firmware does with the cable, and it is not confirmed on a camera yet.</p>
+<p>To copy photos, take the card out and use a card reader.</p>
+</section><section id="ch11" class="chap"><h1><span class="tab">LOOKS GUIDE</span>Looks Guide</h1>
+<p class="lead">What each look is, preset by preset and set by set, and which one to reach for. The stars stand in front of the name, as in the camera's menu. A star
+in colour, <b class="star">*</b>, marks a look that needs <i>settings › 3D LUTs</i> on: without it you get the camera's own look.
 A plain star, <span class="opt">*</span>, marks a look with an optional 3D LUT: it refines a base that also works alone. No star: no 3D LUT.
 Without a 3D LUT and without grain, every look is as fast as the camera's original Custom Images.</p>
 <p class="small">Film, paper and brand names only say what a look imitates. KPx is not affiliated with their owners:
@@ -1093,8 +1103,9 @@ picture there; in the camera's own set, the Custom Image name does.</p>
 <p>A film look has two parts: how the film turns light into colour and density, and how that is printed or viewed.
 A colour negative (Portra, Gold, Ektar) is printed on a paper (Endura, Ektacolor, Crystal Archive), and the print is
 what you see. A slide film (Velvia, Provia, Kodachrome) is viewed directly. A cinema negative (Vision3, ETERNA) is
-printed on a cinema print film (2383, 2395).</p>
-<p>The colour films and their LUTs come from the film pack of the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>, fitted to the colour tables of your own KP firmware. The camera's processing gives each
+printed on a cinema print film (2383, 2393, 2395).</p>
+<p>The colour films and their LUTs come from the film pack of the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a>, fitted to the colour tables of your own KP firmware. The looks that are a 3D LUT alone (Natural, Vibrant and Cross
+Processing in <i>film</i>, and all of <i>luts</i>) come from Photoshop's LUTs instead. The camera's processing gives each
 look its colour and tone curve at no extra time; the optional 3D LUT adds the finer colour shifts a simple colour
 table cannot do.</p>
 <p>The black-and-white looks are approximations calculated for KPx: a simulated negative on a simulated print. Tri-X 400 (in D-76, on
@@ -1109,29 +1120,29 @@ datasheet</a>; the grade 2 paper is not from the datasheet.</p>
 <p class="cap">The same picture with the camera's own Natural.</p></td></tr></table>
 <p>The set the camera starts with.</p>
 <table><thead><tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr></thead>
-<tr><td>Bright</td><td><a href="#ch15-look-film-01">Kodak Gold 200 / Ektacolor Edge</a>&#160;<span class="opt">*</span></td><td>Warm consumer colour negative: golden light, warm
+<tr><td>Bright</td><td><span class="opt">*</span><a href="#ch15-look-film-01">Kodak Gold 200 / Ektacolor Edge</a></td><td>Warm consumer colour negative: golden light, warm
 skin, gentle contrast. The holiday snapshot.</td></tr>
-<tr><td>Natural</td><td>stock; with LUTs: <a href="#ch15-look-film-00">Kodak 5218 / 2383</a>&#160;<b class="star">*</b></td><td>Tungsten movie negative on a warm cinema print:
+<tr><td>Natural</td><td>stock; with LUTs: <b class="star">*</b><a href="#ch15-look-film-00">Kodak 5218 / 2383</a></td><td>Tungsten movie negative on a warm cinema print:
 rich and contrasty.</td></tr>
-<tr><td>Portrait</td><td><a href="#ch15-look-film-02">Kodak Portra 400 / Portra Endura</a>&#160;<span class="opt">*</span></td><td>Portrait colour negative: true, warm skin tones, low
+<tr><td>Portrait</td><td><span class="opt">*</span><a href="#ch15-look-film-02">Kodak Portra 400 / Portra Endura</a></td><td>Portrait colour negative: true, warm skin tones, low
 contrast, soft highlights.</td></tr>
-<tr><td>Landscape</td><td><a href="#ch15-look-film-03">Fuji Velvia 100</a>&#160;<span class="opt">*</span></td><td>Landscape slide film: deep, saturated greens and blues, strong
+<tr><td>Landscape</td><td><span class="opt">*</span><a href="#ch15-look-film-03">Fuji Velvia 100</a></td><td>Landscape slide film: deep, saturated greens and blues, strong
 contrast.</td></tr>
-<tr><td>Vibrant</td><td>stock; with LUTs: <a href="#ch15-look-film-04">Fuji F125 / Kodak 2395</a>&#160;<b class="star">*</b></td><td>Daylight negative on a cooler, softer
+<tr><td>Vibrant</td><td>stock; with LUTs: <b class="star">*</b><a href="#ch15-look-film-04">Fuji F125 / Kodak 2395</a></td><td>Daylight negative on a cooler, softer
 print.</td></tr>
-<tr><td>Radiant</td><td><a href="#ch15-look-film-08">Kodak Ektar 100 / Supra Endura</a>&#160;<span class="opt">*</span></td><td>Fine-grain colour negative, the most saturated: vivid
+<tr><td>Radiant</td><td><span class="opt">*</span><a href="#ch15-look-film-08">Kodak Ektar 100 / Supra Endura</a></td><td>Fine-grain colour negative, the most saturated: vivid
 and crisp.</td></tr>
-<tr><td>Muted</td><td><a href="#ch15-look-film-05">Fuji Pro 400H / Crystal Archive</a>&#160;<span class="opt">*</span></td><td>Airy pastel colour, cool greens, soft
+<tr><td>Muted</td><td><span class="opt">*</span><a href="#ch15-look-film-05">Fuji Pro 400H / Crystal Archive</a></td><td>Airy pastel colour, cool greens, soft
 contrast.</td></tr>
-<tr><td>Flat</td><td><a href="#ch15-look-film-10">Fuji Provia 100F</a>&#160;<span class="opt">*</span></td><td>Neutral slide film: accurate colour, clean contrast, clear
+<tr><td>Flat</td><td><span class="opt">*</span><a href="#ch15-look-film-10">Fuji Provia 100F</a></td><td>Neutral slide film: accurate colour, clean contrast, clear
 skies.</td></tr>
-<tr><td>Bleach Bypass</td><td><a href="#ch15-look-film-07">Kodak Vision3 500T / 2383 print</a>&#160;<span class="opt">*</span></td><td>Tungsten movie negative on a cinema print: teal
+<tr><td>Bleach Bypass</td><td><span class="opt">*</span><a href="#ch15-look-film-07">Kodak Vision3 500T / 2383 print</a></td><td>Tungsten movie negative on a cinema print: teal
 shadows, warm skin, a soft roll-off.</td></tr>
-<tr><td>Reversal Film</td><td><a href="#ch15-look-film-06">Kodak Kodachrome 64</a>&#160;<span class="opt">*</span></td><td>Classic slide film: rich reds, deep blues, dense
+<tr><td>Reversal Film</td><td><span class="opt">*</span><a href="#ch15-look-film-06">Kodak Kodachrome 64</a></td><td>Classic slide film: rich reds, deep blues, dense
 shadows.</td></tr>
 <tr><td>Monochrome</td><td><a href="#ch15-look-film-11">Kodak Tri-X 400 (D-76) on grade 3 paper</a></td><td>Classic black and white. The Filter Effect
 (yellow, orange, red) still works.</td></tr>
-<tr><td>Cross Processing</td><td>stock; with LUTs: <a href="#ch15-look-film-09">Fuji ETERNA 250D / Kodak 2395</a>&#160;<b class="star">*</b></td><td>Low-saturation cinema
+<tr><td>Cross Processing</td><td>stock; with LUTs: <b class="star">*</b><a href="#ch15-look-film-09">Fuji ETERNA 250D / Kodak 2395</a></td><td>Low-saturation cinema
 negative on a cooler print: muted, cross-printed colour.</td></tr>
 </table>
 <p>The LUTs on Natural, Vibrant and Cross Processing come from Photoshop's 3DLUTs folder: without it, these three stay
@@ -1142,31 +1153,31 @@ stock.</p>
 <p class="cap"><b>Natural: Kodak Vision3 250D / 2383 print</b>, 100 %, no grain.</p></td>
 <td class="o2"><img loading="lazy" src="../images/looks/large-natural.jpg" alt="Natural"/>
 <p class="cap">The same picture with the camera's own Natural.</p></td></tr></table>
-<p>Twelve more films. It needs only the KP firmware zip, like <i>film</i>.</p>
+<p>Twelve more films. The set needs only the KP firmware zip, no Photoshop LUTs.</p>
 <table><thead><tr><th>Custom Image</th><th>Film / paper</th><th>Character</th></tr></thead>
-<tr><td>Bright</td><td><a href="#ch15-look-films2-01">Kodak UltraMax 400 / Ektacolor Edge</a>&#160;<span class="opt">*</span></td><td>Everyday colour negative: punchy contrast, warm,
+<tr><td>Bright</td><td><span class="opt">*</span><a href="#ch15-look-films2-01">Kodak UltraMax 400 / Ektacolor Edge</a></td><td>Everyday colour negative: punchy contrast, warm,
 cheerful colour.</td></tr>
-<tr><td>Natural</td><td><a href="#ch15-look-films2-00">Kodak Vision3 250D / 2383 print</a>&#160;<span class="opt">*</span></td><td>Daylight movie negative on a cinema print: clean colour,
+<tr><td>Natural</td><td><span class="opt">*</span><a href="#ch15-look-films2-00">Kodak Vision3 250D / 2383 print</a></td><td>Daylight movie negative on a cinema print: clean colour,
 deep blacks, soft highlights.</td></tr>
-<tr><td>Portrait</td><td><a href="#ch15-look-films2-02">Kodak Portra 160 / Portra Endura</a>&#160;<span class="opt">*</span></td><td>Fine-grain portrait negative: soft contrast, natural
+<tr><td>Portrait</td><td><span class="opt">*</span><a href="#ch15-look-films2-02">Kodak Portra 160 / Portra Endura</a></td><td>Fine-grain portrait negative: soft contrast, natural
 skin, quiet colour.</td></tr>
-<tr><td>Landscape</td><td><a href="#ch15-look-films2-03">Fuji Superia X-TRA 400 / Crystal Archive</a>&#160;<span class="opt">*</span></td><td>High-contrast colour negative: deep shadows,
+<tr><td>Landscape</td><td><span class="opt">*</span><a href="#ch15-look-films2-03">Fuji Superia X-TRA 400 / Crystal Archive</a></td><td>High-contrast colour negative: deep shadows,
 fresh greens, bright lights.</td></tr>
-<tr><td>Vibrant</td><td><a href="#ch15-look-films2-04">Kodak Ektachrome 100</a>&#160;<span class="opt">*</span></td><td>Clean slide film: calm blues, warm yellows, deep
+<tr><td>Vibrant</td><td><span class="opt">*</span><a href="#ch15-look-films2-04">Kodak Ektachrome 100</a></td><td>Clean slide film: calm blues, warm yellows, deep
 blacks.</td></tr>
-<tr><td>Radiant</td><td><a href="#ch15-look-films2-08">Kodak Verita 200D / Endura Premier</a>&#160;<span class="opt">*</span></td><td>Daylight movie negative: strong contrast, clean,
+<tr><td>Radiant</td><td><span class="opt">*</span><a href="#ch15-look-films2-08">Kodak Verita 200D / Endura Premier</a></td><td>Daylight movie negative: strong contrast, clean,
 bright highlights.</td></tr>
-<tr><td>Muted</td><td><a href="#ch15-look-films2-05">Fuji C200 / Crystal Archive</a>&#160;<span class="opt">*</span></td><td>Everyday colour negative: strong contrast, modest colour, cool
+<tr><td>Muted</td><td><span class="opt">*</span><a href="#ch15-look-films2-05">Fuji C200 / Crystal Archive</a></td><td>Everyday colour negative: strong contrast, modest colour, cool
 greens.</td></tr>
-<tr><td>Flat</td><td><a href="#ch15-look-films2-10">Kodak Portra 800 / Portra Endura</a>&#160;<span class="opt">*</span></td><td>Fast portrait negative: open shadows, warm skin, gentle
+<tr><td>Flat</td><td><span class="opt">*</span><a href="#ch15-look-films2-10">Kodak Portra 800 / Portra Endura</a></td><td>Fast portrait negative: open shadows, warm skin, gentle
 contrast.</td></tr>
-<tr><td>Bleach Bypass</td><td><a href="#ch15-look-films2-07">Kodak Vision3 200T / 2383 print</a>&#160;<span class="opt">*</span></td><td>Tungsten movie negative on a cinema print: cool
+<tr><td>Bleach Bypass</td><td><span class="opt">*</span><a href="#ch15-look-films2-07">Kodak Vision3 200T / 2383 print</a></td><td>Tungsten movie negative on a cinema print: cool
 shadows, soft highlights.</td></tr>
-<tr><td>Reversal Film</td><td><a href="#ch15-look-films2-06">Kodak Vision3 50D / 2393 print</a>&#160;<span class="opt">*</span></td><td>Fine-grain daylight movie negative on a cinema print:
+<tr><td>Reversal Film</td><td><span class="opt">*</span><a href="#ch15-look-films2-06">Kodak Vision3 50D / 2393 print</a></td><td>Fine-grain daylight movie negative on a cinema print:
 deep blacks, clear blues.</td></tr>
 <tr><td>Monochrome</td><td><a href="#ch15-look-films2-11">Kodak Double-X 5222 on grade 2 paper</a></td><td>Cinema black and white. The Filter Effect
 (yellow, orange, red) still works.</td></tr>
-<tr><td>Cross Processing</td><td><a href="#ch15-look-films2-09">Ektachrome X-pro</a>&#160;<span class="opt">*</span></td><td>Slide film in the wrong chemistry: purple
+<tr><td>Cross Processing</td><td><span class="opt">*</span><a href="#ch15-look-films2-09">Ektachrome X-pro</a></td><td>Slide film in the wrong chemistry: purple
 shadows, pale green highlights. Each shot can differ.</td></tr>
 </table>
 <p>Cross Processing puts the colours of Ektachrome 100 on the camera's own cross-processing curves. They are not measured from
@@ -1183,7 +1194,7 @@ The descriptions follow the film pack's data, averaged over the five films of th
 <tr><td>Crystal Archive</td><td>Pro 400H, Superia, C200</td><td>The classic Fuji paper: fresh greens, muted blues, golden skin.</td></tr>
 <tr><td>Kodak 2383</td><td>Vision3 500T, 250D, 200T</td><td>Cinema print film: dense blacks, warm reds, soft highlights.</td></tr>
 <tr><td>Kodak 2393</td><td>Vision3 50D</td><td>High-contrast cinema print film: the deepest blacks, clear blue skies.</td></tr>
-<tr><td>Ultra Endura</td><td></td><td>Vivid lab paper: strong yellows and blues, olive greens.</td></tr>
+<tr><td>Ultra Endura</td><td>none</td><td>Vivid lab paper: strong yellows and blues, olive greens.</td></tr>
 </table>
 
 <h2 id="ch11-modern">The modern set (modern)</h2>
@@ -1192,24 +1203,23 @@ The descriptions follow the film pack's data, averaged over the five films of th
 <td class="o2"><img loading="lazy" src="../images/looks/large-natural.jpg" alt="Natural"/>
 <p class="cap">The same picture with the camera's own Natural.</p></td></tr></table>
 <p>Punchier, cleaner grades, less retro than film: no lifted blacks or faded highlights.</p>
-<p><b>Most of these looks come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a></b>: the colours of Warm Gold, Rich, Forest Green, Sunset Red (also on Cross
-Processing), Teal &amp; Orange, 709 Look, Cinema and FOV Classic Yellow. KPx fits them to the KP and adds some contrast and
-saturation. Soft Punch and Clean Punch are simple contrast and saturation adjustments, and the black and white is the
-simulated Tri-X on a harder paper.</p>
-<table><thead><tr><th>Custom Image</th><th>Look</th><th>Character</th></tr></thead>
-<tr><td>Bright</td><td><a href="#ch15-look-modern-01">Warm Gold</a>&#160;<span class="opt">*</span></td><td>A warm golden cast over everything.</td></tr>
-<tr><td>Natural</td><td><a href="#ch15-look-modern-00">Rich</a>&#160;<span class="opt">*</span></td><td>Deep, dense colour.</td></tr>
-<tr><td>Portrait</td><td><a href="#ch15-look-modern-02">Soft Punch</a></td><td>Gentle contrast with a little more colour. Kind to people.</td></tr>
-<tr><td>Landscape</td><td><a href="#ch15-look-modern-03">Forest Green</a></td><td>Rich greens and earthy tones.</td></tr>
-<tr><td>Vibrant</td><td><a href="#ch15-look-modern-04">Sunset Red</a></td><td>Warm reds and oranges, glowing evening light.</td></tr>
-<tr><td>Radiant</td><td><a href="#ch15-look-modern-08">Teal &amp; Orange</a></td><td>The blockbuster grade: cool teal shadows, warm orange skin.</td></tr>
-<tr><td>Muted</td><td><a href="#ch15-look-modern-05">Clean Punch</a></td><td>Crisp contrast and clean, saturated colour.</td></tr>
-<tr><td>Flat</td><td><a href="#ch15-look-modern-10">709 Look</a></td><td>Flat video-standard rendering, made for grading later.</td></tr>
-<tr><td>Bleach Bypass</td><td><a href="#ch15-look-modern-07">Cinema</a></td><td>Muted, filmic colour with soft contrast.</td></tr>
-<tr><td>Reversal Film</td><td><a href="#ch15-look-modern-06">FOV Classic Yellow</a></td><td>A warm, nostalgic yellow cast.</td></tr>
-<tr><td>Monochrome</td><td><a href="#ch15-look-modern-11">B&amp;W, grade 4 punch</a></td><td>Black and white on grade 4 paper: hard, punchy
+<p><b>Nine of the twelve looks take their colours from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a></b>; the table names them. KPx fits them to the KP and
+adds some contrast and saturation. The other three do not come from it: Soft Punch and Clean Punch are simple contrast and saturation
+adjustments, and the black and white is the simulated Tri-X on a harder paper.</p>
+<table><thead><tr><th>Custom Image</th><th>Look</th><th>Comes from</th><th>Character</th></tr></thead>
+<tr><td>Bright</td><td><span class="opt">*</span><a href="#ch15-look-modern-01">Warm Gold</a></td><td>Sigma Merrill Custom Firmware</td><td>A warm golden cast over everything.</td></tr>
+<tr><td>Natural</td><td><span class="opt">*</span><a href="#ch15-look-modern-00">Rich</a></td><td>Sigma Merrill Custom Firmware</td><td>Deep, dense colour.</td></tr>
+<tr><td>Portrait</td><td><a href="#ch15-look-modern-02">Soft Punch</a></td><td>Contrast and saturation adjustment</td><td>Gentle contrast with a little more colour. Kind to people.</td></tr>
+<tr><td>Landscape</td><td><a href="#ch15-look-modern-03">Forest Green</a></td><td>Sigma Merrill Custom Firmware</td><td>Rich greens and earthy tones.</td></tr>
+<tr><td>Vibrant</td><td><a href="#ch15-look-modern-04">Sunset Red</a></td><td>Sigma Merrill Custom Firmware</td><td>Warm reds and oranges, glowing evening light.</td></tr>
+<tr><td>Radiant</td><td><a href="#ch15-look-modern-08">Teal &amp; Orange</a></td><td>Sigma Merrill Custom Firmware</td><td>The blockbuster grade: cool teal shadows, warm orange skin.</td></tr>
+<tr><td>Muted</td><td><a href="#ch15-look-modern-05">Clean Punch</a></td><td>Contrast and saturation adjustment</td><td>Crisp contrast and clean, saturated colour.</td></tr>
+<tr><td>Flat</td><td><a href="#ch15-look-modern-10">709 Look</a></td><td>Sigma Merrill Custom Firmware</td><td>Flat video-standard rendering, made for grading later.</td></tr>
+<tr><td>Bleach Bypass</td><td><a href="#ch15-look-modern-07">Cinema</a></td><td>Sigma Merrill Custom Firmware</td><td>Muted, filmic colour with soft contrast.</td></tr>
+<tr><td>Reversal Film</td><td><a href="#ch15-look-modern-06">FOV Classic Yellow</a></td><td>Sigma Merrill Custom Firmware</td><td>A warm, nostalgic yellow cast.</td></tr>
+<tr><td>Monochrome</td><td><a href="#ch15-look-modern-11">B&amp;W, grade 4 punch</a></td><td>Simulated Tri-X</td><td>Black and white on grade 4 paper: hard, punchy
 contrast. The Filter Effect still works.</td></tr>
-<tr><td>Cross Processing</td><td><a href="#ch15-look-modern-09">Sunset Red colours</a></td><td>Sunset red colours on the camera's cross-processing curves:
+<tr><td>Cross Processing</td><td><a href="#ch15-look-modern-09">Sunset Red colours</a></td><td>Sigma Merrill Custom Firmware</td><td>Sunset red colours on the camera's cross-processing curves:
 shifted, surreal tones.</td></tr>
 </table>
 <p>Warm Gold, Rich and 709 Look are built only by the command-line build with Rust installed
@@ -1261,23 +1271,23 @@ and DA 20-40 Limited). With KPx they work with every lens.</li>
 <td class="o2"><img loading="lazy" src="../images/looks/large-natural.jpg" alt="Natural"/>
 <p class="cap">The same picture with the camera's own Natural.</p></td></tr></table>
 <p>Ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy. All are 3D LUT looks:
-switch <i>3D LUTs</i> on.</p>
+switch <i>3D LUTs</i> on. With it off these presets show the camera's own look.</p>
 <table><thead><tr><th>Custom Image</th><th>LUT</th><th>Character</th></tr></thead>
-<tr><td>Bright</td><td><a href="#ch15-look-luts-01">Kodak 5218 / Kodak 2395</a>&#160;<b class="star">*</b></td><td>Tungsten movie negative on a softer, cooler cinema
+<tr><td>Bright</td><td><b class="star">*</b><a href="#ch15-look-luts-01">Kodak 5218 / Kodak 2395</a></td><td>Tungsten movie negative on a softer, cooler cinema
 print.</td></tr>
-<tr><td>Natural</td><td><a href="#ch15-look-luts-00">Kodak 5218 / Kodak 2383</a>&#160;<b class="star">*</b></td><td>Tungsten movie negative on a warm cinema print: rich and
+<tr><td>Natural</td><td><b class="star">*</b><a href="#ch15-look-luts-00">Kodak 5218 / Kodak 2383</a></td><td>Tungsten movie negative on a warm cinema print: rich and
 contrasty.</td></tr>
-<tr><td>Portrait</td><td><a href="#ch15-look-luts-02">Fuji REALA 500D / Kodak 2393</a>&#160;<b class="star">*</b></td><td>Daylight movie negative on a gentle print: natural
+<tr><td>Portrait</td><td><b class="star">*</b><a href="#ch15-look-luts-02">Fuji REALA 500D / Kodak 2393</a></td><td>Daylight movie negative on a gentle print: natural
 colour.</td></tr>
-<tr><td>Landscape</td><td><a href="#ch15-look-luts-03">Fuji F125 / Kodak 2393</a>&#160;<b class="star">*</b></td><td>Daylight negative on a neutral print: clean and
+<tr><td>Landscape</td><td><b class="star">*</b><a href="#ch15-look-luts-03">Fuji F125 / Kodak 2393</a></td><td>Daylight negative on a neutral print: clean and
 natural.</td></tr>
-<tr><td>Vibrant</td><td><a href="#ch15-look-luts-04">Fuji F125 / Kodak 2395</a>&#160;<b class="star">*</b></td><td>Daylight negative on a cooler, softer print.</td></tr>
-<tr><td>Radiant</td><td><a href="#ch15-look-luts-08">NightFromDay</a>&#160;<b class="star">*</b></td><td>Day for night: dark and blue, a night scene shot in daylight.</td></tr>
-<tr><td>Muted</td><td><a href="#ch15-look-luts-05">Fuji ETERNA 250D / Fuji 3510</a>&#160;<b class="star">*</b></td><td>Low-saturation cinema negative: muted greens, quiet
+<tr><td>Vibrant</td><td><b class="star">*</b><a href="#ch15-look-luts-04">Fuji F125 / Kodak 2395</a></td><td>Daylight negative on a cooler, softer print.</td></tr>
+<tr><td>Radiant</td><td><b class="star">*</b><a href="#ch15-look-luts-08">NightFromDay</a></td><td>Day for night: dark and blue, a night scene shot in daylight.</td></tr>
+<tr><td>Muted</td><td><b class="star">*</b><a href="#ch15-look-luts-05">Fuji ETERNA 250D / Fuji 3510</a></td><td>Low-saturation cinema negative: muted greens, quiet
 colour.</td></tr>
-<tr><td>Bleach Bypass</td><td><a href="#ch15-look-luts-07">Candlelight</a>&#160;<b class="star">*</b></td><td>A warm orange glow, as by candlelight.</td></tr>
-<tr><td>Reversal Film</td><td><a href="#ch15-look-luts-06">Kodak 5205 / Fuji 3510</a>&#160;<b class="star">*</b></td><td>Daylight cinema negative on a cool print.</td></tr>
-<tr><td>Cross Processing</td><td><a href="#ch15-look-luts-09">Fuji ETERNA 250D / Kodak 2395</a>&#160;<b class="star">*</b></td><td>Low-saturation cinema negative on a cooler
+<tr><td>Bleach Bypass</td><td><b class="star">*</b><a href="#ch15-look-luts-07">Candlelight</a></td><td>A warm orange glow, as by candlelight.</td></tr>
+<tr><td>Reversal Film</td><td><b class="star">*</b><a href="#ch15-look-luts-06">Kodak 5205 / Fuji 3510</a></td><td>Daylight cinema negative on a cool print.</td></tr>
+<tr><td>Cross Processing</td><td><b class="star">*</b><a href="#ch15-look-luts-09">Fuji ETERNA 250D / Kodak 2395</a></td><td>Low-saturation cinema negative on a cooler
 print: muted, cross-printed colour.</td></tr>
 </table>
 
@@ -1304,13 +1314,13 @@ print: muted, cross-printed colour.</td></tr>
 <h2 id="ch11-choosing">Choosing a look</h2>
 <table><thead><tr><th>You shoot</th><th>Try</th></tr></thead>
 <tr><td>People, portraits, weddings</td><td>Portrait (Portra 400) in <i>film</i>, Portra 160 in <i>films 2</i>; Soft Punch in <i>modern</i></td></tr>
-<tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200); Radiant (Ektar 100) for more colour; Bright (UltraMax) in <i>films 2</i></td></tr>
-<tr><td>Landscape, nature</td><td>Landscape (Velvia 100) for drama; Flat (Provia 100F) for accurate colour; Forest
+<tr><td>Everyday, travel, sunny holidays</td><td>Bright (Gold 200) in <i>film</i>, Radiant (Ektar 100) for more colour; Bright (UltraMax) in <i>films 2</i></td></tr>
+<tr><td>Landscape, nature</td><td>Landscape (Velvia 100) in <i>film</i> for drama, Flat (Provia 100F) for accurate colour; Forest
 Green in <i>modern</i></td></tr>
-<tr><td>Soft, airy light, flowers</td><td>Muted (Pro 400H)</td></tr>
-<tr><td>Street, night city, film stills</td><td>Bleach Bypass (Vision3 500T); by day Natural (Vision3 250D) in <i>films 2</i>; Teal &amp; Orange or Cinema in
+<tr><td>Soft, airy light, flowers</td><td>Muted (Pro 400H) in <i>film</i></td></tr>
+<tr><td>Street, night city, film stills</td><td>Bleach Bypass (Vision3 500T) in <i>film</i>; by day Natural (Vision3 250D) in <i>films 2</i>; Teal &amp; Orange or Cinema in
 <i>modern</i></td></tr>
-<tr><td>Strong, classic colour</td><td>Reversal Film (Kodachrome 64); Vibrant (Ektachrome 100) in <i>films 2</i> for a cleaner slide</td></tr>
+<tr><td>Strong, classic colour</td><td>Reversal Film (Kodachrome 64) in <i>film</i>; Vibrant (Ektachrome 100) in <i>films 2</i> for a cleaner slide</td></tr>
 <tr><td>Black and white</td><td>Monochrome: Tri-X (grade 3) in <i>film</i>, softer Double-X (grade 2) in <i>films 2</i>, harder grade 4 in <i>modern</i></td></tr>
 <tr><td>Editing later</td><td>The <i>pentax</i> set, Flat; or shoot RAW + JPEG</td></tr>
 </table>
@@ -1361,8 +1371,8 @@ again with the zip dropped on the web page, and copy the new <i>2-install</i>.</
 <tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
 support page, for the right camera and version.</td></tr>
 <tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
-<tr><td>Each shot takes about 2.5 s longer.</td><td>That is the 3D LUT pass. Set <i>settings › LUT quality</i> to <i>fast</i>, or
-switch <i>3D LUTs</i> off for full speed.</td></tr>
+<tr><td>Each shot takes 2.5 to 3 s longer.</td><td>That is the 3D LUT pass. Set <i>settings › LUT quality</i> to <i>fast</i>, or
+switch <i>3D LUTs</i> off. Film grain adds time too: for full speed switch it off as well.</td></tr>
 <tr><td>A mod does not work.</td><td>Switch <i>settings › Mods at boot</i> on and restart the camera.</td></tr>
 <tr><td>The camera behaves oddly after switching on a mod.</td><td>Switch the mod off in the launcher, or start once
 without the card: the camera is stock.</td></tr>
@@ -1370,8 +1380,8 @@ without the card: the camera is stock.</td></tr>
 tab</a>). Restart the camera.</td></tr>
 <tr><td>The camera hangs and does not switch off (very rare).</td><td>Take the battery out, put it back, and start once without the
 card.</td></tr>
-<tr><td>The computer does not see the camera over USB.</td><td>Use a card reader, or set <i>settings › USB</i> to <i>stock</i>
-(<a href="#ch10-usb">USB</a>).</td></tr>
+<tr><td>The computer does not show the camera as a drive over USB.</td><td>Use a card reader: with the unlock on, a USB cable
+does not open the card as a normal drive (<a href="#ch10-usb">USB</a>).</td></tr>
 </table>
 
 <h2 id="ch12-faq">Questions</h2>
@@ -1383,8 +1393,8 @@ start; on any other version, or on another camera, it loads nothing and the came
 <p><b>Can I use the card in another camera?</b> Any KP with firmware 1.31 that has been unlocked once.</p>
 <p><b>Where are my settings kept?</b> On the card, in the <i>KPHB</i> folder. Another card has its own
 settings.</p>
-<p><b>Which look is on which preset?</b> The presets at the bottom of the looks tab on the camera, or the <a href="#ch11">Film Guide</a>. The
-card also has a <i>FILMS.TXT</i> list in each look folder.</p>
+<p><b>Which look is on which preset?</b> The presets at the bottom of the looks tab on the camera, or the <a href="#ch11">Looks Guide</a>. The
+card also has a list for each set: <i>KPHB/FILMS.TXT</i> for <i>film</i>, and a <i>FILMS.TXT</i> in the folder of each other set.</p>
 
 <h2 id="ch12-feedback">Feedback and contributing</h2>
 <p>Something off, or an idea for KPx? Please open an issue on GitHub:
@@ -1520,8 +1530,8 @@ your own risk; KPx never does this.</li>
 <table><thead><tr><th>Folder or file</th><th>What it is</th></tr></thead>
 <tr><td><i>script/</i></td><td>The start script the camera runs at power-on. It starts KPx.</td></tr>
 <tr><td><i>KPHB/</i></td><td>KPx itself: the launcher, its helpers and the apps.</td></tr>
-<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files).</td></tr>
-<tr><td><i>KPHB/FILMS2/</i></td><td>The <i>films 2</i> set.</td></tr>
+<tr><td><i>KPHB/FILMS/</i></td><td>The <i>film</i> set (and your own <i>.LUT</i> files). Its list is <i>KPHB/FILMS.TXT</i>.</td></tr>
+<tr><td><i>KPHB/FILMS2/</i></td><td>The <i>films 2</i> set, with its own <i>FILMS.TXT</i>.</td></tr>
 <tr><td><i>KPHB/PAPER/</i>, <i>PAPER2/</i></td><td>The colour negatives of <i>film</i> and <i>films 2</i> on each print paper.</td></tr>
 <tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
@@ -1535,15 +1545,15 @@ mods at boot off, auto launch on, the hotkey, print papers, LUT quality, your ow
 
 <h2 id="ch14-still-open">Known limits</h2>
 <ul>
-<li>The 3D LUT pass takes about 2.5 s per still. Looks without a 3D LUT and without grain take no extra time. <i>LUT quality: fast</i> has not been timed on a camera yet.</li>
+<li>The 3D LUT pass takes about 2.5 s per still (<i>precise</i>: about 3 s). Looks without a 3D LUT and without grain take no extra time. <i>LUT quality: fast</i> has not been timed on a camera yet.</li>
 <li>A comparison of each look with its film on the same scenes is still to come.</li>
 <li>Most camera mods are not yet tried on a camera.</li>
 </ul>
 
 <h2 id="ch14-credits">Built on these projects</h2>
 <ul>
-<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">shaunsingh/sigma-dp2m-cfw</a>: the inspiration, the film
-data and the 3D LUT method. The colour films and their 3D LUTs, and most of the modern looks, come from it (MIT License, Copyright (c)
+<li><a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a> (shaunsingh/sigma-dp2m-cfw): the inspiration, the film
+data and the 3D LUT method. The colour films and their 3D LUTs, and most of the modern looks, come from it, but not the looks made from Photoshop's LUTs (MIT License, Copyright (c)
 2026 Shaurya Singh); the LUT solver, lattice and file format are that project's work too. It credits
 <a href="https://github.com/andreavolpato/spektrafilm">spektrafilm</a> for early film and paper profiles.</li>
 <li><a href="https://github.com/sinu0/pentax-kp-fw">sinu0/pentax-kp-fw</a> (GPL-2.0): the launcher and the loader,
@@ -1577,56 +1587,56 @@ THE SOFTWARE.</p>
 <p>Independent research for interoperability and education. Not affiliated with, sponsored or endorsed by
 Ricoh / Pentax, Fujifilm, Kodak, Sigma, Adobe or any other camera, film, paper or software maker. Use at your own risk.</p>
 </section><section id="ch15" class="chap"><h1><span class="tab">APPENDIX</span>All Looks at a Glance</h1>
-<p class="lead">One photo in every look: strength 100 %, 3D LUTs on, no grain, default papers. Calculated on a computer, not taken with a KP. <b class="star">*</b> needs 3D LUTs on; <span class="opt">*</span> has an optional 3D LUT; no star: no 3D LUT.</p>
+<p class="lead">One photo in every look: strength 100 %, 3D LUTs on, no grain, default papers. Calculated on a computer, not taken with a KP. In front of the name: <b class="star">*</b> needs 3D LUTs on; <span class="opt">*</span> has an optional 3D LUT; no star: no 3D LUT.</p>
 <p class="small">Film, paper and brand names only say what a look imitates. KPx is not affiliated with their owners: <a href="#ch14-trademarks">Trademarks</a>.</p>
 
 <h2 id="ch15-film">The film set (film)</h2>
 <table class="looks">
-<tr><td id="ch15-look-film-01"><img loading="lazy" src="../images/looks/film-01.jpg" alt="Kodak Gold 200"/><p>Kodak Gold 200&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-film-00"><img loading="lazy" src="../images/looks/film-00.jpg" alt="Kodak 5218 / 2383"/><p>Kodak 5218 / 2383&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-film-02"><img loading="lazy" src="../images/looks/film-02.jpg" alt="Kodak Portra 400"/><p>Kodak Portra 400&#160;<span class="opt">*</span></p></td></tr>
-<tr><td id="ch15-look-film-03"><img loading="lazy" src="../images/looks/film-03.jpg" alt="Fuji Velvia 100"/><p>Fuji Velvia 100&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-film-04"><img loading="lazy" src="../images/looks/film-04.jpg" alt="Fuji F125 / Kodak 2395"/><p>Fuji F125 / Kodak 2395&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-film-08"><img loading="lazy" src="../images/looks/film-08.jpg" alt="Kodak Ektar 100"/><p>Kodak Ektar 100&#160;<span class="opt">*</span></p></td></tr>
-<tr><td id="ch15-look-film-05"><img loading="lazy" src="../images/looks/film-05.jpg" alt="Fuji Pro 400H"/><p>Fuji Pro 400H&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-film-10"><img loading="lazy" src="../images/looks/film-10.jpg" alt="Fuji Provia 100F"/><p>Fuji Provia 100F&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-film-07"><img loading="lazy" src="../images/looks/film-07.jpg" alt="Kodak Vision3 500T"/><p>Kodak Vision3 500T&#160;<span class="opt">*</span></p></td></tr>
-<tr><td id="ch15-look-film-06"><img loading="lazy" src="../images/looks/film-06.jpg" alt="Kodak Kodachrome 64"/><p>Kodak Kodachrome 64&#160;<span class="opt">*</span></p></td>
+<tr><td id="ch15-look-film-01"><img loading="lazy" src="../images/looks/film-01.jpg" alt="Kodak Gold 200"/><p><span class="opt">*</span>Kodak Gold 200</p></td>
+<td id="ch15-look-film-00"><img loading="lazy" src="../images/looks/film-00.jpg" alt="Kodak 5218 / 2383"/><p><b class="star">*</b>Kodak 5218 / 2383</p></td>
+<td id="ch15-look-film-02"><img loading="lazy" src="../images/looks/film-02.jpg" alt="Kodak Portra 400"/><p><span class="opt">*</span>Kodak Portra 400</p></td></tr>
+<tr><td id="ch15-look-film-03"><img loading="lazy" src="../images/looks/film-03.jpg" alt="Fuji Velvia 100"/><p><span class="opt">*</span>Fuji Velvia 100</p></td>
+<td id="ch15-look-film-04"><img loading="lazy" src="../images/looks/film-04.jpg" alt="Fuji F125 / Kodak 2395"/><p><b class="star">*</b>Fuji F125 / Kodak 2395</p></td>
+<td id="ch15-look-film-08"><img loading="lazy" src="../images/looks/film-08.jpg" alt="Kodak Ektar 100"/><p><span class="opt">*</span>Kodak Ektar 100</p></td></tr>
+<tr><td id="ch15-look-film-05"><img loading="lazy" src="../images/looks/film-05.jpg" alt="Fuji Pro 400H"/><p><span class="opt">*</span>Fuji Pro 400H</p></td>
+<td id="ch15-look-film-10"><img loading="lazy" src="../images/looks/film-10.jpg" alt="Fuji Provia 100F"/><p><span class="opt">*</span>Fuji Provia 100F</p></td>
+<td id="ch15-look-film-07"><img loading="lazy" src="../images/looks/film-07.jpg" alt="Kodak Vision3 500T"/><p><span class="opt">*</span>Kodak Vision3 500T</p></td></tr>
+<tr><td id="ch15-look-film-06"><img loading="lazy" src="../images/looks/film-06.jpg" alt="Kodak Kodachrome 64"/><p><span class="opt">*</span>Kodak Kodachrome 64</p></td>
 <td id="ch15-look-film-11"><img loading="lazy" src="../images/looks/film-11.jpg" alt="Kodak Tri-X 400"/><p>Kodak Tri-X 400</p></td>
-<td id="ch15-look-film-09"><img loading="lazy" src="../images/looks/film-09.jpg" alt="Fuji ETERNA 250D / Kodak 2395"/><p>Fuji ETERNA 250D / Kodak 2395&#160;<b class="star">*</b></p></td></tr>
+<td id="ch15-look-film-09"><img loading="lazy" src="../images/looks/film-09.jpg" alt="Fuji ETERNA 250D / Kodak 2395"/><p><b class="star">*</b>Fuji ETERNA 250D / Kodak 2395</p></td></tr>
 </table>
 
 <h2 id="ch15-films2">The second film set (films 2)</h2>
 <table class="looks">
-<tr><td id="ch15-look-films2-01"><img loading="lazy" src="../images/looks/films2-01.jpg" alt="Kodak UltraMax 400"/><p>Kodak UltraMax 400&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-films2-00"><img loading="lazy" src="../images/looks/films2-00.jpg" alt="Kodak Vision3 250D"/><p>Kodak Vision3 250D&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-films2-02"><img loading="lazy" src="../images/looks/films2-02.jpg" alt="Kodak Portra 160"/><p>Kodak Portra 160&#160;<span class="opt">*</span></p></td></tr>
-<tr><td id="ch15-look-films2-03"><img loading="lazy" src="../images/looks/films2-03.jpg" alt="Fuji Superia X-TRA 400"/><p>Fuji Superia X-TRA 400&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-films2-04"><img loading="lazy" src="../images/looks/films2-04.jpg" alt="Kodak Ektachrome 100"/><p>Kodak Ektachrome 100&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-films2-08"><img loading="lazy" src="../images/looks/films2-08.jpg" alt="Kodak Verita 200D"/><p>Kodak Verita 200D&#160;<span class="opt">*</span></p></td></tr>
-<tr><td id="ch15-look-films2-05"><img loading="lazy" src="../images/looks/films2-05.jpg" alt="Fuji C200"/><p>Fuji C200&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-films2-10"><img loading="lazy" src="../images/looks/films2-10.jpg" alt="Kodak Portra 800"/><p>Kodak Portra 800&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-films2-07"><img loading="lazy" src="../images/looks/films2-07.jpg" alt="Kodak Vision3 200T"/><p>Kodak Vision3 200T&#160;<span class="opt">*</span></p></td></tr>
-<tr><td id="ch15-look-films2-06"><img loading="lazy" src="../images/looks/films2-06.jpg" alt="Kodak Vision3 50D"/><p>Kodak Vision3 50D&#160;<span class="opt">*</span></p></td>
+<tr><td id="ch15-look-films2-01"><img loading="lazy" src="../images/looks/films2-01.jpg" alt="Kodak UltraMax 400"/><p><span class="opt">*</span>Kodak UltraMax 400</p></td>
+<td id="ch15-look-films2-00"><img loading="lazy" src="../images/looks/films2-00.jpg" alt="Kodak Vision3 250D"/><p><span class="opt">*</span>Kodak Vision3 250D</p></td>
+<td id="ch15-look-films2-02"><img loading="lazy" src="../images/looks/films2-02.jpg" alt="Kodak Portra 160"/><p><span class="opt">*</span>Kodak Portra 160</p></td></tr>
+<tr><td id="ch15-look-films2-03"><img loading="lazy" src="../images/looks/films2-03.jpg" alt="Fuji Superia X-TRA 400"/><p><span class="opt">*</span>Fuji Superia X-TRA 400</p></td>
+<td id="ch15-look-films2-04"><img loading="lazy" src="../images/looks/films2-04.jpg" alt="Kodak Ektachrome 100"/><p><span class="opt">*</span>Kodak Ektachrome 100</p></td>
+<td id="ch15-look-films2-08"><img loading="lazy" src="../images/looks/films2-08.jpg" alt="Kodak Verita 200D"/><p><span class="opt">*</span>Kodak Verita 200D</p></td></tr>
+<tr><td id="ch15-look-films2-05"><img loading="lazy" src="../images/looks/films2-05.jpg" alt="Fuji C200"/><p><span class="opt">*</span>Fuji C200</p></td>
+<td id="ch15-look-films2-10"><img loading="lazy" src="../images/looks/films2-10.jpg" alt="Kodak Portra 800"/><p><span class="opt">*</span>Kodak Portra 800</p></td>
+<td id="ch15-look-films2-07"><img loading="lazy" src="../images/looks/films2-07.jpg" alt="Kodak Vision3 200T"/><p><span class="opt">*</span>Kodak Vision3 200T</p></td></tr>
+<tr><td id="ch15-look-films2-06"><img loading="lazy" src="../images/looks/films2-06.jpg" alt="Kodak Vision3 50D"/><p><span class="opt">*</span>Kodak Vision3 50D</p></td>
 <td id="ch15-look-films2-11"><img loading="lazy" src="../images/looks/films2-11.jpg" alt="Kodak Double-X 5222"/><p>Kodak Double-X 5222</p></td>
-<td id="ch15-look-films2-09"><img loading="lazy" src="../images/looks/films2-09.jpg" alt="Ektachrome X-pro"/><p>Ektachrome X-pro&#160;<span class="opt">*</span></p></td></tr>
+<td id="ch15-look-films2-09"><img loading="lazy" src="../images/looks/films2-09.jpg" alt="Ektachrome X-pro"/><p><span class="opt">*</span>Ektachrome X-pro</p></td></tr>
 </table>
 
 <h2 id="ch15-modern">The modern set (modern)</h2>
-<p class="small" style="break-after:avoid">Most of these looks come from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma custom firmware</a>. More in the <a href="#ch11-modern">Film Guide</a>.</p>
+<p class="small" style="break-after:avoid">The looks marked <i>Sigma Merrill</i> take their colours from the <a href="https://github.com/shaunsingh/sigma-dp2m-cfw">Sigma Merrill Custom Firmware</a>; the other three do not. More in the <a href="#ch11-modern">Looks Guide</a>.</p>
 <table class="looks">
-<tr><td id="ch15-look-modern-01"><img loading="lazy" src="../images/looks/modern-01.jpg" alt="Warm Gold"/><p>Warm Gold&#160;<span class="opt">*</span></p></td>
-<td id="ch15-look-modern-00"><img loading="lazy" src="../images/looks/modern-00.jpg" alt="Rich"/><p>Rich&#160;<span class="opt">*</span></p></td>
+<tr><td id="ch15-look-modern-01"><img loading="lazy" src="../images/looks/modern-01.jpg" alt="Warm Gold"/><p><span class="opt">*</span>Warm Gold<br/><i>Sigma Merrill</i></p></td>
+<td id="ch15-look-modern-00"><img loading="lazy" src="../images/looks/modern-00.jpg" alt="Rich"/><p><span class="opt">*</span>Rich<br/><i>Sigma Merrill</i></p></td>
 <td id="ch15-look-modern-02"><img loading="lazy" src="../images/looks/modern-02.jpg" alt="Soft Punch"/><p>Soft Punch</p></td></tr>
-<tr><td id="ch15-look-modern-03"><img loading="lazy" src="../images/looks/modern-03.jpg" alt="Forest Green"/><p>Forest Green</p></td>
-<td id="ch15-look-modern-04"><img loading="lazy" src="../images/looks/modern-04.jpg" alt="Sunset Red"/><p>Sunset Red</p></td>
-<td id="ch15-look-modern-08"><img loading="lazy" src="../images/looks/modern-08.jpg" alt="Teal &amp; Orange"/><p>Teal &amp; Orange</p></td></tr>
+<tr><td id="ch15-look-modern-03"><img loading="lazy" src="../images/looks/modern-03.jpg" alt="Forest Green"/><p>Forest Green<br/><i>Sigma Merrill</i></p></td>
+<td id="ch15-look-modern-04"><img loading="lazy" src="../images/looks/modern-04.jpg" alt="Sunset Red"/><p>Sunset Red<br/><i>Sigma Merrill</i></p></td>
+<td id="ch15-look-modern-08"><img loading="lazy" src="../images/looks/modern-08.jpg" alt="Teal &amp; Orange"/><p>Teal &amp; Orange<br/><i>Sigma Merrill</i></p></td></tr>
 <tr><td id="ch15-look-modern-05"><img loading="lazy" src="../images/looks/modern-05.jpg" alt="Clean Punch"/><p>Clean Punch</p></td>
-<td id="ch15-look-modern-10"><img loading="lazy" src="../images/looks/modern-10.jpg" alt="709 Look"/><p>709 Look</p></td>
-<td id="ch15-look-modern-07"><img loading="lazy" src="../images/looks/modern-07.jpg" alt="Cinema"/><p>Cinema</p></td></tr>
-<tr><td id="ch15-look-modern-06"><img loading="lazy" src="../images/looks/modern-06.jpg" alt="FOV Classic Yellow"/><p>FOV Classic Yellow</p></td>
+<td id="ch15-look-modern-10"><img loading="lazy" src="../images/looks/modern-10.jpg" alt="709 Look"/><p>709 Look<br/><i>Sigma Merrill</i></p></td>
+<td id="ch15-look-modern-07"><img loading="lazy" src="../images/looks/modern-07.jpg" alt="Cinema"/><p>Cinema<br/><i>Sigma Merrill</i></p></td></tr>
+<tr><td id="ch15-look-modern-06"><img loading="lazy" src="../images/looks/modern-06.jpg" alt="FOV Classic Yellow"/><p>FOV Classic Yellow<br/><i>Sigma Merrill</i></p></td>
 <td id="ch15-look-modern-11"><img loading="lazy" src="../images/looks/modern-11.jpg" alt="B&amp;W, grade 4 punch"/><p>B&amp;W, grade 4 punch</p></td>
-<td id="ch15-look-modern-09"><img loading="lazy" src="../images/looks/modern-09.jpg" alt="Sunset Red colours"/><p>Sunset Red colours</p></td></tr>
+<td id="ch15-look-modern-09"><img loading="lazy" src="../images/looks/modern-09.jpg" alt="Sunset Red colours"/><p>Sunset Red colours<br/><i>Sigma Merrill</i></p></td></tr>
 </table>
 
 <h2 id="ch15-kf">The special looks (pntx special)</h2>
@@ -1641,16 +1651,16 @@ Ricoh / Pentax, Fujifilm, Kodak, Sigma, Adobe or any other camera, film, paper o
 
 <h2 id="ch15-luts">The 3D LUT set (luts)</h2>
 <table class="looks">
-<tr><td id="ch15-look-luts-01"><img loading="lazy" src="../images/looks/luts-01.jpg" alt="Kodak 5218 / Kodak 2395"/><p>Kodak 5218 / Kodak 2395&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-luts-00"><img loading="lazy" src="../images/looks/luts-00.jpg" alt="Kodak 5218 / Kodak 2383"/><p>Kodak 5218 / Kodak 2383&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-luts-02"><img loading="lazy" src="../images/looks/luts-02.jpg" alt="Fuji REALA 500D / Kodak 2393"/><p>Fuji REALA 500D / Kodak 2393&#160;<b class="star">*</b></p></td></tr>
-<tr><td id="ch15-look-luts-03"><img loading="lazy" src="../images/looks/luts-03.jpg" alt="Fuji F125 / Kodak 2393"/><p>Fuji F125 / Kodak 2393&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-luts-04"><img loading="lazy" src="../images/looks/luts-04.jpg" alt="Fuji F125 / Kodak 2395"/><p>Fuji F125 / Kodak 2395&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-luts-08"><img loading="lazy" src="../images/looks/luts-08.jpg" alt="NightFromDay"/><p>NightFromDay&#160;<b class="star">*</b></p></td></tr>
-<tr><td id="ch15-look-luts-05"><img loading="lazy" src="../images/looks/luts-05.jpg" alt="Fuji ETERNA 250D / Fuji 3510"/><p>Fuji ETERNA 250D / Fuji 3510&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-luts-07"><img loading="lazy" src="../images/looks/luts-07.jpg" alt="Candlelight"/><p>Candlelight&#160;<b class="star">*</b></p></td>
-<td id="ch15-look-luts-06"><img loading="lazy" src="../images/looks/luts-06.jpg" alt="Kodak 5205 / Fuji 3510"/><p>Kodak 5205 / Fuji 3510&#160;<b class="star">*</b></p></td></tr>
-<tr><td id="ch15-look-luts-09"><img loading="lazy" src="../images/looks/luts-09.jpg" alt="Fuji ETERNA 250D / Kodak 2395"/><p>Fuji ETERNA 250D / Kodak 2395&#160;<b class="star">*</b></p></td>
+<tr><td id="ch15-look-luts-01"><img loading="lazy" src="../images/looks/luts-01.jpg" alt="Kodak 5218 / Kodak 2395"/><p><b class="star">*</b>Kodak 5218 / Kodak 2395</p></td>
+<td id="ch15-look-luts-00"><img loading="lazy" src="../images/looks/luts-00.jpg" alt="Kodak 5218 / Kodak 2383"/><p><b class="star">*</b>Kodak 5218 / Kodak 2383</p></td>
+<td id="ch15-look-luts-02"><img loading="lazy" src="../images/looks/luts-02.jpg" alt="Fuji REALA 500D / Kodak 2393"/><p><b class="star">*</b>Fuji REALA 500D / Kodak 2393</p></td></tr>
+<tr><td id="ch15-look-luts-03"><img loading="lazy" src="../images/looks/luts-03.jpg" alt="Fuji F125 / Kodak 2393"/><p><b class="star">*</b>Fuji F125 / Kodak 2393</p></td>
+<td id="ch15-look-luts-04"><img loading="lazy" src="../images/looks/luts-04.jpg" alt="Fuji F125 / Kodak 2395"/><p><b class="star">*</b>Fuji F125 / Kodak 2395</p></td>
+<td id="ch15-look-luts-08"><img loading="lazy" src="../images/looks/luts-08.jpg" alt="NightFromDay"/><p><b class="star">*</b>NightFromDay</p></td></tr>
+<tr><td id="ch15-look-luts-05"><img loading="lazy" src="../images/looks/luts-05.jpg" alt="Fuji ETERNA 250D / Fuji 3510"/><p><b class="star">*</b>Fuji ETERNA 250D / Fuji 3510</p></td>
+<td id="ch15-look-luts-07"><img loading="lazy" src="../images/looks/luts-07.jpg" alt="Candlelight"/><p><b class="star">*</b>Candlelight</p></td>
+<td id="ch15-look-luts-06"><img loading="lazy" src="../images/looks/luts-06.jpg" alt="Kodak 5205 / Fuji 3510"/><p><b class="star">*</b>Kodak 5205 / Fuji 3510</p></td></tr>
+<tr><td id="ch15-look-luts-09"><img loading="lazy" src="../images/looks/luts-09.jpg" alt="Fuji ETERNA 250D / Kodak 2395"/><p><b class="star">*</b>Fuji ETERNA 250D / Kodak 2395</p></td>
 <td></td>
 <td></td></tr>
 </table>

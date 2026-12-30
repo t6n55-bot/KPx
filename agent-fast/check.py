@@ -90,13 +90,13 @@ class Agent:
     def grain_tables(self):
         """the agent's own code: strength tables, then the noise tile as in its grain set-up"""
         env = build.GRAIN_ENV
-        self.call(0x48D033BC | 1, env + self.d, 1)
-        self.call(0x48D033BC | 1, env + 512 + self.d, 3)
+        self.call(0x48D033CC | 1, env + self.d, 1)
+        self.call(0x48D033CC | 1, env + 512 + self.d, 3)
         u = self.u
         u.reg_write(UC_ARM_REG_R0, 123456)
         u.reg_write(UC_ARM_REG_R11, TILE)
         u.reg_write(UC_ARM_REG_SP, STACK + 0x8000)
-        u.emu_start(0x48D03114 + self.d | 1, 0x48D031EE + self.d)
+        u.emu_start(0x48D03124 + self.d | 1, 0x48D031FE + self.d)
 
 
 def picture(kind, h, w, rng):
@@ -150,7 +150,7 @@ def near(want, got):
 PARTS = ("none", *SIZES, "custom", "other")
 
 
-TONE_MOVED, RW_WINDOW, TONE_TABLE = 0x48D0B6AA, 0x48D0343C, 0xC0B90CAC    # the table as the agent writes it
+TONE_MOVED, RW_WINDOW, TONE_TABLE = 0x48D0B79E, 0x48D0344C, 0xC0B90CAC    # the table as the agent writes it
 
 
 def custom():
@@ -416,7 +416,7 @@ def main(parts, files):
         u.mem_write(STACK + 0x60, b"\x05\x20\x70\x47")          # api->ticks_ms: 5
         w4(STACK + 12, STACK + 0x61)
         d = a.d
-        for at, v in ((0x48D0D50C, 1), (0x48D0D6D4, 1), (0x48D0D6D8, STACK), (0x48D0D6DC, TILE), (0x48D10614, 1)):
+        for at, v in ((0x48D0D600, 1), (0x48D0D7C8, 1), (0x48D0D7CC, STACK), (0x48D0D7D0, TILE), (0x48D10708, 1)):
             w4(at + d, v)
         w4(STACK, 1)
         job, arg, req = STACK + 0x100, STACK + 0x140, STACK + 0x180
@@ -425,10 +425,10 @@ def main(parts, files):
         steps.append((job, arg, req))
 
     def still(a, grain, picture):
-        a.u.mem_write(0x48D0D6E0 + a.d, bytes([grain] * 12))
-        a.u.mem_write(0x48D105FC + a.d, struct.pack("<I", max(grain - 1, 0)))   # pictures with grain so far: part of the seed
+        a.u.mem_write(0x48D0D7D4 + a.d, bytes([grain] * 12))
+        a.u.mem_write(0x48D106F0 + a.d, struct.pack("<I", max(grain - 1, 0)))   # pictures with grain so far: part of the seed
         load(a, *picture)
-        a.call(0x48D01D10 | 1, *steps[0])
+        a.call(0x48D01D20 | 1, *steps[0])
         return result(a, yp.size)
     for size, (_, _, cell) in SIZES.items():
         choose(size)
@@ -484,7 +484,7 @@ def main(parts, files):
             assert opened == [size_file, grain_file] and len(closed) == len(files), opened
             assert struct.unpack("<I", u.mem_read(syms["want_size"] + new.d, 4))[0] == want, text
             assert u.reg_read(UC_ARM_REG_R0) == int(grain is not None and b"4" in grain)
-            assert bytes(u.mem_read(0x48D0D6E0 + new.d, 12)) == bytes(c - 48 for c in (grain or b"0" * 12)[:12])
+            assert bytes(u.mem_read(0x48D0D7D4 + new.d, 12)) == bytes(c - 48 for c in (grain or b"0" * 12)[:12])
     # both places in the agent that load the grain settings go through it
     for at in (build.LOAD_BOOT, build.LOAD_COMMAND):
         h0, h1 = struct.unpack("<HH", bytes(u.mem_read(at + new.d, 4)))

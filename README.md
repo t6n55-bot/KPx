@@ -7,7 +7,7 @@ The firmware is **not flashed or modified**. Firmware **1.31 only**.
 
 Fuji F125 / Kodak 2395, in the `film` set with 3D LUTs on.
 
-**Easiest: the KPx web page,** [t6n55-bot.github.io/KPx](https://t6n55-bot.github.io/KPx/). It gives you one zip
+**Easiest way to install: the KPx web page,** [t6n55-bot.github.io/KPx](https://t6n55-bot.github.io/KPx/). It gives you one zip
 for the card. Every file you drop on it is optional and adds looks: the KP firmware 1.31 zip adds the film
 and modern looks; with it, the KF firmware 1.33 zip adds the special looks and Photoshop's 3DLUTs folder adds the
 3D LUTs. With no files you get the launcher and the camera's own looks. It runs in the browser; your files are not
@@ -79,7 +79,7 @@ Copy the **contents** of a folder to the root of the card.
    everything inside `2-install/` (the folders `KPHB` and `script`) to the top level of the card. Photos in `DCIM`
    can stay. In the camera's own menu keep **Shadow Correction** on (D-Range Settings): the looks only
    reach the JPEG with it.
-3. **Film looks (optional).** Easiest: drop the KP firmware zip on the web page and copy the `2-install/` of
+3. **Film looks (optional).** Easiest way to install: drop the KP firmware zip on the web page and copy the `2-install/` of
    the zip it gives you. Or, with the KPx source, run in its folder
    (only Python 3 is needed):
 
@@ -255,27 +255,27 @@ you built are offered. The name in brackets is the one the launcher shows.
 
 - **Pentax** (`pentax`): the camera's own looks.
 - **Film** (`film`): the first table above.
-- **Film 2** (`films 2`): the second table above, twelve more films.
-- **Modern** (`modern`): punchier, less retro looks (table below). Most of them come from the
-  [Sigma custom firmware](https://github.com/shaunsingh/sigma-dp2m-cfw).
+- **Films 2** (`films 2`): the second table above, twelve more films.
+- **Modern** (`modern`): punchier, less retro looks (table below). Nine of the twelve take their colours from the
+  [Sigma Merrill Custom Firmware](https://github.com/shaunsingh/sigma-dp2m-cfw), marked *Sigma Merrill* in the table.
 - **Special looks** (`pntx special`): the six looks of the Pentax KF (table below).
 - **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy.
 - **Custom** (`custom`): your own choice from all of these, preset by preset (below). It starts with the looks of `film`.
 
 | Custom Image | Modern | Special looks |
 |---|---|---|
-| Bright | Warm Gold (3D LUT) | Gold |
-| Natural | Rich (3D LUT) | stock |
+| Bright | Warm Gold (3D LUT), *Sigma Merrill* | Gold |
+| Natural | Rich (3D LUT), *Sigma Merrill* | stock |
 | Portrait | Soft Punch | stock |
-| Landscape | Forest Green | Katen, summer sky |
-| Vibrant | Sunset Red | stock |
-| Radiant | Teal & Orange | Harubeni, spring |
+| Landscape | Forest Green, *Sigma Merrill* | Katen, summer sky |
+| Vibrant | Sunset Red, *Sigma Merrill* | stock |
+| Radiant | Teal & Orange, *Sigma Merrill* | Harubeni, spring |
 | Muted | Clean Punch | Fuyuno, winter |
-| Flat | 709 Look | Satobi |
-| Bleach Bypass | Cinema | stock |
-| Reversal Film | FOV Classic Yellow | Kyushu, autumn |
+| Flat | 709 Look, *Sigma Merrill* | Satobi |
+| Bleach Bypass | Cinema, *Sigma Merrill* | stock |
+| Reversal Film | FOV Classic Yellow, *Sigma Merrill* | Kyushu, autumn |
 | Monochrome | black and white, grade 4 punch | stock |
-| Cross Processing | Sunset Red colours, the camera's cross curves | stock |
+| Cross Processing | Sunset Red colours, the camera's cross curves, *Sigma Merrill* | stock |
 
 **Your own look set.** *settings › custom look set* lists the twelve Custom Image presets. LEFT/RIGHT step through the looks a preset
 can have. OK sets the preset to *stock*; OK on a stock preset opens the whole list, sorted by set. A look that another preset already
@@ -299,10 +299,10 @@ paper directly.
 ## Where the looks come from
 
 - The colour films and their 3D LUTs come from the film pack of the
-  [Sigma custom firmware](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License, Copyright (c) 2026
+  [Sigma Merrill Custom Firmware](https://github.com/shaunsingh/sigma-dp2m-cfw), MIT License, Copyright (c) 2026
   Shaurya Singh. The LUT solver, lattice and file format are that project's work too. It credits [spektrafilm](https://github.com/andreavolpato/spektrafilm) for early film and
   paper profiles.
-- Most of the modern set comes from the Sigma custom firmware too: the colours of Warm Gold, Rich, Forest Green, Sunset Red (also on Cross Processing),
+- Nine of the twelve modern looks take their colours from the Sigma Merrill Custom Firmware too: Warm Gold, Rich, Forest Green, Sunset Red (also on Cross Processing),
   Teal & Orange, 709 Look, Cinema and FOV Classic Yellow. They are fitted to the KP here, with some contrast and saturation added.
   Soft Punch and Clean Punch are simple contrast and saturation adjustments.
 - The special looks are read from the KF firmware file you supply.
@@ -353,7 +353,7 @@ compares them with the preview. A launcher built this way has not been tried on 
 
 ## Built on these projects
 
-- [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw): the inspiration, the film data and the 3D LUT method.
+- [Sigma Merrill Custom Firmware](https://github.com/shaunsingh/sigma-dp2m-cfw) (shaunsingh/sigma-dp2m-cfw): the inspiration, the film data and the 3D LUT method.
 - [hcarvalhoalves/pentax-rom](https://github.com/hcarvalhoalves/pentax-rom): Pentax firmware tools.
 - [sinu0/pentax-kp-fw](https://github.com/sinu0/pentax-kp-fw): KP zero-flash loader, runtime patcher, notes.
 
