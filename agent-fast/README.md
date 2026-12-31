@@ -58,7 +58,7 @@ Each LUT needs a file of numbers, made on the computer (needs numpy; about ten s
     python3 tools/kpunit.py card /Volumes/CARD/KPHB      # Pnn.LUT -> Pnn.IIP, also for the print papers
 
 It is close to the LUT, not equal: on pale colours, the most common in photos, about 1 level of 255 off on average, where
-*balanced* is about 0.6 off; strong colours are further off (99 % below about 6 levels on the film looks). When a file is missing or belongs to another `.LUT`, the agent
+*balanced* is about 0.6 off; strong colours are further off (99 % below 4 to 9 levels, depending on the look). When a file is missing or belongs to another `.LUT`, the agent
 uses *balanced*. `KPHB/UNIT.TXT` gets a line per photo: which way, the time, and the result of the self-check. If the camera ever
 freezes, take the battery out; choosing another LUT quality switches the unit off.
 
