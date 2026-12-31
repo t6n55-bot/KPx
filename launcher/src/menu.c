@@ -1733,7 +1733,7 @@ static const look_desc_t LOOK_DESC[] = {
     {"F125", "2393", "\n\001Daylight\001 negative on a \001neutral\001 print: \nclean and natural."},
     {"F125", "2395", "\n\001Daylight\001 negative on a \001cooler, softer\001 print."},
     {"ETERNA", "3510", "\n\001Low-saturation cinema negative:\001\nmuted greens, quiet colour."},
-    {"ETERNA", "2395", "\001Low-saturation cinema\001 negative on a \001cooler\001 print: muted, cross-printed colour."},
+    {"ETERNA", "2395", "Muted cinema film on a cooler print,\n\001on top of the camera's cross effect\001.\nEach shot can differ."},
     {"5205", 0, "\n\001Daylight cinema negative on a cool print.\001"},
     {"Candlelight", 0, "\nA \001warm orange glow\001, as by candlelight."},
     {"NightFromDay", 0, "\ndark and blue, a \001night scene\001 shot in daylight."},

@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "f3aa896500b7fcc3",
+ "menu": "d5febe12ca0f5802",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -584,7 +584,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Fuji ETERNA 250D / Kodak 2395",
-       "desc": "`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look.",
+       "desc": "Muted cinema film on a cooler print,\n`on top of the camera's cross effect`.\nEach shot can differ.\nA `3D LUT` look.",
        "lut": "only"
       },
       "films2": {
@@ -599,7 +599,7 @@ const DEFAULT = {
       },
       "luts": {
        "film": "Fuji ETERNA 250D Kodak 2395",
-       "desc": "`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look.",
+       "desc": "Muted cinema film on a cooler print,\n`on top of the camera's cross effect`.\nEach shot can differ.\nA `3D LUT` look.",
        "lut": "only"
       },
       "stock": {

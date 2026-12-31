@@ -206,9 +206,12 @@ The set `film`, in the order of the camera's Custom Image menu:
 | Bleach Bypass | Kodak Vision3 500T / 2383 print |
 | Reversal Film | Kodak Kodachrome 64 |
 | Monochrome | Kodak Tri-X 400 (D-76) on grade 3 paper |
-| Cross Processing | stock (with `--luts`: Fuji ETERNA 250D / Kodak 2395, LUT only) |
+| Cross Processing | stock (with `--luts`: Fuji ETERNA 250D / Kodak 2395, LUT only, on top of the camera's cross effect) |
 
-*LUT only*: needs 3D LUTs on. The others, except Monochrome, have an optional 3D LUT. The same goes for `films 2`, a set of twelve more films:
+*LUT only*: needs 3D LUTs on. On Cross Processing the camera still does its own cross processing first, and the LUT goes on top
+of that: the result is a mix of both, not the plain film look, and each shot can differ.
+
+The others, except Monochrome, have an optional 3D LUT. The same goes for `films 2`, a set of twelve more films:
 
 | Custom Image | Film / paper |
 |---|---|
@@ -263,7 +266,8 @@ you built are offered. The name in brackets is the one the launcher shows.
 - **Modern** (`modern`): punchier, less retro looks (table below). Nine of the twelve take their colours from the
   [Sigma Merrill Custom Firmware](https://github.com/shaunsingh/sigma-dp2m-cfw), marked *Sigma Merrill* in the table.
 - **Special looks** (`pntx special`): the six looks of the Pentax KF (table below).
-- **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy.
+- **3D LUTs** (`luts`): ten film LUTs from Photoshop's 3DLUTs folder on a neutral base, built from your own copy. The one on
+  Cross Processing (Fuji ETERNA 250D / Kodak 2395) has no neutral base: it goes on top of the camera's own cross effect.
 - **Custom** (`custom`): your own choice from all of these, preset by preset (below). It starts with the looks of `film`.
 
 | Custom Image | Modern | Special looks |

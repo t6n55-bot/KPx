@@ -6,7 +6,9 @@ newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KP
 ## Repository update (31 December 2026)
 
 - New in `tools/manual-builder/`: a general skill for coding agents that writes and builds manuals as A5 PDF, EPUB, website,
-  Markdown and quick start guide. KPx itself is unchanged: the version is still 1.00, and the card files are the same.
+  Markdown and quick start guide. The version is still 1.00.
+- Clearer in the launcher, the README and the manual: the look Fuji ETERNA 250D / Kodak 2395 on Cross Processing (`film` and `luts`)
+  goes on top of the camera's own cross effect. Of the card files only this text in the launcher changed.
 
 ## 1.00 (30 December 2026)
 

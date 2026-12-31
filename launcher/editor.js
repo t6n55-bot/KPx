@@ -165,6 +165,8 @@ function from100c(m) {
     "preset:Vibrant/luts": ["\n`Daylight` negative on `cooler, softer` print.\nA `3D LUT` look."],
     "preset:Flat/film": ["`Neutral slide film:`\n accurate colour, clean contrast, clear skies.\nWith a `3D LUT`."],
     "preset:Monochrome/film": ["`Classic black and white` on grade 3 paper. \nFilter Effect (yellow, orange, red) still works."],
+    "preset:Cross Processing/film": ["`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look."],
+    "preset:Cross Processing/luts": ["`Low-saturation cinema` negative on a `cooler` print: muted, cross-printed colour.\nA `3D LUT` look."],
     "luts": ["Apply advanced 3D LUT film grading.\nadds circa 2.5 s per shot in processing time.\nNot supported by all looks!", "Apply advanced film grading using\n3D Look Up Tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`"],
     "lutsize": ["`Balanced`: rounds colours a little, not visible in most photos.\nadds circa 2.5 s per shot.\nOnly with 3D LUTs on and a `3D LUT` look.", "`Balanced`: rounds colours a little, \nadds circa 2.5 s per shot processing time.\nNeeds 3D LUTs to be on and a `3D LUT` look."],
     "customset": ["Your own look for each Custom Image preset, from all looks on this card. Used by the look set `custom`, with the strength, paper and grain set in looks."],
@@ -214,7 +216,7 @@ function upgrade(m) {
   if (m.menu === "d99be1e2df0d230c") from099b(m);
   if (m.menu === "ec57d39f03e4ec42") from100(m);
   if (m.menu === "cbeae8c83e122d0d") from100b(m);
-  if (["829c2f54181df3aa", "7adf343260e79d1c", "b0ac537c975f0273"].includes(m.menu)) from100c(m);
+  if (["829c2f54181df3aa", "7adf343260e79d1c", "b0ac537c975f0273", "f3aa896500b7fcc3"].includes(m.menu)) from100c(m);
   return m;
 }
 
