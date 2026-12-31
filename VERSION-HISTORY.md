@@ -3,6 +3,11 @@
 What changed in each version, newest first. All versions are for Pentax KP firmware **1.31** only. The card files of the
 newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KPx/). 
 
+## Repository update (31 December 2026)
+
+- New in `tools/manual-builder/`: a general skill for coding agents that writes and builds manuals as A5 PDF, EPUB, website,
+  Markdown and quick start guide. KPx itself is unchanged: the version is still 1.00, and the card files are the same.
+
 ## 1.00 (30 December 2026)
 
 **Looks**
