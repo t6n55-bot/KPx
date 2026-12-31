@@ -3,6 +3,11 @@
 What changed in each version, newest first. All versions are for Pentax KP firmware **1.31** only. The card files of the
 newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KPx/). 
 
+## Branch `image-unit` (31 December 2026, experimental)
+
+- LUT quality *unit (test)*: the camera's image unit puts the 3D LUT on, about 0.6 s per shot instead of about 1.2 s (without grain).
+  Source only: the card files, the launcher preview and the manual are those of 1.00. See `agent-fast/README.md`.
+
 ## Repository update (31 December 2026)
 
 - New in `tools/manual-builder/`: a general skill for coding agents that writes and builds manuals as A5 PDF, EPUB, website,

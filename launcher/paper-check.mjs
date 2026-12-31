@@ -14,7 +14,8 @@ import { HERE } from "./editor-sim.mjs";
 const REF = process.argv[2], MAX = 40960, K = "C:\\KPHB\\";
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kpx-paper-"));
 fs.cpSync(HERE + "/src", dir, { recursive: true });
-fs.writeFileSync(dir + "/sim/sim.c", `#define FILE_MAX ${MAX}\n` + fs.readFileSync(dir + "/sim/sim.c", "utf8").replace("#define N_FILES  64", "#define N_FILES  260"));
+fs.writeFileSync(dir + "/sim/sim.c", `#define FILE_MAX ${MAX}\n` + fs.readFileSync(dir + "/sim/sim.c", "utf8").replace("#define N_FILES  64", "#define N_FILES  400"));
+fs.writeFileSync(dir + "/sim/build_sim.py", fs.readFileSync(dir + "/sim/build_sim.py", "utf8").replace("--initial-memory=16777216", "--initial-memory=33554432"));
 execFileSync("python3", [dir + "/sim/build_sim.py", dir + "/menu.wasm"], { stdio: "pipe" });
 const mod = new WebAssembly.Module(fs.readFileSync(dir + "/menu.wasm"));
 fs.rmSync(dir, { recursive: true });
@@ -157,6 +158,24 @@ for (const S of [FILM, FILMS2]) {
   const before = c.get("PAPER.CFG").toString() + c.get("PAPER2.CFG");
   step(7, 1);
   check("custom, Muted: no papers", c.get("PAPER.CFG").toString() + c.get("PAPER2.CFG") === before);
+}
+{ // the files for the image unit (tools/kpunit.py) go with the paper; without one the old file stays (the agent sees by its checksum)
+  for (const S of [FILM, FILMS2]) {
+    const c = camera(S), unit = (id, p) => Buffer.from(`unit ${S.style} ${id} ${p} `.repeat(300)).subarray(0, 6448);
+    for (const [id, own] of Object.values(S.neg)) {
+      c.put(`${S.looks}\\P${id}.IIP`, unit(id, own));
+      for (let p = 1; p <= 8; p++) if (p !== 3) c.put(`${S.papers}\\P${id}${p}.IIP`, unit(id, p));
+    }
+    let last = {};
+    for (const [name, [id, own]] of Object.entries(S.neg)) last[name] = own;
+    for (const p of [1, 2, 3, 8]) for (const name in S.neg) {
+      const id = S.neg[name][0];
+      c.choose(name, p); c.close();
+      if (p !== 3) last[name] = p;
+      check(`${S.style}, ${name}, paper ${p}: the unit's file`, c.get(`${S.looks}/P${id}.IIP`)?.equals(unit(id, last[name])));
+      same(`with unit files, paper ${p}`, c, p, [name]);
+    }
+  }
 }
 { // PAPER.CFG of a card with KPx 0.96: its digit for Natural, no colour negative of "film" now, changes nothing
   const c = camera(FILM);

@@ -37,6 +37,34 @@ at the start and when the setting changes. No file, or anything else in it, mean
 
 The smaller grain table changes brightness by 1 level of 255 at most. Strength and size of the grain stay the same.
 
+## Experimental: the camera's image unit (`unit.h`)
+
+With `unit` in `KPHB/LUTSIZE.CFG` (LUT quality *unit (test)* in the launcher's source here) the camera's image unit puts the LUT on
+the main picture instead of the processor. The unit has no 3D LUT; four runs, each matrix, 3 curves, matrix, 3 curves, matrix, are added
+up and imitate one. **Not in `web/kp-card.zip`, not in the launcher preview and not in the manual**: only on this branch.
+
+Measured on one KP with firmware 1.31, 24 MP, 31 December 2026 (32 photos of one evening, no freeze, 4 of 4 self-checks exact):
+
+| | Without grain | With grain |
+|---|---|---|
+| balanced | about 1.2 s | 2.4 to 2.6 s |
+| unit | 0.57 and 0.58 s | 1.5 to 1.7 s |
+
+How long *balanced* takes should depend on the number of different colours in the photo; the unit's time should not. Not tried or
+not known: live view, long bursts.
+
+Each LUT needs a file of numbers, made on the computer (needs numpy; about ten seconds per LUT with a C compiler):
+
+    python3 tools/kpunit.py card /Volumes/CARD/KPHB      # Pnn.LUT -> Pnn.IIP, also for the print papers
+
+It is close to the LUT, not equal: on pale colours, the most common in photos, about 1 level of 255 off on average, where
+*balanced* is about 0.6 off; strong colours are further off (99 % below about 6 levels on the film looks). When a file is missing or belongs to another `.LUT`, the agent
+uses *balanced*. `KPHB/UNIT.TXT` gets a line per photo: which way, the time, and the result of the self-check. If the camera ever
+freezes, take the battery out; choosing another LUT quality switches the unit off.
+
+`python3 agent-fast/check_unit.py main.bin P06.LUT` (`main.bin`: from your own firmware file) runs the unit's code in the emulator, with
+the unit itself imitated, also with a unit that does not answer or gives wrong values.
+
 ## The check
 
 `check.py` runs the old and the new code in an ARM emulator, with the agent moved in memory as the loader does it. *precise*

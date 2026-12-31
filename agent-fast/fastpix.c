@@ -64,6 +64,8 @@ HIDDEN uint32_t lut_copy[LUT_WORDS];         /* the LUT that `colours` belongs t
 HIDDEN uint8_t grain_out[2][256u << GRAIN_BITS] __attribute__((aligned(32)));
 HIDDEN uint32_t grain_ready[2];
 
+#include "unit.h"
+
 #define PRE 128   /* bytes to prefetch ahead */
 
 /* Tetrahedral interpolation at y (step 16), cb, cr (step 32). -> bytes cb, y, cr, y (signed): ready for sxtab16 */
@@ -161,14 +163,45 @@ static inline __attribute__((always_inline)) void rows(uint32_t size, uint32_t *
     }
 }
 
+static void table_ready(void);
+
+/* The main picture, before its first row: the unit if it can. -> rows that are done */
+__attribute__((noinline)) static uint32_t main_picture(uint8_t *y, uint8_t *c, uint32_t w, uint32_t h, uint32_t ystride, uint32_t cstride) {
+    uint32_t done = 0, t0 = now();
+    if (unit_why == WHY_UNIT) {
+        const pic_t p = {y, c, w, h, ystride};
+        if (ystride == cstride) done = unit_picture(&p); else unit_why = WHY_PICTURE;
+        if (unit_why != WHY_UNIT) {
+            table_ready();
+        } else if (colours) {                /* not needed while the unit does it */
+            API(API_FREE)((uint32_t)colours);
+            colours = 0;
+        }
+    }
+    note(now() - t0, done);
+    return done;
+}
+
 /* One picture (or one row) of 4:2:2 in place. c: cb, cr pairs, or cr, cb with `swap` */
 __attribute__((used)) void fast_lut(uint8_t *y, uint8_t *c, uint32_t w, int32_t h, uint32_t ystride, uint32_t cstride,
                                     uint32_t swap) {
     uintptr_t at = (uintptr_t)y;
     if (h == 1 && at >= band_begin && at < band_end) {     /* the agent goes row by row: there is grain */
         if (at < band_done) return;
+        if (at == band_begin && w >= MAIN_W) {
+            uint32_t all = 1u;
+            while (all * ystride < band_end - at) all++;
+            band_done = at + main_picture(y, c, w, all, ystride, cstride) * ystride;
+            if (band_done > at) thumb(agent_cache_sync, at, band_done - at);     /* the grain reads what the unit wrote */
+            if (at < band_done) return;
+        }
         while (h < BAND && (uint32_t)h * ystride < band_end - at) h++;
         band_done = at + (uint32_t)h * ystride;
+    } else if (w >= MAIN_W && at == band_begin) {
+        uint32_t done = main_picture(y, c, w, (uint32_t)h, ystride, cstride);
+        y += done * ystride;
+        c += done * cstride;
+        h -= (int32_t)done;
     }
     if (colours_size == PRECISE) rows(PRECISE, colours, y, c, w, h, ystride, cstride, swap);
     else if (colours_size == FAST) rows(FAST, colours, y, c, w, h, ystride, cstride, swap);
@@ -188,18 +221,15 @@ __attribute__((used)) int fast_settings(void) {
         ((int (*)(uint32_t))(uintptr_t)api[API_CLOSE])(h);
     }
     uint32_t first = word & 0xFFu;      /* of fast, balanced, precise */
+    want_unit = first == 'u';           /* with the balanced table for what the unit cannot do */
     want_size = first == 'f' ? FAST : first == 'p' ? PRECISE : BALANCED;
     uintptr_t f = (uintptr_t)agent_grain_load;
     __asm__("" : "+r"(f));
     return ((int (*)(void))f)();
 }
 
-/* The agent calls its cache maintenance on the luma plane once per picture, before the first row: get the colour table
- * ready there (with another LUT than last time it is emptied, with another size it is a new one), then do what was asked. Also runs for pictures with
- * grain only; then the LUT is the same as last time, or none is loaded, and nothing happens. */
-__attribute__((used)) void fast_begin(uint32_t addr, uint32_t len) {
-    band_begin = band_done = addr;
-    band_end = addr + len;
+/* The colour table for the LUT in use */
+static void table_ready(void) {
     uint32_t size = want_size;
     if (size != colours_size) {             /* another size: give the old table back first */
         if (colours) ((void (*)(void *))(uintptr_t)agent_api[API_FREE])(colours);
@@ -219,6 +249,16 @@ __attribute__((used)) void fast_begin(uint32_t addr, uint32_t len) {
             colours = t;
         }
     }
+}
+
+/* The agent calls its cache maintenance on the luma plane once per picture, before the first row: get the colour table
+ * ready there (with another LUT than last time it is emptied, with another size it is a new one), then do what was asked. Also runs for pictures with
+ * grain only; then the LUT is the same as last time, or none is loaded, and nothing happens. */
+__attribute__((used)) void fast_begin(uint32_t addr, uint32_t len) {
+    band_begin = band_done = addr;
+    band_end = addr + len;
+    unit_why = unit_ready();
+    if (unit_why != WHY_UNIT || colours) table_ready();    /* a table that is there must fit the LUT */
     uintptr_t f = (uintptr_t)agent_cache_sync;
     __asm__("" : "+r"(f));   /* through a register (bx): a direct jump would stay in ARM state */
     ((void (*)(uint32_t, uint32_t))f)(addr, len);

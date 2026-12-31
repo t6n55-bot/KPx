@@ -996,17 +996,18 @@ static int set_grain(int id, int v) {
 }
 
 /* --- how large the agent's table of graded colours is (settings tab, "LUT quality") ---
- * KPHB\\LUTSIZE.CFG = "fast" (4 MB), "balanced" (16 MB) or "precise" (64 MB, every colour exact); no file or anything else =
- * balanced. The agent reads it at power-on and with its grain settings (`grain reload`); the next picture uses it. */
+ * KPHB\\LUTSIZE.CFG = "fast" (4 MB), "balanced" (16 MB) or "precise" (64 MB, every colour exact), or
+ * "unit" (test: the camera's image unit does it, see agent-fast/unit.h); no file or anything else = balanced. The agent reads it at power-on and with its grain settings (`grain reload`); the next picture uses it. */
 #define LUTSIZE_CFG "C:\\KPHB\\LUTSIZE.CFG"
-#define N_LUTSIZE 3
+#define N_LUTSIZE 4
 #define LUTSIZE_DEFAULT 1
-static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"fast", "balanced", "precise"};
-static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"fast", "balanced", "precise"};
+static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"fast", "balanced", "precise", "unit"};
+static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"fast", "balanced", "precise", "unit (test)"};
 static const char *const LUTSIZE_HELP[N_LUTSIZE] = {
     "\001Fast\001: rounds colours the most, for the shortest wait after a shot.\nSmooth skies can show faint bands.",
     "\001Balanced\001: rounds colours a little, \nadds circa 2.5 s processing time per shot.",
-    "\001Precise\001: every colour exact.\nadds circa 3 s per shot."};
+    "\001Precise\001: every colour exact.\nadds circa 3 s per shot.",
+    "\001Unit (test)\001: the image chip does it.\nNeeds .IIP files. Frozen? Battery out."};
 static uint8_t lut_size = LUTSIZE_DEFAULT;
 
 static void load_lutsize(void) {
@@ -1211,6 +1212,23 @@ static int set_paper(int i, int p) {
     return ok;
 }
 
+/* PAPER\\Pnnp.IIP -> FILMS\\Pnn.IIP: the 3D LUT for the image unit (tools/kpunit.py). It names its .LUT by a checksum, so
+ * without the file the agent does not use the old one: it takes the colour table. */
+static void paper_unit(int k, int i) {
+    uint8_t *b = (uint8_t *)bufs[0];
+    char path[40], *p = path;
+    int id = STYLE_PRESET[i];
+    for (uint32_t n = 0, to = 0; to < 2; to++) {
+        p = put_s(put_s(path, to ? PSETS[k].looks : PSETS[k].dir), "P");
+        *p++ = (char)('0' + id / 10);
+        *p++ = (char)('0' + id % 10);
+        if (!to) *p++ = (char)('0' + papers[k].want[i]);
+        put_s(p, ".IIP");
+        if (!to && !(n = read_file(path, b, W * H * 4u))) return;
+        if (to) write_bytes(path, b, n);
+    }
+}
+
 /* The looks of preset i of paper set k on its chosen paper: FILMS\\Pnn.LK, .TN, .LUT, its matrix in LOOK.BIN, its line in FILMS.TXT */
 typedef struct { uint32_t magic, matrix, size[3]; uint16_t m[10]; } paper_head_t;
 static int paper_put(int k, int i) {
@@ -1256,6 +1274,7 @@ static int paper_put(int k, int i) {
         if (h->size[f] && !write_bytes(path, b + at, h->size[f])) return 0;
     }
     if (!write_bytes(PSETS[k].matrix, look, ln) || !write_file(list, out)) return 0;
+    paper_unit(k, i);
     pp->card[i] = pp->want[i];
     return 1;
 }

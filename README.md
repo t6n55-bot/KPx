@@ -332,6 +332,7 @@ the film and menu additions.
 |------|-----------|
 | `tools/build_looks.py` | Builds every look set from your own files (above). |
 | `tools/kplut.py` | `.cube` → KP 3D LUT. |
+| `tools/kpunit.py` | Experimental, this branch only: the LUTs' files for the camera's image unit (`agent-fast/README.md`). |
 | `agent-fast/` | The faster 3D LUT and grain code of the card's `AGENT.KPH`, and its check. |
 | `card-src/` | Source of the other programs on the card: loader, agent, patcher and apps (GPL-2.0). |
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |
