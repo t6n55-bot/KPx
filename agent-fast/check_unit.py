@@ -272,7 +272,9 @@ class Camera:
 
     # --- what the agent does ---
     def setting(self, text):
-        self.files["C:\\KPHB\\LUTSIZE.CFG"] = text
+        self.files.pop("C:\\KPHB\\LUTSIZE.CFG", None)
+        if text is not None:
+            self.files["C:\\KPHB\\LUTSIZE.CFG"] = text
         self.call(self.syms["fast_settings"] + self.d)
 
     def load(self, path="C:\\KPHB\\LUTS\\P06.LUT"):
@@ -348,7 +350,7 @@ def main(a):
     P, A = "C:\\KPHB\\LUTS\\P06", 6144
     grid = np.frombuffer(lut, np.int8, 4131, 16).reshape(17, 9, 9, 3).astype(int)
 
-    def camera(iip=iip, lut=lut, mode=b"unit\r\n", pct=100, tiles=False, **kw):
+    def camera(iip=iip, lut=lut, mode=b"balanced\r\n", pct=100, tiles=False, **kw):
         c = Camera(kph, fw, **kw)
         c.syms = syms
         c.files.update({P + ".LUT": lut, **({P + ".IIP": iip} if iip else {})})
@@ -391,7 +393,7 @@ def main(a):
 
     def grain():
         c = camera(tiles=True)
-        o = camera(mode=b"balanced\r\n", tiles=True, lut=lut[:16] + bytes(4131) + lut[16 + 4131:], iip=None)
+        o = camera(mode=b"precise\r\n", tiles=True, lut=lut[:16] + bytes(4131) + lut[16 + 4131:], iip=None)
         for g in (1, 4):
             c.t = o.t = 1000 * g
             want, _ = o.still(img_of(unit(img)), 1536, g)
@@ -419,11 +421,11 @@ def main(a):
         for name, kw, why in (("no .IIP", dict(iip=None), "no .IIP file"), ("damaged", dict(iip=iip[:900] + b"\7" + iip[901:]), "no .IIP file"),
                               ("short", dict(iip=iip[:-1]), "no .IIP file"), ("other LUT", dict(lut=lut[:40] + bytes([lut[40] ^ 1]) + lut[41:]), "no .IIP file"),
                               ("firmware", dict(wrong_fw=True), "firmware"), ("service", dict(service=False), "firmware"),
-                              ("mode balanced", dict(mode=b"balanced\r\n"), "colour table, all")):
+                              ("mode precise", dict(mode=b"precise\r\n"), "colour table, all")):
             c = camera(**kw)
             got, _ = c.still(img, 1536)
             if name != "other LUT":
-                assert (got == table(img)).all(), name
+                assert (got == table(img, (1, 1) if name == "mode precise" else (1, 2))).all(), name
             assert c.runs == 0 and why in c.tick() and "image unit" not in c.tick(), (name, c.tick())
         # no memory for the unit, enough for nothing: every pair is interpolated
         c = camera(room=5_000_000)
@@ -463,11 +465,14 @@ def main(a):
         assert (c.still(img, 1536)[0] == table(img)).all() and c.runs == 8 and "check failed before" in c.tick()
 
     def switching():
-        c = camera(mode=b"balanced\r\n")
+        for old in (None, b"", b"fast\r\n", b"unit\r\n"):  # no file, or a choice saved by another version: balanced
+            c = camera(mode=old)
+            assert (c.still(img, 1536)[0] == unit(img)).all() and c.runs == 8, old
+        c = camera(mode=b"precise\r\n")
         c.files[P[:-1] + "7.LUT"] = lut[:16] + bytes(4131) + lut[16 + 4131:]      # a LUT that changes nothing, without .IIP
         size = lambda: sorted(x for x in c.blocks.values())
-        assert (c.still(img, 1536)[0] == table(img)).all() and size() == [1 << 24]
-        c.setting(b"unit\r\n")                            # takes effect without choosing the look again
+        assert (c.still(img, 1536)[0] == table(img, (1, 1))).all() and size() == [1 << 26]
+        c.setting(b"balanced\r\n")                            # takes effect without choosing the look again
         assert (c.still(img, 1536)[0] == unit(img)).all() and len(size()) == 1 and size()[0] < 1 << 24
         assert c.load(P[:-1] + "7.LUT") == 0
         assert (c.still(img, 1536)[0] == flat(img)).all()

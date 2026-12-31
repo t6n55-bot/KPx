@@ -51,8 +51,8 @@ for (let tab = 0; tab < 3; tab++) {
     const n = s.sim_get();
     return n < 0 ? null : Buffer.from(new Uint8Array(s.memory.buffer, s.sim_io() + K.length + f.length + 1, n)).toString().trim().split(" ");
   };
-  const keys = (s, ...k) => k.forEach(x => s.sim_key(x)), CUSTOM = 2;
-  const page = files => { const s = boot(files); keys(s, INFO, DOWN, DOWN, DOWN, OK); return s; };
+  const keys = (s, ...k) => k.forEach(x => s.sim_key(x)), CUSTOM = 0;
+  const page = files => { const s = boot(files); keys(s, INFO, DOWN, OK); return s; };
   const s = page();
   assert.deepEqual(at(s), [1, 1], "opens on the first preset");
   assert.equal(get(s, "CUSTOM.CFG"), null, "nothing written by looking");
@@ -105,9 +105,9 @@ for (let tab = 0; tab < 3; tab++) {
   assert.deepEqual(run({}, DOWN, RIGHT, LEFT), [0, 1], "look set, there and back");
   assert.deepEqual(run({}, DOWN, DOWN, LEFT), [1, 1], "strength");
   assert.deepEqual(run({ [C]: "stock 100" }, DOWN, DOWN, LEFT), [0, 1], "strength of the camera's own look");
-  assert.deepEqual(run({}, INFO, DOWN, DOWN, DOWN, OK, RIGHT), [0, 1], "custom look, another set in use");
-  assert.deepEqual(run({ [C]: "custom 100" }, INFO, DOWN, DOWN, DOWN, OK, RIGHT), [1, 1], "custom look in use");
-  assert.deepEqual(run({ [C]: "custom 100" }, INFO, DOWN, DOWN, DOWN, OK, DOWN, RIGHT), [0, 1], "custom look of another preset");
+  assert.deepEqual(run({}, INFO, DOWN, OK, RIGHT), [0, 1], "custom look, another set in use");
+  assert.deepEqual(run({ [C]: "custom 100" }, INFO, DOWN, OK, RIGHT), [1, 1], "custom look in use");
+  assert.deepEqual(run({ [C]: "custom 100" }, INFO, DOWN, OK, DOWN, RIGHT), [0, 1], "custom look of another preset");
   assert.deepEqual(run({ [C]: "custom 100", [X]: "100 101" }), [0, 1], "custom, nothing changed");
 }
 { // OK leaves a value with several choices alone, and switches what has a box; LEFT is off, RIGHT is on
@@ -120,7 +120,7 @@ for (let tab = 0; tab < 3; tab++) {
     s.sim_key(OK); assert.ok(!changed(), `OK on tab ${tab}, row ${row}`);
     s.sim_key(row === 1 && !tab ? LEFT : RIGHT); assert.ok(changed(), `LEFT/RIGHT on tab ${tab}, row ${row}`);
   }
-  const s = go(1, 0);   // 3D LUTs
+  const s = go(1, 2);   // 3D LUTs
   s.sim_key(LEFT); assert.ok(has(s, "LUT.OFF")); s.sim_key(LEFT); assert.ok(has(s, "LUT.OFF"));
   s.sim_key(RIGHT); assert.ok(!has(s, "LUT.OFF")); s.sim_key(OK); assert.ok(has(s, "LUT.OFF"));
   s.sim_wheel(REAR, 1); assert.ok(!has(s, "LUT.OFF"));
@@ -143,7 +143,7 @@ for (let tab = 0; tab < 3; tab++) {
   assert.deepEqual(again(DOWN, DOWN), [0, 1]);
   assert.deepEqual(again(INFO, INFO, DOWN, DOWN), at(s)); assert.equal(at(s)[0], 2);
   s.sim_key(INFO); s.sim_key(INFO); [DOWN, DOWN, DOWN].forEach(x => s.sim_key(x)); assert.deepEqual(at(s), [1, 3]);
-  s.sim_key(UP);   // the custom look set, its third preset
+  [UP, UP, UP].forEach(x => s.sim_key(x));   // the custom look set, its third preset
   [OK, DOWN, DOWN].forEach(x => s.sim_key(x));
   const was = Uint32Array.from(frame(s)); assert.deepEqual(again(), [1, 3]);
   assert.ok(frame(s).every((v, i) => v === was[i]), "on the page it was on");

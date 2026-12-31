@@ -4,7 +4,7 @@
  * run of the unit, which adds its result to the picture so far (8 bit). tools/kpunit.py works the numbers out on a computer and
  * writes them next to the LUT: Pnn.LUT -> Pnn.IIP.
  *
- * Used when KPHB\LUTSIZE.CFG says "unit", for the main picture only. The colour table does the job, as before, when the .IIP file is
+ * Used unless KPHB\LUTSIZE.CFG says "precise", for the main picture only. The colour table does the job, as before, when the .IIP file is
  * missing or belongs to another .LUT, when the firmware, the picture's size or its place in memory is not what is
  * expected, when there is no memory, and after the unit once did not answer.
  *
@@ -61,7 +61,7 @@ typedef struct { uint8_t *y, *c; uint32_t w, h, pitch; } pic_t;
 enum { WHY_UNIT, WHY_TABLE, WHY_FILE, WHY_FIRMWARE, WHY_MEMORY, WHY_PICTURE, WHY_ANSWER, WHY_CHECK };
 typedef struct { uint32_t event, why, ms, rows; } note_t;
 
-HIDDEN volatile uint32_t want_unit;       /* LUTSIZE.CFG says so */
+HIDDEN volatile uint32_t want_unit;       /* LUTSIZE.CFG does not say precise */
 HIDDEN unit_file_t staged __attribute__((aligned(32)));   /* what was read last from the card */
 HIDDEN volatile uint32_t staged_ok, staged_busy, staged_turn;
 HIDDEN unit_t *unit;                      /* kept until power-off once it is there */

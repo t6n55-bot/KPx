@@ -995,19 +995,19 @@ static int set_grain(int id, int v) {
     return 1;
 }
 
-/* --- how large the agent's table of graded colours is (settings tab, "LUT quality") ---
- * KPHB\\LUTSIZE.CFG = "fast" (4 MB), "balanced" (16 MB) or "precise" (64 MB, every colour exact), or
- * "unit" (test: the camera's image unit does it, see agent-fast/unit.h); no file or anything else = balanced. The agent reads it at power-on and with its grain settings (`grain reload`); the next picture uses it. */
+/* --- how the agent puts the 3D LUT on (settings tab, "LUT quality") ---
+ * KPHB\\LUTSIZE.CFG = "precise" (its table of graded colours, 64 MB, every colour exact); no file or anything else = "balanced"
+ * (the camera's image unit, agent-fast/unit.h; a 16 MB table for a LUT without an .IIP file). Up to KPx 1.00 there was "fast"
+ * too, and balanced was always the table. The agent reads it at power-on and with its grain settings (`grain reload`); the
+ * next picture uses it. */
 #define LUTSIZE_CFG "C:\\KPHB\\LUTSIZE.CFG"
-#define N_LUTSIZE 4
-#define LUTSIZE_DEFAULT 1
-static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"fast", "balanced", "precise", "unit"};
-static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"fast", "balanced", "precise", "unit (test)"};
+#define N_LUTSIZE 2
+#define LUTSIZE_DEFAULT 0
+static const char *const LUTSIZE_CFG_NAME[N_LUTSIZE] = {"balanced", "precise"};
+static const char *const LUTSIZE_LABEL[N_LUTSIZE] = {"balanced", "precise"};
 static const char *const LUTSIZE_HELP[N_LUTSIZE] = {
-    "\001Fast\001: rounds colours the most, for the shortest wait after a shot.\nSmooth skies can show faint bands.",
-    "\001Balanced\001: rounds colours a little, \nadds circa 2.5 s processing time per shot.",
-    "\001Precise\001: every colour exact.\nadds circa 3 s per shot.",
-    "\001Unit (test)\001: the image chip does it.\nNeeds .IIP files. Frozen? Battery out."};
+    "\001Balanced\001: fast and very close to the LUT.\nadds circa 0.6 s per shot.",
+    "\001Precise\001: every colour exact.\nadds circa 3 s per shot."};
 static uint8_t lut_size = LUTSIZE_DEFAULT;
 
 static void load_lutsize(void) {
@@ -1621,9 +1621,9 @@ static void build_rows(void) {
         }
         goto mods;
     }
-    add_row(TAB_SETTINGS, R_LUT, 0);
-    add_row(TAB_SETTINGS, R_LUTSIZE, 0);
     add_row(TAB_SETTINGS, R_CUSTOM, 0);
+    add_row(TAB_SETTINGS, R_LUTSIZE, 0);
+    add_row(TAB_SETTINGS, R_LUT, 0);
     add_row(TAB_SETTINGS, R_EXIF, 0);
     add_row(TAB_SETTINGS, R_HEAD, HEAD_CAMERA);   /* the label and USB need mods at boot */
     add_row(TAB_SETTINGS, R_MASTER, 0);
@@ -1880,7 +1880,7 @@ static int row_help(const row_t *rw, int max) {
         put_s(line, "How much of the look is applied on top of the camera's own look.");
         break;
     case R_EXIF: put_s(line, "Saves look, strength and grain in the Artist or Copyright field of the image file's data.\nOff if both fields are in use."); break;
-    case R_LUT: put_s(line, "Apply advanced film grading using\n3D look-up tables.\nadds ca. 2.5 s per shot in processing time.\n\001Not supported by all looks!\001"); break;
+    case R_LUT: put_s(line, "Apply advanced film grading using\n3D look-up tables.\nHow long it takes: see LUT quality.\n\001Not supported by all looks!\001"); break;
     case R_LUTSIZE:
         p = put_s(line, LUTSIZE_HELP[lut_size]);
         add_note(line, p, "Needs 3D LUTs to be on and a \0013D LUT\001 look.", max);

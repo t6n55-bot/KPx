@@ -9,8 +9,8 @@
  * each colour (y, cb, cr) is interpolated once and its three corrections are kept in a table of colours, which fills as
  * colours come up and stays for the next pictures, until another LUT is loaded. KPHB\LUTSIZE.CFG (the launcher's "LUT quality")
  * says how large it is; the memory comes from the firmware's IMAGE pool at the first graded picture:
- *   fast      4 MB, 2^20 colours: y in full, 6 bits each of cb, cr
- *   balanced 16 MB, 2^22 colours: y in full, 7 bits each of cb, cr; also without the file
+ *   fast      4 MB, 2^20 colours: y in full, 6 bits each of cb, cr; no longer offered
+ *   balanced 16 MB, 2^22 colours: y in full, 7 bits each of cb, cr; for what the image unit cannot do (unit.h)
  *   precise  64 MB, 2^24 colours: all; the picture is byte for byte that of the old loop
  * A colour that shares its place is rounded to the middle of the cell. Without the memory every pair is interpolated.
  * With grain on, rows get the LUT 8 at a time, so that the two tables take turns in the cache less often.
@@ -220,9 +220,8 @@ __attribute__((used)) int fast_settings(void) {
         if (n) ((int (*)(uint32_t, void *, uint32_t))(uintptr_t)api[API_READ])(h, &word, n);
         ((int (*)(uint32_t))(uintptr_t)api[API_CLOSE])(h);
     }
-    uint32_t first = word & 0xFFu;      /* of fast, balanced, precise */
-    want_unit = first == 'u';           /* with the balanced table for what the unit cannot do */
-    want_size = first == 'f' ? FAST : first == 'p' ? PRECISE : BALANCED;
+    want_unit = (word & 0xFFu) != 'p';          /* balanced; also no file, and "fast" of KPx 1.00 */
+    want_size = want_unit ? BALANCED : PRECISE; /* BALANCED: for what the unit cannot do */
     uintptr_t f = (uintptr_t)agent_grain_load;
     __asm__("" : "+r"(f));
     return ((int (*)(void))f)();

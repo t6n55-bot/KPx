@@ -476,7 +476,7 @@ def main(parts, files):
     u.hook_add(UC_HOOK_CODE, api, None, STACK + 0x200, STACK + 0x231)
     u.ctl_flush_tb()
     size_file, grain_file = "C:\\KPHB\\LUTSIZE.CFG", "C:\\KPHB\\GRAIN.CFG"
-    for text, want in ((None, 0), (b"fast\r\n", 1), (b"balanced\r\n", 0), (b"precise\r\n", 2), (b"", 0), (b"f", 1), (b"64\r\n", 0), (b"unit\r\n", 0), (b"\xff" * 900, 0)):
+    for text, want in ((None, 0), (b"fast\r\n", 0), (b"balanced\r\n", 0), (b"precise\r\n", 2), (b"", 0), (b"f", 0), (b"p", 2), (b"64\r\n", 0), (b"unit\r\n", 0), (b"\xff" * 900, 0)):
         for grain in (None, b"000000000000\r\n", b"010000000004\r\n"):
             files.clear(), opened.clear()
             closed = []

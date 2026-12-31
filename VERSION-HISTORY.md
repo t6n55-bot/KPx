@@ -5,8 +5,11 @@ newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KP
 
 ## Branch `image-unit` (31 December 2026, experimental)
 
-- LUT quality *unit (test)*: the camera's image unit puts the 3D LUT on, about 0.6 s per shot instead of about 1.2 s (without grain).
-  Source only: the card files, the launcher preview and the manual are those of 1.00. See `agent-fast/README.md`.
+- **LUT quality** has two choices: *balanced*, now done by the camera's image unit (about 0.6 s per shot instead of about 1.2 s,
+  without grain), and *precise*. A card set to *fast* uses *balanced*.
+- Settings: custom look set first, then LUT quality, 3D LUTs and Look in EXIF.
+- Tried on one camera so far. Source only: the card files, the launcher preview and the manual are those of 1.00. See
+  `agent-fast/README.md`.
 
 ## Repository update (31 December 2026)
 
