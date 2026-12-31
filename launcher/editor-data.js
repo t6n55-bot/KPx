@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "04b79306f23c2039",
+ "menu": "76ca8a572b48bf49",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -237,7 +237,7 @@ const DEFAULT = {
      "looks": {
       "film": {
        "film": "Kodak 5218 / Kodak 2383",
-       "desc": "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.",
+       "desc": "\n`Tungsten movie` negative on a \n`warm` cinema print: rich and contrasty.\nA `3D LUT` look.",
        "lut": "only"
       },
       "films2": {

@@ -85,7 +85,7 @@ for (const S of [FILM, FILMS2]) {
       same("paper " + p, c, p);
       for (const name in NEG) {
         const l = line(c, name);
-        check(`${S.style}, paper ${p}: "${l}"`, p === NEG[name][1] ? l.includes(" / ") : l.endsWith(`-> ${NEG[name][2]}/${TAG[p - 1]}`));
+        check(`${S.style}, paper ${p}: "${l}"`, l.includes("  (with 3D LUT") && (p === NEG[name][1] ? l.includes(" / ") : l.includes(`-> ${NEG[name][2]}/${TAG[p - 1]}  (`)));
       }
       const now = c.get(S.list).toString().split("\r\n"), rest = a => a.filter(l => !Object.keys(NEG).some(k => l.startsWith(k + " "))).join("\n");
       check(`${S.style}, paper ${p}: the other lines of ${S.list}`, rest(now) === rest(before) && now.length === before.length);

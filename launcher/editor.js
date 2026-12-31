@@ -205,6 +205,15 @@ function from100d(m) {
   const rows = m.tabs.find(t => t.id === "settings")?.rows;
   if (rows?.slice(0, 4).map(r => r.id).join() === "luts,lutsize,customset,exif") rows.unshift(...rows.splice(0, 3).reverse());
   if (m.common.version === "v1.00  fw 1.31") m.common.version = DEFAULT.common.version;
+  m.menu = "04b79306f23c2039";                   // from110 goes on
+}
+
+/** a file made for the first launcher of KPx 1.10, in place: Natural's look in "film" has the text of its own film now (Kodak 5218 was
+ *  called a Vision3 film), unless the file has a text of its own */
+function from110(m) {
+  const mine = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "preset:Natural")?.looks?.film;
+  if (mine?.desc === "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.")
+    mine.desc = originalRow("preset:Natural").looks.film.desc;
   m.menu = DEFAULT.menu;
 }
 
@@ -234,6 +243,7 @@ function upgrade(m) {
   if (m.menu === "cbeae8c83e122d0d") from100b(m);
   if (["829c2f54181df3aa", "7adf343260e79d1c", "b0ac537c975f0273", "f3aa896500b7fcc3"].includes(m.menu)) from100c(m);
   if (m.menu === "d5febe12ca0f5802") from100d(m);
+  if (m.menu === "04b79306f23c2039") from110(m);
   return m;
 }
 

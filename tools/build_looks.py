@@ -31,7 +31,7 @@ CUBE_FILES = {f"{n} (by Adobe).cube": n for n in (
 CUBE_FILES.update({"Candlelight.CUBE": "Candlelight", "NightFromDay.CUBE": "NightFromDay"})
 # "film" set: preset id, LUT, the FILMS.TXT line (the menu reads "(lut only" as: stock when 3D LUTs are off)
 FILM_LUTS = (
-    (0, "Kodak 5218 Kodak 2383", "Natural          -> Kodak 5218 (Vision3 500T) / Kodak 2383 print   (lut only, kplut fit)"),
+    (0, "Kodak 5218 Kodak 2383", "Natural          -> Kodak 5218 (Vision2 500T) / Kodak 2383 print   (lut only, kplut fit)"),
     (4, "Fuji F125 Kodak 2395", "Vibrant          -> Fuji F125 / Kodak 2395 print                   (lut only)"),
     (9, "Fuji ETERNA 250D Kodak 2395", "Cross Processing -> Fuji ETERNA 250D / Kodak 2395 print            (lut only)"),
 )

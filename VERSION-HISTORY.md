@@ -3,6 +3,12 @@
 What changed in each version, newest first. All versions are for Pentax KP firmware **1.31** only. The card files of the
 newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KPx/). 
 
+## Next version (not released)
+
+- Fixed: after another print paper was chosen, a look lost its star and the note *With a 3D LUT* in the launcher (the 3D LUT itself was
+  kept). On a card where that has happened they are back when the looks are built again or that film's paper is changed again.
+- Fixed: Kodak 5218 is Vision2 500T, not Vision3. Natural in *film* now has the description of its own film.
+
 ## 1.10 (31 December 2026)
 
 - **3D LUTs are faster**: about 0.6 s per shot instead of about 1.2 s; with film grain about 1.6 s instead of about 2.5 s. The camera's own image

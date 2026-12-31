@@ -1265,7 +1265,8 @@ static int paper_put(int k, int i) {
     int own = pp->want[i] == pp->own[i];
     copy_str(out, txt, (uint32_t)(v - txt), sizeof(out));
     p = put_s(put_s(out + (v - txt), own ? pp->film[i] : pp->exif[i]), own ? " / " : "/");
-    put_s(put_s(p, own ? PAPERS[pp->want[i] - 1].name : PAPERS[pp->want[i] - 1].tag), end);
+    p = put_s(p, own ? PAPERS[pp->want[i] - 1].name : PAPERS[pp->want[i] - 1].tag);
+    put_s(put_s(p, h->size[2] ? "  (with 3D LUT)" : ""), end);   /* load_list: the star; the built line's other details go */
     p = put_s(put_s(path, PSETS[k].looks), "P");
     *p++ = (char)('0' + (id >= 10));
     *p++ = (char)('0' + (id >= 10 ? id - 10 : id));

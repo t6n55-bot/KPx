@@ -18,7 +18,7 @@ WASM = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "kp-mods/mods/a
 LOOKS = {
     "C:\\KPHB\\FILMS.TXT": """KP film looks
 Bright         -> Gold 200 / Ektacolor Edge  (with 3D LUT)
-Natural        -> Kodak 5218 (Vision3 500T) / Kodak 2383 print  (lut only)
+Natural        -> Kodak 5218 (Vision2 500T) / Kodak 2383 print  (lut only)
 Portrait       -> Portra 400 / Portra Endura  (with 3D LUT)
 Landscape      -> Velvia 100  (with 3D LUT)
 Vibrant        -> Fuji F125 / Kodak 2395 print  (lut only)
