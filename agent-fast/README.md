@@ -35,11 +35,10 @@ If the memory for the table cannot be had, every pair is interpolated as before.
 
 The smaller grain table changes brightness by 1 level of 255 at most. Strength and size of the grain stay the same.
 
-## Experimental: the camera's image unit (`unit.h`)
+## The camera's image unit (`unit.h`)
 
-With LUT quality *balanced* the camera's image unit puts the LUT on the main picture instead of the processor. The unit has no 3D LUT; four runs, each matrix, 3 curves, matrix, 3 curves, matrix, are added
-up and imitate one. **Not in `web/kp-card.zip`, not in the launcher preview and not in the manual**: only on this branch.
-`launcher/menu.wasm` is still the one of 1.00: build it from the source before `node launcher/nav-check.mjs`.
+With LUT quality *balanced* the camera's image unit puts the LUT on the main picture instead of the processor. The unit
+has no 3D LUT; four runs, each matrix, 3 curves, matrix, 3 curves, matrix, are added up and imitate one.
 
 Measured on one KP with firmware 1.31, 24 MP, 31 December 2026 (32 photos of one evening, no freeze, 4 of 4 self-checks exact):
 
@@ -48,12 +47,17 @@ Measured on one KP with firmware 1.31, 24 MP, 31 December 2026 (32 photos of one
 | 16 MB table (*balanced* of KPx 1.00) | about 1.2 s | 2.4 to 2.6 s |
 | image unit | 0.57 and 0.58 s | 1.5 to 1.7 s |
 
-How long the table takes should depend on the number of different colours in the photo; the unit's time should not. Not tried or
-not known: live view, long bursts.
+How long the table takes should depend on the number of different colours in the photo; the unit's time should not. Live view and
+bursts were tried on the same camera, without problems.
 
-Each LUT needs a file of numbers, made on the computer (needs numpy; about ten seconds per LUT with a C compiler):
+Each LUT needs a file of numbers, `Pnn.IIP`. `tools/film-units.zip` has those of the film looks, the papers and *modern*, made from the film
+pack of sigma-dp2m-cfw (MIT). For Photoshop's LUTs the web page works them out in the browser (`tools/kpunit_fit.wasm`) and `tools/build_looks.py`
+on the computer (about 12 seconds of one processor core per LUT, needs a C compiler). For other LUTs:
 
-    python3 tools/kpunit.py card /Volumes/CARD/KPHB      # Pnn.LUT -> Pnn.IIP, also for the print papers
+    python3 tools/kpunit.py card /Volumes/CARD/KPHB      # Pnn.LUT -> Pnn.IIP where it is missing, also for the print papers
+    python3 tools/kpunit.py check /Volumes/CARD/KPHB     # how close they are (needs numpy)
+
+After a change of `kpunit_fit.c`, `python3 tools/kpunit.py wasm` builds the browser's version.
 
 It is close to the LUT, not equal: on pale colours, the most common in photos, about 1 level of 255 off on average, where
 the 16 MB table is about 0.6 off; strong colours are further off (99 % below 4 to 9 levels, depending on the look). When a file is missing or belongs to another `.LUT`, the agent

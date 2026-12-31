@@ -1,11 +1,13 @@
 """Runs in the browser (Pyodide), called by worker.js: sorts the dropped files and builds the card zip with
 tools/build_looks.py. Nothing leaves the browser."""
-import hashlib, io, random, shutil, sys, zipfile
+import ctypes, hashlib, io, random, shutil, sys, zipfile
 from pathlib import Path
 
 sys.path.insert(0, "/kp/tools")
 import build_looks
+import kplut
 import kpsets
+import kpunit
 
 CUBES = {name.lower(): name for name in build_looks.CUBE_FILES}  # lower-case file name -> Photoshop's name
 found = {"kp": None, "kf": None, "cubes": {}, "wrong": ""}
@@ -45,6 +47,18 @@ def add(path, name):
 def state():
     return {"kp": found["kp"] is not None, "kf": found["kf"] is not None,
             "luts": len(found["cubes"]), "luts_all": len(CUBES), "wrong": found["wrong"]}
+
+
+def unit_jobs():
+    """The Photoshop LUTs, for unit-worker.js: name, size, the domain and the colours (float32) of each"""
+    if not found["kp"] or len(found["cubes"]) != len(CUBES):
+        return []
+    cubes = {build_looks.CUBE_FILES[n]: kplut.CubeLut(d.decode()) for n, d in found["cubes"].items()}
+    return [(name, c.size, bytes((ctypes.c_float * 6)(*c.dmin, *c.dmax)), bytes(kpunit.colours(c))) for name, c in cubes.items()]
+
+
+def unit_made(name, numbers):
+    kpunit.MADE[name] = bytes(numbers.to_py())
 
 
 THEMES = ("mint", "pink", "blue", "yellow", "mixed")   # the launcher's menu theme (menu.c THEMES[].cfg), one at random per card

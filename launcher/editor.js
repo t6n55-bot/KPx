@@ -189,6 +189,22 @@ function from100c(m) {
       for (const set in r.looks || {}) follow(`${r.id}/${set}`, r.looks[set], now?.looks?.[set]);
     }
   }
+  m.menu = "d5febe12ca0f5802";                   // from100d goes on
+}
+
+/** a file made for the last launcher of KPx 1.00, in place: LUT quality has two values, "fast" is gone; settings starts with the
+ *  custom look set, LUT quality and 3D LUTs, unless the file has an order of its own; help texts that were the launcher's follow it */
+function from100d(m) {
+  const was = { luts: "Apply advanced film grading using\n3D look-up tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`",
+    lutsize: "`Balanced`: rounds colours a little, \nadds circa 2.5 s processing time per shot.\nNeeds 3D LUTs to be on and a `3D LUT` look." };
+  for (const r of m.tabs.flatMap(t => t.rows || [])) {
+    if (r.id in was && r.desc === was[r.id]) r.desc = originalRow(r.id).desc;
+    if (r.id === "lutsize" && r.value?.options?.length === 3) { r.value.options.shift(); r.value.show = Math.max(0, r.value.show - 1); }
+    if (r.id === "about") { r.label = r.label.replace(/^KPx v1\.00,/, "KPx v1.10,"); r.desc = r.desc.replace("KPx v1.00.", "KPx v1.10."); }
+  }
+  const rows = m.tabs.find(t => t.id === "settings")?.rows;
+  if (rows?.slice(0, 4).map(r => r.id).join() === "luts,lutsize,customset,exif") rows.unshift(...rows.splice(0, 3).reverse());
+  if (m.common.version === "v1.00  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -217,6 +233,7 @@ function upgrade(m) {
   if (m.menu === "ec57d39f03e4ec42") from100(m);
   if (m.menu === "cbeae8c83e122d0d") from100b(m);
   if (["829c2f54181df3aa", "7adf343260e79d1c", "b0ac537c975f0273", "f3aa896500b7fcc3"].includes(m.menu)) from100c(m);
+  if (m.menu === "d5febe12ca0f5802") from100d(m);
   return m;
 }
 

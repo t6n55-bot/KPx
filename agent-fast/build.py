@@ -4,7 +4,7 @@
     python3 agent-fast/build.py [IN] [OUT]     IN: the agent without them (default agent-fast/AGENT-base.KPH)
                                                OUT: default agent-fast/AGENT.KPH; it goes into web/kp-card.zip
 
-The agent itself stays as it is. The new code goes behind its memory, and nine places in it are changed (the last four: unit.h, experimental):
+The agent itself stays as it is. The new code goes behind its memory, and nine places in it are changed (the last four: unit.h):
 the first instructions of the LUT loop and of the grain loop (jumps to the new ones), one call per picture, and the two calls
 that read the grain settings (the table size is read there too).
 Works with exactly one build of the agent (AGENT_SHA256); for another one the addresses below have to be found again.

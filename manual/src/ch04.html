@@ -9,7 +9,7 @@ needed. In the KPx folder run:</p>
 <pre>python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw \
     --out /Volumes/CARD --kf fwdc245b.bin \
     --luts "/Applications/Adobe Photoshop 2027"</pre>
-<p>It takes a few seconds and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
+<p>It takes a few seconds, with <code>--luts</code> up to a few minutes, and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
 card files of <i>2-install</i> first (<a href="ch03.xhtml#setup">Putting KPx on the card</a>).</p>
 <table>
 <tr><th>Option</th><th>What you supply</th><th>What it gives</th></tr>
@@ -21,6 +21,8 @@ looks, the base of every set</td></tr>
 (<i>pntx special</i>)</td></tr>
 <tr><td><code>--luts</code></td><td>Your Photoshop folder, or its <i>Presets/3DLUTs</i> folder</td><td>The <i>luts</i>
 set: ten film LUTs; and the LUTs on Natural, Vibrant and Cross Processing of <i>film</i></td></tr>
+<tr><td>A C compiler installed</td><td><code>clang</code> or <code>gcc</code></td><td>The short time per shot with the Photoshop
+LUTs too (<a href="ch06.xhtml#quality">LUT quality</a>). Without it they take longer in the camera.</td></tr>
 <tr><td>Rust 1.88 or newer installed</td><td><code>cargo</code></td><td>Three more presets of <i>modern</i> (Natural,
 Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
 </table>

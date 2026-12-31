@@ -3,13 +3,18 @@
 What changed in each version, newest first. All versions are for Pentax KP firmware **1.31** only. The card files of the
 newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KPx/). 
 
-## Branch `image-unit` (31 December 2026, experimental)
+## 1.10 (31 December 2026)
 
-- **LUT quality** has two choices: *balanced*, now done by the camera's image unit (about 0.6 s per shot instead of about 1.2 s,
-  without grain), and *precise*. A card set to *fast* uses *balanced*.
-- Settings: custom look set first, then LUT quality, 3D LUTs and Look in EXIF.
-- Tried on one camera so far. Source only: the card files, the launcher preview and the manual are those of 1.00. See
-  `agent-fast/README.md`.
+- **3D LUTs are faster**: about 0.6 s per shot instead of about 1.2 s; with film grain about 1.6 s instead of about 2.5 s. The camera's own image
+  unit now puts the LUT on the photo. The colours are very close to the LUT, not exact.
+- **To get the short times, build your looks again**: each LUT needs a new file (`.IIP`), which the web page and `build_looks.py` make. Looks built
+  before 1.10 still work, at the speed of 1.00.
+- **LUT quality** has two choices: *balanced* (the image unit, the start) and *precise* (exact, about 3 s). *fast* is gone; a card set to it uses
+  *balanced*.
+- Settings start with the custom look set, then LUT quality, 3D LUTs and Look in EXIF.
+- The menu editor opens files made with earlier versions.
+- With Photoshop's LUTs the build takes longer than before, up to a few minutes.
+- Measured and tried on one KP, also with bursts and live view.
 
 ## Repository update (31 December 2026)
 

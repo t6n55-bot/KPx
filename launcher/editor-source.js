@@ -118,7 +118,7 @@ function editorSource(model, DEF, SOURCES, Source) {
     }
     if (row.desc !== def.desc) {
       limit(`${row.id}, description`, row.desc, 170);
-      if (row.id === "lutsize") {   // the launcher adds the note of all three qualities itself
+      if (row.id === "lutsize") {   // the launcher adds the note of all qualities itself
         const cut = s => { const n = s.lastIndexOf("\n"); return n < 0 ? [s, ""] : [s.slice(0, n), s.slice(n + 1)]; };
         const [a, x] = cut(row.desc), [b, y] = cut(def.desc);
         if (a !== b) literal(b, a, "lutsize, description");

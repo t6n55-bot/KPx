@@ -26,7 +26,7 @@ is printed on (<a href="#paper">below</a>). Only for the colour negatives of <i>
 <p>Below them the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes. <span class="b">LEFT</span>
 <span class="b">RIGHT</span> on one set its film grain (<a href="ch07.xhtml">Custom Image Presets</a>).</p>
-<p>The other look settings, <i>3D LUTs</i>, <i>LUT quality</i>, <i>Custom look set</i> and <i>Look in EXIF</i>, are at the top of
+<p>The other look settings, <i>Custom look set</i>, <i>LUT quality</i>, <i>3D LUTs</i> and <i>Look in EXIF</i>, are at the top of
 the <a href="ch10.xhtml#entries">settings tab</a>.</p>
 
 <h2 id="change">Changing the look set or strength</h2>
@@ -109,28 +109,30 @@ still before the JPEG is written, for a closer match.</p>
 <table>
 <tr><th></th><th>3D LUTs off</th><th>3D LUTs on (default)</th></tr>
 <tr><td>Colour</td><td>The camera's approximation</td><td>A closer film match</td></tr>
-<tr><td>Time per shot</td><td>As stock</td><td>Looks with a 3D LUT: about 2.5 s more per still (<i>balanced</i>). Looks without one: as stock</td></tr>
+<tr><td>Time per shot</td><td>As stock</td><td>Looks with a 3D LUT: about 0.6 s more per still (<i>balanced</i>). Looks without one: as stock</td></tr>
 <tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
 <tr><td>Looks that are LUT only</td><td>The camera's own look</td><td>The LUT look</td></tr>
 </table>
 <p>In the presets list a <b class="star">*</b> in the accent colour, in front of the name, marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
 camera's own look, and the list says <i>stock (luts off)</i>. A <span class="opt">*</span> in the colour of the name marks a look with an optional 3D LUT: it also works without.</p>
-<p>Film grain is a step of its own. If a preset has grain on, each shot takes longer even without a 3D LUT: about 1 s,
-estimated.</p>
+<p>Film grain is a step of its own. If a preset has grain on, each shot takes longer even without a 3D LUT: about 1 s.</p>
 
 <h2 id="quality">LUT quality</h2>
 <p><i>settings › LUT quality</i> works from the next shot, and only with <i>3D LUTs</i> on and a look that has a 3D LUT. The entry is
 dimmed when it has no effect.</p>
 <table>
 <tr><th>Value</th><th>Extra time per shot</th><th>Colours</th></tr>
-<tr><td>fast</td><td>The shortest; not timed on a camera yet</td><td>Rounded the most. A smooth sky can show faint bands,
-above all without grain.</td></tr>
-<tr><td>balanced (the start)</td><td>About 2.5 s</td><td>Rounded a little, not visible in most photos.</td></tr>
+<tr><td>balanced (the start)</td><td>About 0.6 s, with film grain about 1.6 s</td><td>Very close to the LUT. Pale colours, the most common in photos,
+are off by about 1 level of 255 on average, strong colours by more.</td></tr>
 <tr><td>precise</td><td>About 3 s</td><td>Exact.</td></tr>
 </table>
-<p>Colours the camera has worked out once are kept in memory and read from there. <i>fast</i> uses 4 MB for them,
-<i>balanced</i> 16 MB and <i>precise</i> 64 MB. The first shot after a change of look can take a little longer. The choice
-is kept on the card (<i>KPHB/LUTSIZE.CFG</i>).</p>
+<p>With <i>balanced</i> the camera's image unit, a part of its picture processor, puts the LUT on the photo. Each LUT needs a file for that
+(<i>Pnn.IIP</i>), which the web page and the command-line build put on the card. A LUT without one gets a slower colour table: about 1.2 s, with
+film grain about 2.5 s. So <b>looks built before KPx 1.10 need to be built again</b> for the short times. <i>precise</i> works every colour
+out exactly and keeps it in a table of 64 MB. The times were measured on one KP. The choice is kept on the card
+(<i>KPHB/LUTSIZE.CFG</i>); a card set to <i>fast</i>, a choice of KPx 1.00, uses <i>balanced</i>.</p>
+<p>Two of the Photoshop LUTs look different in the two qualities: NightFromDay clearly, Fuji F125 / Kodak 2393 a little. Here
+<i>balanced</i> is closer to Photoshop, because <i>precise</i> follows the card's <i>.LUT</i> file, a coarser copy of the original.</p>
 <div class="note">
 <p class="nt">TIPS</p>
 <ul>

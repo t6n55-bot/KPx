@@ -1,4 +1,4 @@
-/* EXPERIMENTAL: the 3D LUT with the camera's image unit (IIP) instead of the CPU. Part of fastpix.c.
+/* The 3D LUT with the camera's image unit (IIP) instead of the CPU. Part of fastpix.c.
  *
  * The unit has no 3D LUT, but a sum of four branches imitates one: matrix, 3 curves, matrix, 3 curves, matrix. Each branch is one
  * run of the unit, which adds its result to the picture so far (8 bit). tools/kpunit.py works the numbers out on a computer and

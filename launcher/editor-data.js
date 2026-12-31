@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "d5febe12ca0f5802",
+ "menu": "04b79306f23c2039",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -616,32 +616,6 @@ const DEFAULT = {
    "desc": "3D LUTs, your custom look set, theme and general settings, a key code displayer.",
    "rows": [
     {
-     "id": "luts",
-     "type": "entry",
-     "kind": "setting",
-     "label": "3D LUTs",
-     "desc": "Apply advanced film grading using\n3D look-up tables.\nadds ca. 2.5 s per shot in processing time.\n`Not supported by all looks!`",
-     "check": true,
-     "value": {
-      "word": "on"
-     }
-    },
-    {
-     "id": "lutsize",
-     "type": "entry",
-     "kind": "setting",
-     "label": "LUT quality",
-     "desc": "`Balanced`: rounds colours a little, \nadds circa 2.5 s processing time per shot.\nNeeds 3D LUTs to be on and a `3D LUT` look.",
-     "value": {
-      "options": [
-       "fast",
-       "balanced",
-       "precise"
-      ],
-      "show": 1
-     }
-    },
-    {
      "id": "customset",
      "type": "entry",
      "kind": "setting",
@@ -652,6 +626,31 @@ const DEFAULT = {
        "edit"
       ],
       "show": 0
+     }
+    },
+    {
+     "id": "lutsize",
+     "type": "entry",
+     "kind": "setting",
+     "label": "LUT quality",
+     "desc": "`Balanced`: fast and very close to the LUT.\nadds circa 0.6 s per shot.\nNeeds 3D LUTs to be on and a `3D LUT` look.",
+     "value": {
+      "options": [
+       "balanced",
+       "precise"
+      ],
+      "show": 0
+     }
+    },
+    {
+     "id": "luts",
+     "type": "entry",
+     "kind": "setting",
+     "label": "3D LUTs",
+     "desc": "Apply advanced film grading using\n3D look-up tables.\nHow long it takes: see LUT quality.\n`Not supported by all looks!`",
+     "check": true,
+     "value": {
+      "word": "on"
      }
     },
     {
@@ -769,8 +768,8 @@ const DEFAULT = {
      "id": "about",
      "type": "entry",
      "kind": "setting",
-     "label": "KPx v1.00, board, uptime",
-     "desc": "KPx v1.00. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "label": "KPx v1.10, board, uptime",
+     "desc": "KPx v1.10. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
      "slant": true
     },
     {
@@ -1064,7 +1063,7 @@ const DEFAULT = {
   }
  ],
  "common": {
-  "version": "v1.00  fw 1.31",
+  "version": "v1.10  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",

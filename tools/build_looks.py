@@ -10,7 +10,8 @@ Usage: python3 build_looks.py --kp fwdc232b.bin --sigma sigma-dp2m-cfw/ --out CA
              Natural, Vibrant and Cross Processing)
 --out        the card's root; KPHB/ is written there
 
-Needs only Python 3. With Rust (`cargo`) the three fp/BF presets of "modern" are built too."""
+Needs only Python 3. With a C compiler the Photoshop LUTs also get their files for the camera's image unit (kpunit.py; without them they
+take longer in the camera). With Rust (`cargo`) the three fp/BF presets of "modern" are built too."""
 import argparse, hashlib, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -19,6 +20,7 @@ sys.path.insert(0, str(HERE))
 import kpfilms
 import kplut
 import kpsets
+import kpunit
 
 KP_SHA256 = "6c3cb0301b4d06b315f39c934d7b0b1dd963e1960861bb3a628008fb69734bb3"
 SIGMA_COMMIT = "9ae4b6e"                      # the newest commit these tools were tested with
@@ -76,10 +78,15 @@ def fit_cubes(folder, out):
     luts = next((d for d in (folder / "Presets/3DLUTs", folder) if list(d.glob("*.cube"))), None)
     assert luts, f"{folder}: no Presets/3DLUTs with .cube files"
     out.mkdir()
+    cubes = {name: kplut.CubeLut((luts / cube_name).read_text()) for cube_name, name in CUBE_FILES.items()}
+    units = kpunit.cube_numbers(cubes)
     for cube_name, name in CUBE_FILES.items():
-        cube = kplut.CubeLut((luts / cube_name).read_text())
+        cube = cubes[name]
         sys_, yi, yo, lut = kplut.solve_ycc_3dlut_q1(lambda rgb: (rgb, False), cube.eval, kplut.LAMBDA_MEMBRANE)
-        (out / f"{name}.BIN").write_bytes(kplut.d2ml_blob(lut, name.replace(" ", "")))
+        blob = bytes(kplut.d2ml_blob(lut, name.replace(" ", "")))
+        (out / f"{name}.BIN").write_bytes(blob)
+        if name in units:
+            (out / f"{name}.IIP").write_bytes(kpunit.unit_file(units[name], blob))
         print(f"fitted {name}")
 
 
@@ -121,11 +128,13 @@ def main(argv=None):
         kpsets.main([build, "--pack", pack, "--main", main_bin,
                      "--fp", fp or tmp / "none", "--lut-fits", lut_fits, *(["--kf", a.kf] if a.kf else [])])
 
+        kpunit.card(k, more=[f.read_bytes() for f in lut_fits.glob("*.IIP")])
+
         card = a.out / "KPHB"
         card.mkdir(parents=True, exist_ok=True)
         for name in ("FILMS", "PAPER", "FILMS2", "PAPER2", "MODERN", "LUTS", "KF"):      # no stale looks from an earlier build
             for old in (card / name).glob("*"):
-                if old.suffix in (".LK", ".TN", ".LUT", ".MX", ".BIN", ".TXT"):
+                if old.suffix in (".LK", ".TN", ".LUT", ".IIP", ".MX", ".BIN", ".TXT"):
                     old.unlink()
             if (k / name).is_dir():
                 (card / name).mkdir(exist_ok=True)

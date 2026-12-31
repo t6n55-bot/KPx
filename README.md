@@ -94,6 +94,7 @@ Copy the **contents** of a folder to the root of the card.
    - optional `--kf fwdc245b.bin`: the Pentax KF 1.33 update file, for the special looks.
    - optional `--luts "/Applications/Adobe Photoshop 2027"`: your Photoshop folder or its `Presets/3DLUTs` folder,
      for the 3D LUTs.
+   - With a C compiler (`clang` or `gcc`) installed, the Photoshop LUTs take less time per shot in the camera.
    - With Rust (1.88 or newer) installed, three more `modern` looks are built (the web page leaves them stock).
 4. Insert the card, close the door, switch on as usual: the red DebugMode label shows, KPx runs in the
    background and applies the looks. Hold **AF mode + +/-** for the KPx menu; a half-press closes it. Pick a Custom
@@ -140,7 +141,7 @@ the card at once. The bottom third of the screen explains the selected entry. Th
   on a preset selects that Custom Image; the camera switches when the launcher closes; a * in the theme's accent colour marks a
   look that needs 3D LUTs on, a * in the colour of the name a look with an optional 3D LUT. LEFT/RIGHT on a
   preset set its film grain (off, weak or strong, small or large; JPEGs only).
-- **settings**: 3D LUTs, LUT quality (*fast*, *balanced* or *precise*, below), the custom look set (below) and Look in EXIF; under
+- **settings**: the custom look set (below), LUT quality (*balanced* or *precise*, below), 3D LUTs and Look in EXIF; under
   *camera* mods at boot, the DebugMode label and USB; under *menu* auto launch (opens the menu by itself after power-on; off by
   default), the hotkey (AF mode + +/-, or GREEN with AF/AE-L, Fx1, Fx2, Fx3 or MENU) and the theme; at the end the board and a key
   tester.
@@ -170,7 +171,7 @@ stabiliser motors: switch on one at a time, restart, and check. A power cycle wi
 ## Build the looks from your own files
 
 No manufacturer's firmware is provided by this repository. One script builds every set on your computer (a few
-seconds; only Python 3 is needed):
+seconds, with `--luts` up to a few minutes; only Python 3 is needed):
 
 ```
 python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw --out /Volumes/CARD \
@@ -183,6 +184,7 @@ python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw --out /
 | `--sigma` (needed) | a clone of [shaunsingh/sigma-dp2m-cfw](https://github.com/shaunsingh/sigma-dp2m-cfw) (tested with `e15757f` and `9ae4b6e`) | `film`, `films 2`, and most of `modern` |
 | `--kf` | Pentax KF firmware 1.33 update file, from Ricoh | the special looks |
 | `--luts` | your Photoshop folder, or its `Presets/3DLUTs` folder | the `luts` set: ten film LUTs; and the LUTs on Natural, Vibrant and Cross Processing of `film` |
+| a C compiler installed | `clang` or `gcc` | the short time per shot with the Photoshop LUTs too (LUT quality, below); without it they take longer in the camera |
 | Rust 1.88+ installed | `cargo` | three more presets of `modern` (Natural, Bright, Flat); without it they stay stock |
 
 Whether your licence allows converting Photoshop's LUTs for your own camera is for you to check.
@@ -233,7 +235,7 @@ Each look has two layers.
 **Without 3D LUT** (settings tab, entry **3D LUTs** off): the camera's own image processing does the look, an
 approximation of the film. **Shooting is as fast as with the camera's original Custom Images.** The same goes for every look that has
 no 3D LUT, whatever the setting.
-Only film grain, if you switch it on, takes extra time (about 1 s per shot, estimated).
+Only film grain, if you switch it on, takes extra time (about 1 s per shot).
 
 **With 3D LUT** (entry **3D LUTs** on, the default): a small correction table is applied to each still before the JPEG is written, for a
 closer match. It does not affect live view.
@@ -242,15 +244,22 @@ closer match. It does not affect live view.
 
 | Value | Extra time per shot | Colours |
 |---|---|---|
-| fast | the shortest (not timed on a camera yet) | rounded the most; a smooth sky can show faint bands, above all without grain |
-| balanced (the start) | about 2.5 s | rounded a little, not visible in most photos |
+| balanced (the start) | about 0.6 s, with film grain about 1.6 s | very close to the LUT: pale colours, the most common in photos, about 1 level of 255 off on average, strong colours more |
 | precise | about 3 s | exact |
+
+*balanced* lets the camera's image unit do the work; each LUT needs an `.IIP` file for that. The web page and `build_looks.py` put these files
+on the card. A LUT without one (a card with looks built before 1.10, a Photoshop LUT built without a C compiler) gets the slower
+colour table of 1.00: about 1.2 s, with film grain about 2.5 s. For the short times on an older card, build the looks again. The times were measured on one KP.
+*precise* is exact to the card's `.LUT` file, which is itself a coarser copy of the original LUT. The `.IIP` files of Photoshop's LUTs are made from
+Photoshop's own files. Two strong ones therefore look different in the two qualities, and *balanced* is closer to Photoshop: NightFromDay (clearly) and
+Fuji F125 / Kodak 2393 (a little).
 
 Monochrome is tone only and has no LUT. The camera's Filter Effect still sets which colours print dark.
 
 ### Your own `.cube` LUTs
 
 `python3 tools/kplut.py fit your.cube P00.LUT` converts a LUT for preset 0 (Natural); put it in `KPHB/FILMS/`.
+Then `python3 tools/kpunit.py card /Volumes/CARD/KPHB` (needs a C compiler) adds its `.IIP` file, for the short time with LUT quality *balanced*.
 Only share LUTs whose licence allows it.
 
 ## Look sets and strength
@@ -332,7 +341,7 @@ the film and menu additions.
 |------|-----------|
 | `tools/build_looks.py` | Builds every look set from your own files (above). |
 | `tools/kplut.py` | `.cube` → KP 3D LUT. |
-| `tools/kpunit.py` | Experimental, this branch only: the LUTs' files for the camera's image unit (`agent-fast/README.md`). |
+| `tools/kpunit.py` | The LUTs' files for the camera's image unit (`agent-fast/README.md`); `build_looks.py` and the web page use it. `film-units.zip` has the ready files of the film looks and papers. |
 | `agent-fast/` | The faster 3D LUT and grain code of the card's `AGENT.KPH`, and its check. |
 | `card-src/` | Source of the other programs on the card: loader, agent, patcher and apps (GPL-2.0). |
 | `launcher/` | The launcher preview page; `launcher/build.py` copies the launcher's WebAssembly build and the card files it starts with. |

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPx manual</title>
-<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v1.00.">
+<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v1.10.">
 <style>
 :root { --fg: #f2f2f2; --dim: #9a9a9a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; --panel: #141414; }
 html[data-theme="pink"] { --hi: #ff91a4; }
@@ -102,24 +102,24 @@ b.star { color: var(--hi); }
 <div class="wrap">
 <nav class="side">
   <a class="logo" href="../">KP<em>x</em></a>
-  <div class="ver">manual · v1.00 · firmware 1.31 only</div>
+  <div class="ver">manual · v1.10 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
   <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods &amp; Apps in Detail</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Looks Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li><li><a href="#ch15">All Looks at a Glance</a></li></ol>
 </nav>
 <main>
 <header class="top">
   <h1>KP<em>x</em> manual</h1>
-  <p>Mods and film simulations for the Pentax KP. Version 1.00, December 2026.</p>
+  <p>Mods and film simulations for the Pentax KP. Version 1.10, December 2026.</p>
   <div class="dl"><a href="KPx-Manual.pdf" download>PDF (A5)</a><a href="KPx-Manual.epub" download>EPUB</a>
     <a class="ghost" href="../">Install KPx</a></div>
 </header>
 <section id="about" class="chap"><h1>About this manual</h1>
-<p><b>Unofficial community document.</b> This manual describes KPx v1.00, an open-source launcher, mod loader and
+<p><b>Unofficial community document.</b> This manual describes KPx v1.10, an open-source launcher, mod loader and
 set of film simulations for the Pentax KP (<a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>).
 It is not produced, reviewed or endorsed by any camera, film, paper or software maker. It supplements, and does not replace, the
 camera's original operating manual. Using KPx is at your own risk: read <a href="#ch02">Read before you use
 it</a> first.</p>
-<p>Edition: December 2026, for KPx v1.00. Pentax KP with firmware <b>1.31 only</b>.</p>
+<p>Edition: December 2026, for KPx v1.10. Pentax KP with firmware <b>1.31 only</b>.</p>
 <div class="note">
 <p class="nt">KPx MAY HAVE CHANGED SINCE THIS MANUAL WAS WRITTEN</p>
 <ul>
@@ -270,7 +270,7 @@ looks of the Pentax KF.</td></tr>
 <li>Download the firmware zips you want from Ricoh's support pages (links on the KPx page). Do not unpack them.</li>
 <li>Drag them onto the <b>Drop files here</b> box (or click it and pick them). A filled dot ● marks each part that
 is found.</li>
-<li>Click <b>Build</b>, wait a few seconds, then <b>Download</b>. You get <i>kp-card.zip</i>.</li>
+<li>Click <b>Build</b>, wait a few seconds (with Photoshop's LUTs up to a few minutes), then <b>Download</b>. You get <i>kp-card.zip</i>.</li>
 </ol>
 <div class="note">
 <p class="nt">NOTES</p>
@@ -388,7 +388,7 @@ needed. In the KPx folder run:</p>
 <pre>python3 tools/build_looks.py --kp fwdc232b.bin --sigma ../sigma-dp2m-cfw \
     --out /Volumes/CARD --kf fwdc245b.bin \
     --luts "/Applications/Adobe Photoshop 2027"</pre>
-<p>It takes a few seconds and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
+<p>It takes a few seconds, with <code>--luts</code> up to a few minutes, and writes the look sets into <i>KPHB</i> on the card given by <code>--out</code>. Copy the
 card files of <i>2-install</i> first (<a href="#ch03-setup">Putting KPx on the card</a>).</p>
 <table><thead><tr><th>Option</th><th>What you supply</th><th>What it gives</th></tr></thead>
 <tr><td><code>--kp</code> (needed)</td><td>The Pentax KP firmware 1.31 update file, from Ricoh</td><td>The camera's own
@@ -399,6 +399,8 @@ looks, the base of every set</td></tr>
 (<i>pntx special</i>)</td></tr>
 <tr><td><code>--luts</code></td><td>Your Photoshop folder, or its <i>Presets/3DLUTs</i> folder</td><td>The <i>luts</i>
 set: ten film LUTs; and the LUTs on Natural, Vibrant and Cross Processing of <i>film</i></td></tr>
+<tr><td>A C compiler installed</td><td><code>clang</code> or <code>gcc</code></td><td>The short time per shot with the Photoshop
+LUTs too (<a href="#ch06-quality">LUT quality</a>). Without it they take longer in the camera.</td></tr>
 <tr><td>Rust 1.88 or newer installed</td><td><code>cargo</code></td><td>Three more presets of <i>modern</i> (Natural,
 Bright, Flat). Without it they stay stock, as on the web page.</td></tr>
 </table>
@@ -451,7 +453,7 @@ button. Switching off works too.</td></tr>
 
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v1.00 fw 1.31</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v1.10 fw 1.31</span></p>
 <p class="s-tabs"><span>01 looks</span><span>02 settings</span><span class="s-on">03 mods</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
@@ -553,7 +555,7 @@ is printed on (<a href="#ch06-paper">below</a>). Only for the colour negatives o
 <p>Below them the tab lists the twelve Custom Image presets and the look each one carries;
 <span class="b">OK</span> on one selects it; the camera switches when the launcher closes. <span class="b arrow" title="LEFT">◀</span>
 <span class="b arrow" title="RIGHT">▶</span> on one set its film grain (<a href="#ch07">Custom Image Presets</a>).</p>
-<p>The other look settings, <i>3D LUTs</i>, <i>LUT quality</i>, <i>Custom look set</i> and <i>Look in EXIF</i>, are at the top of
+<p>The other look settings, <i>Custom look set</i>, <i>LUT quality</i>, <i>3D LUTs</i> and <i>Look in EXIF</i>, are at the top of
 the <a href="#ch10-entries">settings tab</a>.</p>
 
 <h2 id="ch06-change">Changing the look set or strength</h2>
@@ -633,27 +635,29 @@ camera's own image processing, at no extra shooting time. It is an approximation
 still before the JPEG is written, for a closer match.</p>
 <table><thead><tr><th></th><th>3D LUTs off</th><th>3D LUTs on (default)</th></tr></thead>
 <tr><td>Colour</td><td>The camera's approximation</td><td>A closer film match</td></tr>
-<tr><td>Time per shot</td><td>As stock</td><td>Looks with a 3D LUT: about 2.5 s more per still (<i>balanced</i>). Looks without one: as stock</td></tr>
+<tr><td>Time per shot</td><td>As stock</td><td>Looks with a 3D LUT: about 0.6 s more per still (<i>balanced</i>). Looks without one: as stock</td></tr>
 <tr><td>Live view</td><td>Base layer</td><td>Base layer (the LUT does not affect live view)</td></tr>
 <tr><td>Looks that are LUT only</td><td>The camera's own look</td><td>The LUT look</td></tr>
 </table>
 <p>In the presets list a <b class="star">*</b> in the accent colour, in front of the name, marks a look that needs <i>3D LUTs</i> on. With LUTs off such a preset shows the
 camera's own look, and the list says <i>stock (luts off)</i>. A <span class="opt">*</span> in the colour of the name marks a look with an optional 3D LUT: it also works without.</p>
-<p>Film grain is a step of its own. If a preset has grain on, each shot takes longer even without a 3D LUT: about 1 s,
-estimated.</p>
+<p>Film grain is a step of its own. If a preset has grain on, each shot takes longer even without a 3D LUT: about 1 s.</p>
 
 <h2 id="ch06-quality">LUT quality</h2>
 <p><i>settings › LUT quality</i> works from the next shot, and only with <i>3D LUTs</i> on and a look that has a 3D LUT. The entry is
 dimmed when it has no effect.</p>
 <table><thead><tr><th>Value</th><th>Extra time per shot</th><th>Colours</th></tr></thead>
-<tr><td>fast</td><td>The shortest; not timed on a camera yet</td><td>Rounded the most. A smooth sky can show faint bands,
-above all without grain.</td></tr>
-<tr><td>balanced (the start)</td><td>About 2.5 s</td><td>Rounded a little, not visible in most photos.</td></tr>
+<tr><td>balanced (the start)</td><td>About 0.6 s, with film grain about 1.6 s</td><td>Very close to the LUT. Pale colours, the most common in photos,
+are off by about 1 level of 255 on average, strong colours by more.</td></tr>
 <tr><td>precise</td><td>About 3 s</td><td>Exact.</td></tr>
 </table>
-<p>Colours the camera has worked out once are kept in memory and read from there. <i>fast</i> uses 4 MB for them,
-<i>balanced</i> 16 MB and <i>precise</i> 64 MB. The first shot after a change of look can take a little longer. The choice
-is kept on the card (<i>KPHB/LUTSIZE.CFG</i>).</p>
+<p>With <i>balanced</i> the camera's image unit, a part of its picture processor, puts the LUT on the photo. Each LUT needs a file for that
+(<i>Pnn.IIP</i>), which the web page and the command-line build put on the card. A LUT without one gets a slower colour table: about 1.2 s, with
+film grain about 2.5 s. So <b>looks built before KPx 1.10 need to be built again</b> for the short times. <i>precise</i> works every colour
+out exactly and keeps it in a table of 64 MB. The times were measured on one KP. The choice is kept on the card
+(<i>KPHB/LUTSIZE.CFG</i>); a card set to <i>fast</i>, a choice of KPx 1.00, uses <i>balanced</i>.</p>
+<p>Two of the Photoshop LUTs look different in the two qualities: NightFromDay clearly, Fuji F125 / Kodak 2393 a little. Here
+<i>balanced</i> is closer to Photoshop, because <i>precise</i> follows the card's <i>.LUT</i> file, a coarser copy of the original.</p>
 <div class="note">
 <p class="nt">TIPS</p>
 <ul>
@@ -1030,16 +1034,16 @@ href="#ch13-apps">More Apps &amp; Tools</a>). Without them the entry says <i>fai
 restart) and <i>DebugMode label</i> are on the settings tab: see <a
 href="#ch10">Settings &amp; USB</a>.</p>
 </section><section id="ch10" class="chap"><h1><span class="tab">MODS</span>Settings &amp; USB</h1>
-<p class="lead">The settings tab holds the settings for 3D LUTs, your own look set, the camera (mods at boot, USB) and the launcher itself. Every change is saved at once.</p>
+<p class="lead">The settings tab holds the settings for your own look set, 3D LUTs, the camera (mods at boot, USB) and the launcher itself. Every change is saved at once.</p>
 
 <h2 id="ch10-entries">The settings tab</h2>
 <table><thead><tr><th>Entry</th><th>Values</th><th>What it does</th></tr></thead>
-<tr><td>3D LUTs</td><td>on / off (on)</td><td>Apply advanced 3D LUT film grading to JPEGs; adds about 2.5 s of processing
-time per shot (<i>balanced</i>). Not supported by all looks; those without a 3D LUT stay as fast as the camera's original Custom Images. Works at once.</td></tr>
-<tr><td>LUT quality</td><td>fast, balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
-long you wait after a shot (<a href="#ch06-quality">LUT quality</a>). From the next shot. Only with <i>3D LUTs</i> on and a look that has a 3D LUT.</td></tr>
 <tr><td>Custom look set</td><td>OK: edit</td><td>Choose a look for each Custom Image preset, for the look set <i>custom</i>
 (<a href="#ch06-custom">Your own look set</a>).</td></tr>
+<tr><td>LUT quality</td><td>balanced, precise (balanced)</td><td>How exactly the 3D LUT's colours are kept, and how
+long you wait after a shot (<a href="#ch06-quality">LUT quality</a>). <i>balanced</i> adds about 0.6 s, <i>precise</i> about 3 s. From the next shot. Only with <i>3D LUTs</i> on and a look that has a 3D LUT.</td></tr>
+<tr><td>3D LUTs</td><td>on / off (on)</td><td>Apply advanced 3D LUT film grading to JPEGs; how long it takes depends on
+<i>LUT quality</i>. Not supported by all looks; those without a 3D LUT stay as fast as the camera's original Custom Images. Works at once.</td></tr>
 <tr><td>Look in EXIF</td><td>on / off (on)</td><td>Writes film, strength, look set and grain into each JPEG's Artist field, or
 into Copyright if Artist holds your name. If both are yours, nothing is written. A print paper other than the film's default is named too:
 <i>Portra 400/Crystal</i> (shortened if there is no room). Grain is the code of the presets list: <i>ws</i>, <i>wl</i>,
@@ -1371,8 +1375,8 @@ again with the zip dropped on the web page, and copy the new <i>2-install</i>.</
 <tr><td>The web page says "not the unmodified KP 1.31 or KF 1.33 file".</td><td>Download the zip again from Ricoh's
 support page, for the right camera and version.</td></tr>
 <tr><td>3D LUTs: "x of y LUTs found".</td><td>Drop the whole <i>3DLUTs</i> folder, not single files.</td></tr>
-<tr><td>Each shot takes 2.5 to 3 s longer.</td><td>That is the 3D LUT pass. Set <i>settings › LUT quality</i> to <i>fast</i>, or
-switch <i>3D LUTs</i> off. Film grain adds time too: for full speed switch it off as well.</td></tr>
+<tr><td>Each shot takes 1 to 3 s longer.</td><td>That is the 3D LUT pass. Set <i>settings › LUT quality</i> to <i>balanced</i>: about 0.6 s. If
+it still takes longer, the looks were built before KPx 1.10: build them again. Or switch <i>3D LUTs</i> off. Film grain adds time too: for full speed switch it off as well.</td></tr>
 <tr><td>A mod does not work.</td><td>Switch <i>settings › Mods at boot</i> on and restart the camera.</td></tr>
 <tr><td>The camera behaves oddly after switching on a mod.</td><td>Switch the mod off in the launcher, or start once
 without the card: the camera is stock.</td></tr>
@@ -1539,13 +1543,14 @@ sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
 <i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>PAPER2.CFG</i>, <i>LUTSIZE.CFG</i>, <i>CUSTOM.CFG</i>, <i>GRAIN.CFG</i>,
 <i>EXIF.OFF</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
 mods at boot off, auto launch on, the hotkey, print papers, LUT quality, your own look set, film grain, Look in EXIF off. Written by the launcher.</td></tr>
+<tr><td><i>KPHB/UNIT.TXT</i></td><td>A line for each photo with a 3D LUT in <i>balanced</i>: how it was done and the time. It can be deleted.</td></tr>
 <tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
 <tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>
 </table>
 
 <h2 id="ch14-still-open">Known limits</h2>
 <ul>
-<li>The 3D LUT pass takes about 2.5 s per still (<i>precise</i>: about 3 s). Looks without a 3D LUT and without grain take no extra time. <i>LUT quality: fast</i> has not been timed on a camera yet.</li>
+<li>The 3D LUT pass takes about 0.6 s per still, with film grain about 1.6 s (<i>precise</i>: about 3 s). Looks without a 3D LUT and without grain take no extra time.</li>
 <li>A comparison of each look with its film on the same scenes is still to come.</li>
 <li>Most camera mods are not yet tried on a camera.</li>
 </ul>
