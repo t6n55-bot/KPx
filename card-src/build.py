@@ -2,6 +2,7 @@
 """Build the programs of the KPx card (loader, agent, patcher, apps) with clang and ld.lld (ARMv7-A, Cortex-A9).
 
     python3 card-src/build.py            writes card-src/out/ (names as on the card)
+    python3 card-src/build.py lvtime     only this program (or several)
     python3 card-src/build.py --check    also compares them with 2-install/KPHB of web/kp-card.zip
 
 From sinu0/pentax-kp-fw (GPL-2.0), changed for KPx in December 2026. The launcher (MENU.KPH) has its own: launcher/src/build.py.
@@ -16,7 +17,7 @@ DIR = Path(__file__).resolve().parent
 KPHB_MAGIC = 0x4248504B
 KPHB_API_VER = 2
 # One fixed address per app: the A9 I-cache is not invalidated between apps, so a slot never changes code in a boot
-SLOTS = {"agent": 0x48D00000, "patcher": 0x48C00000, "usbconn": 0x48E00000, "afhv": 0x49600000, "astro3": 0x49700000, "astroproc": 0x49900000, "finefocus": 0x49300000, "focstack": 0x49B00000, "fxhold": 0x49400000, "gradnd": 0x49800000, "lvhist": 0x48B00000, "lvtrack": 0x49A00000, "mjpeg": 0x49C00000, "staraf": 0x49500000, "starfwhm": 0x49100000, "tonecurve": 0x49200000, "userbox": 0x49000000}  # loader: 0x48F00000
+SLOTS = {"agent": 0x48D00000, "patcher": 0x48C00000, "usbconn": 0x48E00000, "afhv": 0x49600000, "astro3": 0x49700000, "astroproc": 0x49900000, "finefocus": 0x49300000, "focstack": 0x49B00000, "fxhold": 0x49400000, "gradnd": 0x49800000, "lvhist": 0x48B00000, "lvtime": 0x49D00000, "lvtrack": 0x49A00000, "mjpeg": 0x49C00000, "staraf": 0x49500000, "starfwhm": 0x49100000, "tonecurve": 0x49200000, "userbox": 0x49000000}  # loader: 0x48F00000
 
 CFLAGS_COMMON = [
     "--target=armv7a-none-eabi",
@@ -228,16 +229,21 @@ CARD = {
     "astro3": ("APPS/ASTRO3.KPH", 16384, 0), "gradnd": ("APPS/GRADND.KPH", 16384, 0),
     "astroproc": ("APPS/ASTROPRC.KPH", 16384, 0), "lvtrack": ("APPS/LVTRACK.KPH", 16384, 0),
     "focstack": ("APPS/FOCSTACK.KPH", 8192, 0), "mjpeg": ("APPS/MJPEG.KPH", 16384, 0),
-    "finefocus": ("APPS/FINEFOC.KPH", 16384, 0),
+    "finefocus": ("APPS/FINEFOC.KPH", 16384, 0), "lvtime": ("APPS/LVTIME.KPH", 32768, 0),   # not on the card yet
 }
 
 
 def main():
     out = DIR / "out"
     (out / "APPS").mkdir(parents=True, exist_ok=True)
-    build_ram_loader(out=out / "LOADER.BIN")
-    for name, (card, stack, flags) in CARD.items():
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if not only:
+        build_ram_loader(out=out / "LOADER.BIN")
+    for name in only or CARD:
+        card, stack, flags = CARD[name]
         build_app(name, [DIR / f"{name}.c"], SLOTS[name], flags, stack).replace(out / card)
+    if only:
+        return
     # the agent on the card has the faster pixel loops of agent-fast/
     base = DIR.parent / "agent-fast" / "AGENT-base.KPH"
     (out / "AGENT-base.KPH").replace(base)
