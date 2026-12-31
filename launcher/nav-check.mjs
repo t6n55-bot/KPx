@@ -115,7 +115,7 @@ for (let tab = 0; tab < 3; tab++) {
     new Uint8Array(s.memory.buffer, s.sim_io(), 300).set(Buffer.from(K + f + "\0")); return s.sim_get() >= 0;
   };
   const go = (tab, row) => { const s = boot(); for (let i = 0; i < tab; i++) s.sim_key(INFO); while (s.sim_sel() !== row) s.sim_key(DOWN); return s; };
-  for (const [tab, row] of [[0, 0], [0, 1], [0, 2], [1, 1], [1, 10], [1, 11]]) {   // set, strength, paper; quality, hotkey, theme
+  for (const [tab, row] of [[0, 0], [0, 1], [0, 2], [1, 1], [1, 10], [1, 11], [1, 12]]) {   // set, strength, paper; quality, auto close, hotkey, theme
     const s = go(tab, row), was = Uint32Array.from(frame(s)), changed = () => frame(s).some((v, i) => v !== was[i]);
     s.sim_key(OK); assert.ok(!changed(), `OK on tab ${tab}, row ${row}`);
     s.sim_key(row === 1 && !tab ? LEFT : RIGHT); assert.ok(changed(), `LEFT/RIGHT on tab ${tab}, row ${row}`);
@@ -149,3 +149,15 @@ for (let tab = 0; tab < 3; tab++) {
   assert.ok(frame(s).every((v, i) => v === was[i]), "on the page it was on");
 }
 console.log("navigation ok: ring on every tab, front and rear wheel, warning, custom look set, OK and LEFT/RIGHT, reopening, re-select at close");
+{ // auto close: five times round, kept in CLOSE.CFG; without the file (an older card) or with an unknown word 1 min
+  const get = s => { new Uint8Array(s.memory.buffer, s.sim_io(), 300).set(Buffer.from("C:\\KPHB\\CLOSE.CFG\0"));
+    const n = s.sim_get(); return n < 0 ? null : Buffer.from(s.memory.buffer, s.sim_io() + 18, n).toString().trim(); };
+  for (const [file, next] of [[{}, "300"], [{ "C:\\KPHB\\CLOSE.CFG": "soon" }, "300"], [{ "C:\\KPHB\\CLOSE.CFG": "never\r\n" }, "10"]]) {
+    const s = boot(file); s.sim_key(INFO); while (s.sim_sel() !== 10) s.sim_key(DOWN);
+    s.sim_key(RIGHT); assert.equal(get(s), next);
+  }
+  const s = boot(), all = []; s.sim_key(INFO); while (s.sim_sel() !== 10) s.sim_key(DOWN);
+  assert.equal(get(s), null);
+  for (let i = 0; i < 5; i++) { s.sim_key(RIGHT); all.push(get(s)); }
+  assert.deepEqual(all, ["300", "never", "10", "30", "60"]);
+}

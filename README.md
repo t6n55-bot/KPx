@@ -143,7 +143,7 @@ the card at once. The bottom third of the screen explains the selected entry. Th
   preset set its film grain (off, weak or strong, small or large; JPEGs only).
 - **settings**: the custom look set (below), LUT quality (*balanced* or *precise*, below), 3D LUTs and Look in EXIF; under
   *camera* mods at boot, the DebugMode label and USB; under *menu* auto launch (opens the menu by itself after power-on; off by
-  default), the hotkey (AF mode + +/-, or GREEN with AF/AE-L, Fx1, Fx2, Fx3 or MENU) and the theme; at the end the board and a key
+  default), auto close (after 10 s, 30 s, 1 min or 5 min without a button, or never; 1 min by default), the hotkey (AF mode + +/-, or GREEN with AF/AE-L, Fx1, Fx2, Fx3 or MENU) and the theme; at the end the board and a key
   tester.
 - **mods**: apps and camera mods by topic (live view, focus & AF, astro, movie, image, tools). OK starts or stops an
   app; entries tagged *restart* are camera mods, applied at the next start. What drives the focus motor, the stabiliser or the movie

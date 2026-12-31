@@ -214,6 +214,19 @@ function from110(m) {
   const mine = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "preset:Natural")?.looks?.film;
   if (mine?.desc === "\n`Tungsten movie` negative on a cinema print: teal shadows, warm skin, a soft roll-off.\nA `3D LUT` look.")
     mine.desc = originalRow("preset:Natural").looks.film.desc;
+  m.menu = "76ca8a572b48bf49";                   // from110b goes on
+}
+
+/** a file made for the last launcher of KPx 1.10, in place: Auto close is new, below Auto launch */
+function from110b(m) {
+  const settings = m.tabs.find(t => t.id === "settings");
+  if (settings?.rows && !m.tabs.some(t => t.rows?.some(r => r.id === "close"))) {
+    const at = settings.rows.findIndex(r => r.id === "launch");
+    settings.rows.splice(at < 0 ? settings.rows.length : at + 1, 0, copyOf(originalRow("close")));
+  }
+  const about = m.tabs.flatMap(t => t.rows || []).find(r => r.id === "about");
+  if (about) { about.label = about.label.replace(/^KPx v1\.10,/, "KPx v1.11,"); about.desc = about.desc.replace("KPx v1.10.", "KPx v1.11."); }
+  if (m.common.version === "v1.10  fw 1.31") m.common.version = DEFAULT.common.version;
   m.menu = DEFAULT.menu;
 }
 
@@ -244,6 +257,7 @@ function upgrade(m) {
   if (["829c2f54181df3aa", "7adf343260e79d1c", "b0ac537c975f0273", "f3aa896500b7fcc3"].includes(m.menu)) from100c(m);
   if (m.menu === "d5febe12ca0f5802") from100d(m);
   if (m.menu === "04b79306f23c2039") from110(m);
+  if (m.menu === "76ca8a572b48bf49") from110b(m);
   return m;
 }
 

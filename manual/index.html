@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KPx manual</title>
-<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v1.10.">
+<meta name="description" content="KPx: mods and film simulations for the Pentax KP: user's manual for KPx v1.11.">
 <style>
 :root { --fg: #f2f2f2; --dim: #9a9a9a; --bg: #0b0b0b; --hi: #3cf5c8; --line: #2a2a2a; --panel: #141414; }
 html[data-theme="pink"] { --hi: #ff91a4; }
@@ -102,24 +102,24 @@ b.star { color: var(--hi); }
 <div class="wrap">
 <nav class="side">
   <a class="logo" href="../">KP<em>x</em></a>
-  <div class="ver">manual · v1.10 · firmware 1.31 only</div>
+  <div class="ver">manual · v1.11 · firmware 1.31 only</div>
   <button class="menu-btn" type="button">contents</button>
   <ol><li><a href="#about">About this manual</a></li><li><a href="#ch01">Introduction</a></li><li><a href="#ch02">Read Before You Use It</a></li><li><a href="#ch03">Installation</a></li><li><a href="#ch04">Building Looks on Your Computer</a></li><li><a href="#ch05">The KPx Launcher</a></li><li><a href="#ch06">Looks</a></li><li><a href="#ch07">Custom Image Presets</a></li><li><a href="#ch08">Mods &amp; Apps</a></li><li><a href="#ch09">Mods &amp; Apps in Detail</a></li><li><a href="#ch10">Settings &amp; USB</a></li><li><a href="#ch11">Looks Guide</a></li><li><a href="#ch12">Troubleshooting</a></li><li><a href="#ch13">More Apps &amp; Tools (pentax-kp-fw)</a></li><li><a href="#ch14">Appendix</a></li><li><a href="#ch15">All Looks at a Glance</a></li></ol>
 </nav>
 <main>
 <header class="top">
   <h1>KP<em>x</em> manual</h1>
-  <p>Mods and film simulations for the Pentax KP. Version 1.10, December 2026.</p>
+  <p>Mods and film simulations for the Pentax KP. Version 1.11, December 2026.</p>
   <div class="dl"><a href="KPx-Manual.pdf" download>PDF (A5)</a><a href="KPx-Manual.epub" download>EPUB</a>
     <a class="ghost" href="../">Install KPx</a></div>
 </header>
 <section id="about" class="chap"><h1>About this manual</h1>
-<p><b>Unofficial community document.</b> This manual describes KPx v1.10, an open-source launcher, mod loader and
+<p><b>Unofficial community document.</b> This manual describes KPx v1.11, an open-source launcher, mod loader and
 set of film simulations for the Pentax KP (<a href="https://github.com/t6n55-bot/KPx">github.com/t6n55-bot/KPx</a>).
 It is not produced, reviewed or endorsed by any camera, film, paper or software maker. It supplements, and does not replace, the
 camera's original operating manual. Using KPx is at your own risk: read <a href="#ch02">Read before you use
 it</a> first.</p>
-<p>Edition: December 2026, for KPx v1.10. Pentax KP with firmware <b>1.31 only</b>.</p>
+<p>Edition: December 2026, for KPx v1.11. Pentax KP with firmware <b>1.31 only</b>.</p>
 <div class="note">
 <p class="nt">KPx MAY HAVE CHANGED SINCE THIS MANUAL WAS WRITTEN</p>
 <ul>
@@ -453,7 +453,7 @@ button. Switching off works too.</td></tr>
 
 <h2 id="ch05-screen">The screen</h2>
 <div class="screen">
-<p class="s-head"><b>KPx</b> // mods <span class="s-r">v1.10 fw 1.31</span></p>
+<p class="s-head"><b>KPx</b> // mods <span class="s-r">v1.11 fw 1.31</span></p>
 <p class="s-tabs"><span>01 looks</span><span>02 settings</span><span class="s-on">03 mods</span></p>
 <p class="s-entry s-h">live view</p>
 <p class="s-entry">01 ☐ histogram <span class="s-r">on/off</span></p>
@@ -480,7 +480,8 @@ and <span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="R
 <h2 id="ch05-navigation">Navigating the menus</h2>
 <p>The launcher opens where you left it, on the same tab and entry; the first time after power-on, with the tab bar of the looks
 tab selected. With <i>settings › Auto launch</i> on, it also opens by itself a few
-seconds after you switch the camera on (<a href="#ch10-entries">The settings tab</a>).</p>
+seconds after you switch the camera on. After 1 min without a button or wheel it closes by itself; <i>settings › Auto close</i>
+changes the time or turns this off (<a href="#ch10-entries">The settings tab</a>).</p>
 <table><thead><tr><th>Where</th><th>Button</th><th>Does</th></tr></thead>
 <tr><td rowspan="3">Tab bar</td><td><span class="b arrow" title="LEFT">◀</span> <span class="b arrow" title="RIGHT">▶</span></td><td>Change the
 tab</td></tr>
@@ -1059,6 +1060,8 @@ boot</i> on; not confirmed on a camera yet. OK starts a PTP connection now, with
 <tr style="break-after: avoid"><td colspan="3"><b>menu</b></td></tr>
 <tr><td>Auto launch</td><td>on / off (off)</td><td>Open the launcher by itself a few seconds after power-on, instead of
 holding the hotkey. Close it with a half-press as usual. Takes effect at the next start.</td></tr>
+<tr><td>Auto close</td><td>10 s, 30 s, 1 min, 5 min, never (1 min)</td><td>Close the launcher by itself, as with MENU, when no button or
+wheel was used for this long. Works at once.</td></tr>
 <tr><td>Hotkey</td><td>af mode + +/-, green+af/ae-l, green+fx1, green+fx2, green+fx3, green+menu (af mode + +/-)</td><td>The
 buttons held to open the launcher. Works at once. <span class="b">GREEN</span> resets the exposure in Hyper P and M.
 Fx2 (ERASE) and MENU also close the launcher, and the camera's own reaction to the button (its menu, say) may show
@@ -1540,9 +1543,9 @@ your own risk; KPx never does this.</li>
 <tr><td><i>KPHB/MODERN/</i>, <i>KF/</i>, <i>LUTS/</i></td><td>The <i>modern</i>, <i>pntx special</i> and <i>luts</i>
 sets, if built. Each has a <i>FILMS.TXT</i> list of its looks.</td></tr>
 <tr><td><i>KPHB/THEME.CFG</i>, <i>STYLE.CFG</i>, <i>LUT.OFF</i>, <i>MODS.INI</i>, <i>MODS.OFF</i>,
-<i>AUTO.ON</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>PAPER2.CFG</i>, <i>LUTSIZE.CFG</i>, <i>CUSTOM.CFG</i>, <i>GRAIN.CFG</i>,
+<i>AUTO.ON</i>, <i>CLOSE.CFG</i>, <i>HOTKEY.CFG</i>, <i>PAPER.CFG</i>, <i>PAPER2.CFG</i>, <i>LUTSIZE.CFG</i>, <i>CUSTOM.CFG</i>, <i>GRAIN.CFG</i>,
 <i>EXIF.OFF</i></td><td>Your launcher settings: theme, look set and strength, 3D LUTs off, mods,
-mods at boot off, auto launch on, the hotkey, print papers, LUT quality, your own look set, film grain, Look in EXIF off. Written by the launcher.</td></tr>
+mods at boot off, auto launch on, auto close, the hotkey, print papers, LUT quality, your own look set, film grain, Look in EXIF off. Written by the launcher.</td></tr>
 <tr><td><i>KPHB/UNIT.TXT</i></td><td>A line for each photo with a 3D LUT in <i>balanced</i>: how it was done and the time. It can be deleted.</td></tr>
 <tr><td><i>KPHB/CRASH.TXT</i></td><td>Only after an error: the error record.</td></tr>
 <tr><td><i>DCIM/</i></td><td>Your photos, as always.</td></tr>

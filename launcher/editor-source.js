@@ -51,7 +51,7 @@ function editorSource(model, DEF, SOURCES, Source) {
   const mods = p.tables.find(t => t.name === "MODS"), modKeys = mods?.rows.map(r => r.key.value) || [];
   const settingName = { lookset: ['setting(y, "Look set",', '"Look set"'], strength: ['setting(y, "Strength",', '"Strength"'],
     luts: ['setting(y, "3D LUTs",', '"3D LUTs"'], customset: ['setting(y, "Custom look set",', '"Custom look set"'], lutsize: ['setting(y, "LUT quality",', '"LUT quality"'], paper: ['setting(y, "Print paper",', '"Print paper"'], theme: ['setting(y, "Theme",', '"Theme"'], boot: ['setting(y, "Mods at boot",', '"Mods at boot"'],
-    launch: ['setting(y, "Auto launch",', '"Auto launch"'], exif: ['setting(y, "Look in EXIF",', '"Look in EXIF"'], hotkey: ['setting(y, "Hotkey",', '"Hotkey"'], usb: ['setting(y, "USB",', '"USB"'],
+    launch: ['setting(y, "Auto launch",', '"Auto launch"'], close: ['setting(y, "Auto close",', '"Auto close"'], exif: ['setting(y, "Look in EXIF",', '"Look in EXIF"'], hotkey: ['setting(y, "Hotkey",', '"Hotkey"'], usb: ['setting(y, "USB",', '"USB"'],
     label: ['setting(y, "DebugMode label",', '"DebugMode label"'], keys: ['slant(100, y, "Key tester",', '"Key tester"'],
     about: ['slant(100, y, "KPx v" KPX_VERSION ", board, uptime",', '"KPx v" KPX_VERSION ", board, uptime"'] };
   const values = (row, def) => {
@@ -62,6 +62,7 @@ function editorSource(model, DEF, SOURCES, Source) {
       else if (row.id === "customset") patch('"Custom look set", "edit"', '"edit"', enc(v));
       else if (row.id === "lutsize") item("LUTSIZE_LABEL", i, v);
       else if (row.id === "hotkey") item("HK_NAME", i, v);
+      else if (row.id === "close") item("CL_NAME", i, v);
       else if (row.id === "usb") patch('mod_on[MOD_USB] ? "stock" : "debug"', i ? '"stock"' : '"debug"', enc(v));
       else left.push(`${row.id}, value ${i + 1}`);
     });

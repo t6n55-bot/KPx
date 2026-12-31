@@ -17,7 +17,8 @@
  *   experimental: what moves the focus / AF / SR hardware or is untested: tab=experimental apps (and bg=0 apps
  *                 without a tab=), the AF, astro tracking, bitrate and time limit mods.
  *   settings:     menu theme (KPHB\THEME.CFG, no file = electric mint), mods at boot (KPHB\MODS.OFF = off), auto
- *                 launch (KPHB\AUTO.ON = on: the menu opens by itself after power-on; no file = off), the
+ *                 launch (KPHB\AUTO.ON = on: the menu opens by itself after power-on; no file = off), auto
+ *                 close (KPHB\CLOSE.CFG, no file = after 1 min without a key), the hotkey (KPHB\HOTKEY.CFG), the
  *                 DebugMode label (on/off = debug_banner), USB as stock, tab=settings apps.
  *   about:        in italic: the film per Custom Image style (OK selects that Custom Image), board version, uptime, a key tester.
  *   crash:        only while C:\KPHB\CRASH.TXT (the agent's exception catcher) has a record; OK deletes it. When the
@@ -275,7 +276,7 @@ static int slant(int x, int y, const char *s, uint32_t c, int sc) { return glyph
 /* The header's KPx (the launcher's name): heavy geometric letters, italic, the x's down stroke with an inline stripe.
  * Runs per row (count, then start/length pairs), made by logo/kpx.py. The former KPX+ is kept in logo/kpxplus.h. */
 #include "logo/kpx.h"
-#define KPX_VERSION "1.10"
+#define KPX_VERSION "1.11"
 static int logo(int x, int y, uint32_t c) {
     const uint8_t *q = LOGO_RUNS;
     for (int r = 0; r < LOGO_H; r++)
@@ -1408,20 +1409,22 @@ static const char *const HK_NAME[N_HK] = {"af mode + +/-", "green+af/ae-l", "gre
 static const char *const HK_LONG[N_HK] = {"AF mode + Fx3 (+/-)", "GREEN + AF/AE-L", "GREEN + Fx1 (RAW)",
                                           "GREEN + Fx2 (ERASE)", "GREEN + Fx3 (+/-)", "GREEN + MENU"};
 static int hotkey = HK_AFMODEEV;
-static void load_hotkey(void) {
+/* the one word in a small settings file as its place in words[]; no file or an unknown word = def */
+static int cfg_word(const char *path, const char *const *words, int n_words, int def) {
     char b[16];
     uint32_t h = 0, size = 0, n = 0;
-    hotkey = HK_AFMODEEV;
-    if (!api->file_open(HOTKEY_CFG, KPHB_O_RDONLY, &h)) return;
+    if (!api->file_open(path, KPHB_O_RDONLY, &h)) return def;
     api->file_size(h, &size);
     if (size >= sizeof(b)) size = sizeof(b) - 1u;
     if (!api->file_read(h, b, size)) size = 0;
     api->file_close(h);
     b[size] = 0;
     while (b[n] > ' ') n++;
-    for (int i = 0; i < N_HK; i++)
-        if (n && str_eq_n(b, HK_CFG[i], n) && !HK_CFG[i][n]) hotkey = i;
+    for (int i = 0; i < n_words; i++)
+        if (n && str_eq_n(b, words[i], n) && !words[i][n]) return i;
+    return def;
 }
+static void load_hotkey(void) { hotkey = cfg_word(HOTKEY_CFG, HK_CFG, N_HK, HK_AFMODEEV); }
 static int set_hotkey(int i) {
     char cfg[16];
     put_s(put_s(cfg, HK_CFG[i]), "\r\n");
@@ -1430,6 +1433,25 @@ static int set_hotkey(int i) {
     api->printf("[MENU] hotkey %s (%d)\n", HK_CFG[i], ok);
     return ok;
 }
+
+/* Auto close, chosen in settings (KPHB\CLOSE.CFG: 10, 30, 60, 300 = seconds, or never; no file, so older cards too, or
+ * an unknown word = 60): the menu closes by itself, as with MENU, when no key or wheel was used for that long. */
+#define CLOSE_CFG "C:\\KPHB\\CLOSE.CFG"
+enum { CL_10S, CL_30S, CL_1MIN, CL_5MIN, CL_NEVER, N_CL };
+static const char *const CL_CFG[N_CL] = {"10", "30", "60", "300", "never"};
+static const char *const CL_NAME[N_CL] = {"10 s", "30 s", "1 min", "5 min", "never"};
+static const uint32_t CL_MS[N_CL] = {10000u, 30000u, 60000u, 300000u, 0};
+static int auto_close = CL_1MIN;
+static void load_close(void) { auto_close = cfg_word(CLOSE_CFG, CL_CFG, N_CL, CL_1MIN); }
+static int set_close(int i) {
+    char cfg[16];
+    put_s(put_s(cfg, CL_CFG[i]), "\r\n");
+    int ok = write_file(CLOSE_CFG, cfg);
+    if (ok) auto_close = i;
+    api->printf("[MENU] auto close %s (%d)\n", CL_CFG[i], ok);
+    return ok;
+}
+
 /* the chosen hotkey is held (GREEN + AF/AE-L: also the AF mode buttons, as before) */
 static int hotkey_second(void);
 static int hotkey_down(void) {
@@ -1587,7 +1609,7 @@ static void check_box(int y, int on, uint32_t c) {
 }
 
 /* --- the rows of the list tabs (built at each open: build_rows) --- */
-enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_LUTSIZE, R_PAPER, R_THEME, R_MASTER, R_AUTO, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_CUSTOM, R_BACK, R_CUST, R_PICK, R_FILM, R_BOARD, R_KEYS, R_HEAD };
+enum { R_APP, R_MOD, R_LOOKSET, R_STRENGTH, R_LUT, R_LUTSIZE, R_PAPER, R_THEME, R_MASTER, R_AUTO, R_CLOSE, R_HOTKEY, R_DEBUG, R_USB, R_EXIF, R_CUSTOM, R_BACK, R_CUST, R_PICK, R_FILM, R_BOARD, R_KEYS, R_HEAD };
 typedef struct { uint8_t kind, idx; } row_t;
 #define MAX_ROWS 72
 static row_t rows[TAB_CRASH][MAX_ROWS];   /* the list tabs: all but crash */
@@ -1640,6 +1662,7 @@ static void build_rows(void) {
         if (MOD_CAT[m] == CAT_SETTINGS && m != MOD_USB) add_row(TAB_SETTINGS, R_MOD, m);
     add_row(TAB_SETTINGS, R_HEAD, HEAD_MENU);
     add_row(TAB_SETTINGS, R_AUTO, 0);
+    add_row(TAB_SETTINGS, R_CLOSE, 0);
     add_row(TAB_SETTINGS, R_HOTKEY, 0);
     add_row(TAB_SETTINGS, R_THEME, 0);
     add_row(TAB_SETTINGS, R_HEAD, HEAD_BOARD);
@@ -1945,6 +1968,9 @@ static int row_help(const row_t *rw, int max) {
     case R_AUTO:
         put_s(line, "Open this menu by itself after power-on. Half-press, menu, etc. closes it as usual.");
         break;
+    case R_CLOSE:
+        put_s(line, "Close this menu by itself when no button or wheel was used for this long.");
+        break;
     case R_HOTKEY:
         put_s(put_s(put_s(line, "The buttons held to open this menu: \nAF mode + Fx3 (+/-) recommended as it does not mess with other camera settings.\n"), HK_LONG[hotkey]), ". Works at once.");
         break;
@@ -2088,6 +2114,7 @@ static void draw_rows(int tab, int sel) {
             check_box(y, auto_on, auto_on ? c : off);
             setting(y, "Auto launch", auto_on ? "on" : "off", auto_on ? c : off);
             break;
+        case R_CLOSE: setting(y, "Auto close", CL_NAME[auto_close], c); break;
         case R_HOTKEY: setting(y, "Hotkey", HK_NAME[hotkey], c); break;
         case R_USB:
             setting(y, "USB", mod_on[MOD_USB] ? "stock" : "debug", c);
@@ -2399,6 +2426,10 @@ static int row_key(const row_t *rw, int ok, int dir) {
         if (dir) say(set_hotkey((hotkey + dir + N_HK) % N_HK), "could not write HOTKEY.CFG: card locked?");
         return 0;
     }
+    case R_CLOSE: {
+        if (dir) say(set_close((auto_close + dir + N_CL) % N_CL), "could not write CLOSE.CFG: card locked?");
+        return 0;
+    }
     case R_AUTO: {
         int want = ok ? !auto_on : dir > 0;
         if (want != auto_on) say(set_auto(want), "could not write AUTO.ON: card locked?");
@@ -2440,6 +2471,7 @@ static void menu_load(int tab) {
     warn_open = 0;
     auto_on = (uint8_t)file_exists(AUTO_ON_PATH);
     load_hotkey();
+    load_close();
     lut_on = (uint8_t)!file_exists(LUT_OFF_PATH);
     load_grain();
     load_lutsize();
@@ -2610,7 +2642,13 @@ static void menu_session(int want) {
     wait_release();
     wheel_t wheel[2];   /* front, rear */
     for (uint32_t i = 0; i < 2u; i++) wheel_start(&wheel[i], wheel_raw(WHEEL_FRONT + i), api->ticks_ms());
+    uint32_t used = api->ticks_ms();   /* the last key or wheel click */
     for (;;) {
+        if (any_key()) used = api->ticks_ms();
+        else if (CL_MS[auto_close] && api->ticks_ms() - used >= CL_MS[auto_close]) {
+            api->printf("[MENU] not used: closes\n");
+            break;
+        }
         /* MENU, ERASE, PLAY or a half-press of the shutter close the menu */
         if (api->key_is_down(KPHB_KEY_MENU) || api->key_is_down(KPHB_KEY_ERASE) || api->key_is_down(KPHB_KEY_DISP) ||
             api->key_is_down(KPHB_KEY_SWS)) break;
@@ -2620,7 +2658,7 @@ static void menu_session(int want) {
             log_at("LCD went off: menu closed\r\n");
             break;
         }
-        int dirty = 0;
+        int dirty = 0, acted = 0;
         if (live_state(tab, sel) != info) {
             info = live_state(tab, sel);
             dirty = 1;
@@ -2634,7 +2672,7 @@ static void menu_session(int want) {
                 continue;
             }
             if (down && !prev[k]) {
-                dirty = 1;
+                dirty = acted = 1;
                 if (menu_key(k, &tab, &sel)) {   /* an app ran full screen: its last key and clicks are not ours */
                     down = 0;
                     for (uint32_t i = 0; i < 2u; i++) wheel_start(&wheel[i], wheel_raw(WHEEL_FRONT + i), api->ticks_ms());
@@ -2646,9 +2684,10 @@ static void menu_session(int want) {
             int n = wheel_step(&wheel[i], wheel_raw(WHEEL_FRONT + i), api->ticks_ms());
             if (!n || bsod) continue;   /* the blue screen waits for a key */
             wheel_keys(i == 1u, n, &tab, &sel);
-            dirty = 1;
+            dirty = acted = 1;
         }
         if (dirty) draw(tab, sel);
+        if (acted) used = api->ticks_ms();   /* not before: an app may have run full screen for a while */
         keep_osd();
         api->sleep_ms(4);   /* a stock change shows for at most about one frame */
     }

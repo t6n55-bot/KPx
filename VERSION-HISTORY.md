@@ -3,8 +3,10 @@
 What changed in each version, newest first. All versions are for Pentax KP firmware **1.31** only. The card files of the
 newest version can be built on the [KPx web page](https://t6n55-bot.github.io/KPx/). 
 
-## Next version (not released)
+## 1.11 (31 December 2026)
 
+- New setting **Auto close** (settings, under *menu*): the launcher closes by itself when no button or wheel was used for 10 s, 30 s, 1 min or
+  5 min, or *never*. It starts at 1 min, also on cards set up before.
 - Fixed: after another print paper was chosen, a look lost its star and the note *With a 3D LUT* in the launcher (the 3D LUT itself was
   kept). On a card where that has happened they are back when the looks are built again or that film's paper is changed again.
 - Fixed: Kodak 5218 is Vision2 500T, not Vision3. Natural in *film* now has the description of its own film.

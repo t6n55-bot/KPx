@@ -113,7 +113,7 @@ const DEFAULT = {
  ],
  "format": "kpx-menu-texts",
  "version": 1,
- "menu": "76ca8a572b48bf49",
+ "menu": "75e4f3a5dc01650f",
  "layout": {
   "tabSize": 2,
   "sectionSize": 2,
@@ -724,6 +724,23 @@ const DEFAULT = {
      }
     },
     {
+     "id": "close",
+     "type": "entry",
+     "kind": "setting",
+     "label": "Auto close",
+     "desc": "Close this menu by itself when no button or wheel was used for this long.",
+     "value": {
+      "options": [
+       "10 s",
+       "30 s",
+       "1 min",
+       "5 min",
+       "never"
+      ],
+      "show": 2
+     }
+    },
+    {
      "id": "hotkey",
      "type": "entry",
      "kind": "setting",
@@ -768,8 +785,8 @@ const DEFAULT = {
      "id": "about",
      "type": "entry",
      "kind": "setting",
-     "label": "KPx v1.10, board, uptime",
-     "desc": "KPx v1.10. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
+     "label": "KPx v1.11, board, uptime",
+     "desc": "KPx v1.11. Board version 0x{board}, up for {uptime} s. Looks: {set} {strength} %.",
      "slant": true
     },
     {
@@ -1063,7 +1080,7 @@ const DEFAULT = {
   }
  ],
  "common": {
-  "version": "v1.10  fw 1.31",
+  "version": "v1.11  fw 1.31",
   "hint": "left/right: switch   down: select entry",
   "on": "on",
   "off": "off",
