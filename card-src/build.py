@@ -17,7 +17,7 @@ DIR = Path(__file__).resolve().parent
 KPHB_MAGIC = 0x4248504B
 KPHB_API_VER = 2
 # One fixed address per app: the A9 I-cache is not invalidated between apps, so a slot never changes code in a boot
-SLOTS = {"agent": 0x48D00000, "patcher": 0x48C00000, "usbconn": 0x48E00000, "afhv": 0x49600000, "astro3": 0x49700000, "astroproc": 0x49900000, "finefocus": 0x49300000, "focstack": 0x49B00000, "fxhold": 0x49400000, "gradnd": 0x49800000, "lvhist": 0x48B00000, "lvtime": 0x49D00000, "lvtrack": 0x49A00000, "mjpeg": 0x49C00000, "staraf": 0x49500000, "starfwhm": 0x49100000, "tonecurve": 0x49200000, "userbox": 0x49000000}  # loader: 0x48F00000
+SLOTS = {"agent": 0x48D00000, "patcher": 0x48C00000, "usbconn": 0x48E00000, "afhv": 0x49600000, "astro3": 0x49700000, "astroproc": 0x49900000, "finefocus": 0x49300000, "focstack": 0x49B00000, "fxhold": 0x49400000, "gradnd": 0x49800000, "lvhist": 0x48B00000, "lvtime": 0x49D00000, "lvlook": 0x49E00000, "lvtrack": 0x49A00000, "mjpeg": 0x49C00000, "staraf": 0x49500000, "starfwhm": 0x49100000, "tonecurve": 0x49200000, "userbox": 0x49000000}  # loader: 0x48F00000
 
 CFLAGS_COMMON = [
     "--target=armv7a-none-eabi",
@@ -230,6 +230,7 @@ CARD = {
     "astroproc": ("APPS/ASTROPRC.KPH", 16384, 0), "lvtrack": ("APPS/LVTRACK.KPH", 16384, 0),
     "focstack": ("APPS/FOCSTACK.KPH", 8192, 0), "mjpeg": ("APPS/MJPEG.KPH", 16384, 0),
     "finefocus": ("APPS/FINEFOC.KPH", 16384, 0), "lvtime": ("APPS/LVTIME.KPH", 32768, 0),   # not on the card yet
+    "lvlook": ("APPS/LVLOOK.KPH", 16384, 0),   # nor this
 }
 
 

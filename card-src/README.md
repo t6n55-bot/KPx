@@ -19,6 +19,7 @@ With Homebrew clang 23.1.7 every program comes out byte for byte as on the card;
 | `agent.c`, `kplut.h`, `kpgrain.h`, `kpx_exif.h` | `AGENT.KPH`: looks, 3D LUTs, grain, USB; `../agent-fast/` adds its faster pixel loops |
 | `patcher.c` | `PATCHER.KPH`: the mods |
 | `lvtime.c`, `check_lvtime.py` | a test, not on the card: see below |
+| `lvlook.c`, `check_lvlook.py` | the next test, not on the card: see below |
 | the other `.c` files | the apps in `APPS/` |
 | `kphb_api.h`, `kpx_theme.h`, `font8x16.h` | shared by all |
 
@@ -39,7 +40,7 @@ The Custom Image part works there.
   the last user leaves. The live view's resizing (`FrontResizePipeService`) takes the unit when the stream starts and keeps it between frames.
 - **Sharing does not help:** the unit has two slots with one user each. The run call (`0x40723F9C`) always asks for slot 1, which is the one the
   live view keeps, together with an output block that our run needs too. A shared run (context +0xB4 = 2) would wait there without a limit.
-- **Not tried:** slot 2, which the firmware uses for plain resizing only, and making the live view let go after each frame, which means patching it.
+- **Not tried:** slot 2, which the firmware uses for plain resizing only. Making the live view let go after each frame: that is the next test.
 
 To run the test again:
 
@@ -64,6 +65,44 @@ If the unit is hardly ever free, the file says so and ends with `done` after a f
 
 If the picture freezes, or the file says that the unit did not answer, switch the camera off and take the battery out for a moment. The
 file then ends with the test that was running.
+
+## The look on the live view (`lvlook.c`, a test, not on the card)
+
+**Not tried on a camera yet.** It puts the whole 3D LUT of the chosen look on the live view, if the camera allows it, and measures the rate.
+
+The block comes from one setting: the live view's resize configuration says "keep the unit" (+0x34 = 1), and only the very last message of a live view
+gives it back. But the same firmware function knows "first picture" (takes the unit) and "end" (gives it back without a picture). The app
+uses these for every picture. It sits between the camera's resizing and its screen:
+
+    camera resizes -> (camera's own "end": unit free) -> our runs put the look on the picture -> screen
+    next picture: "running" becomes "first picture", and the camera takes the unit again by itself
+
+For that it changes one pointer in RAM, the method table of the resize task (`*(live view + 0x9E4)`), and the listener named in each message. No firmware code
+is changed and nothing is flashed; when the app is stopped the pointer goes back, and a switched off camera has forgotten all of it.
+
+The live view's picture is 4:2:0 and the runs known to work are 4:2:2, so each picture is done as two of half the height (even and odd rows of Y): 8 short
+runs per picture for the whole look.
+
+    python3 card-src/build.py lvlook                     # card-src/out/APPS/LVLOOK.KPH
+    python3 card-src/check_lvlook.py main.bin Pnn.IIP    # the app with the firmware's code in an emulator (about 1 min)
+
+1. Copy `LVLOOK.KPH` to `KPHB/APPS/` on the card and add to `KPHB/APPS.INI`:
+
+       [Live view look]
+       bin=C:\KPHB\APPS\LVLOOK.KPHB
+       bg=1
+       cat=live
+       warn=1
+       desc=3D LUT on the live view, test, see LVLOOK.TXT
+
+2. Choose a preset whose look has a 3D LUT (`Pnn.IIP` in the set's folder; for another one, copy it to `KPHB/LVLOOK.IIP`). Without one the app uses a made-up
+   look: strong contrast.
+3. Start the app in the launcher, close the launcher, switch still live view on (not movie). For 20 seconds it measures; the colours change
+   and are wrong in between. Then the look stays on. Look at it, take a photo, change the preset, leave live view and come back.
+4. Stop the app in the launcher and read `KPHB/LVLOOK.TXT`. The lines that matter: `pictures per second` of each part and `the look, all runs`.
+
+If the live view freezes, switch the camera off and take the battery out for a moment. The file ends with the part that was running. What the emulator cannot tell:
+whether the unit starts again in time for the camera's next picture (it follows the sensor line by line), and how long our runs take.
 
 The launcher (`MENU.KPH`) is in `../launcher/src/`.
 

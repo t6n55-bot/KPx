@@ -225,10 +225,19 @@ class Camera:
         d = self.words(ctx + 0x74 + 4 * i, "I")[0]
         w, h, y = self.words(d + 0x3C, "3I")
         c, (st, sc) = self.words(d + 0x48, "I")[0], self.words(d + 0x2C, "2I")
-        assert st == sc >= w
-        for a in (y, c):
-            assert a % 64 == 0 and any(b <= a and a + st * h <= b + n for b, n in self.blocks.items()), "outside its memory"
-        return y, c, w, h, st
+        assert min(st, sc) >= w
+        for a, s in ((y, st), (c, sc)):
+            assert a % 64 == 0 and any(b <= a and a + s * (h - 1) + w <= b + n for b, n in self.blocks.items()), "outside its memory"
+        return y, c, w, h, st, sc
+
+    def plane(self, at, pitch, w, h):
+        return np.lib.stride_tricks.as_strided(np.frombuffer(self.u.mem_read(at, pitch * (h - 1) + w), "u1"), (h, w), (pitch, 1))
+
+    def set_plane(self, at, pitch, p):                   # what lies between the rows stays
+        h, w = p.shape
+        o = np.frombuffer(self.u.mem_read(at, pitch * (h - 1) + w), "u1").copy()
+        np.lib.stride_tricks.as_strided(o, (h, w), (pitch, 1))[:] = p
+        self.u.mem_write(at, o.tobytes())
 
     def work(self):
         store = self.wires[-1][2]
@@ -240,9 +249,9 @@ class Camera:
         def value(o, port):
             kind = self.words(o, "I")[0]
             if kind == 0x40E005A4:                       # loader
-                y, c, w, h, st = self.picture(ctx, self.words(o + 0x16, "H")[0])
+                y, c, w, h, *s = self.picture(ctx, self.words(o + 0x16, "H")[0])
                 assert self.words(o + 0x24, "2I") == (w - 1, h - 1)
-                Y, C = (np.frombuffer(self.u.mem_read(q, st * h), "u1").reshape(h, st)[:, :w].astype("i4") for q in (y, c))
+                Y, C = (self.plane(q, st, w, h).astype("i4") for q, st in zip((y, c), s))
                 D = C.reshape(h, -1, 2).repeat(2, 1)
                 return [Y, D[:, :, 0], D[:, :, 1]]
             if kind == 0x40E00790:                       # matrix
@@ -263,11 +272,9 @@ class Camera:
         q = [np.clip(x, 0, 255).astype("u1") for x in value(*src[store, 0])]
         if self.unit == "off by one":
             q[0] = q[0] ^ 1
-        y, c, w, h, st = self.picture(ctx, self.words(store + 0x1A, "H")[0])
-        for at, p in ((y, q[0]), (c, np.stack([q[1][:, ::2], q[2][:, ::2]], 2).reshape(h, w))):
-            o = np.frombuffer(self.u.mem_read(at, st * h), "u1").reshape(h, st).copy()
-            o[:, :w] = p
-            self.u.mem_write(at, o.tobytes())
+        y, c, w, h, *s = self.picture(ctx, self.words(store + 0x1A, "H")[0])
+        self.set_plane(y, s[0], q[0])
+        self.set_plane(c, s[1], np.stack([q[1][:, ::2], q[2][:, ::2]], 2).reshape(h, w))
         self.wires = []
 
     # --- what the agent does ---
