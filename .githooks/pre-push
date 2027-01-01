@@ -1,0 +1,3 @@
+#!/bin/sh
+# No camera firmware leaves this computer. Switch on once per clone: git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/tools/no_firmware.py" --push

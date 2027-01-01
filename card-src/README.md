@@ -104,6 +104,16 @@ runs per picture for the whole look.
 If the live view freezes, switch the camera off and take the battery out for a moment. The file ends with the part that was running. What the emulator cannot tell:
 whether the unit starts again in time for the camera's next picture (it follows the sensor line by line), and how long our runs take.
 
+## No camera firmware in this repository
+
+Ricoh's firmware is not ours to publish, not even in pieces. `tools/no_firmware.py` looks for it in the whole history, also inside zip files.
+Switch its check before every push on, once per clone:
+
+    git config core.hooksPath .githooks
+
+GitHub runs the same check after each push, as a second net. Small pieces are found only with the real firmware at hand:
+`python3 tools/no_firmware.py --firmware main.bin`.
+
 The launcher (`MENU.KPH`) is in `../launcher/src/`.
 
 Created and maintained with the help of agentic ai coding tools.

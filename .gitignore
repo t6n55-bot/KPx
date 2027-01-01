@@ -4,7 +4,15 @@ __pycache__/
 
 # Copyrighted firmware / third-party material
 *.bin
+*.BIN
 *.frm
+*.nand
+*.NAND
+*.img
+*.IMG
+*.dmp
+*.DMP
+*.ADJ
 Debug-Mode*.pdf
 Pentax KP debug mode/
 
