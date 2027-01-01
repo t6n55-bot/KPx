@@ -3,6 +3,7 @@
 
     python3 kpunit.py card KPHB [TRIES]      every look and print paper of a card folder that has no .IIP yet
     python3 kpunit.py check KPHB             how close the .IIP files are to their LUTs (needs numpy)
+    python3 kpunit.py live KPHB [TRIES]      for card-src/lvlook.c: Pnn.LV1 next to the looks' Pnn.IIP, one branch instead of four (3 tries)
     python3 kpunit.py wasm                   for the web page: kpunit_fit.c -> kpunit_fit.wasm (needs LLVM)
     python3 kpunit.py films KPHB             for the repository: the film looks' and papers' files -> film-units.zip
 
@@ -97,6 +98,34 @@ def cube_numbers(cubes):
         return {}
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         return dict(zip(cubes, pool.map(lambda c: numbers(cube=c), cubes.values())))
+
+
+def live(root, tries=3):
+    """Pnn.LV1: a look for one pass of the unit, for the live view. Less exact than the .IIP file (2.5 levels off on average, not 1.2)"""
+    cc = next((c for c in map(shutil.which, ("clang", "gcc", "cc")) if c), None)
+    if not cc:
+        raise SystemExit("needs a C compiler")
+    luts = {f: v for f, v in luts_of(root).items() if f.parent.name not in ("PAPER", "PAPER2")}
+    with tempfile.TemporaryDirectory() as d:
+        so = Path(d) / "one.so"
+        subprocess.run([cc, "-O3", "-ffast-math", "-DPARTS=1", "-shared", "-fPIC", str(HERE / "kpunit_fit.c"), "-o", str(so)], check=True)
+        lib = ctypes.CDLL(str(so))
+
+        def one(job):
+            out = ctypes.create_string_buffer(1608)
+            return job[0], out.raw if lib.unit_numbers(None, 0, None, job[0][16:16 + 3 * kplut.N_VERT], job[1], out) else None
+        best = {}
+        with ThreadPoolExecutor(4) as pool:
+            for lut, n in pool.map(one, [(v, s) for v in dict.fromkeys(luts.values()) for s in range(1, tries + 1)]):
+                if n:
+                    four = unit_file(n[:72] + bytes(216) + n[72:] + bytes(4608), lut)     # the same as four branches, three of them empty
+                    e = sum(off(four, lut_target(lut), 15000)[:2])
+                    if lut not in best or e < best[lut][0]:
+                        best[lut] = e, struct.pack("<4sHHII", b"KPXU", 1, 1, fnv(lut), fnv(n)) + n
+    for f, v in luts.items():
+        if v in best:
+            f.with_suffix(".LV1").write_bytes(best[v][1])
+    return sum(v in best for v in luts.values())
 
 
 # --- a card folder ---
@@ -242,6 +271,8 @@ def main(a):
                 continue
             e = seen[v] = seen.get(v) or off(b, lut_target(v))
             print(f"{f.parent.name}/{f.stem}: off by {e[0]:.2f} levels of 255 on average, pale colours {e[1]:.2f}, 99 % below {e[2]:.1f}")
+    elif len(a) in (2, 3) and a[0] == "live":
+        print(f"{live(Path(a[1]), int(a[2]) if len(a) > 2 else 3)} looks have their file for the live view")
     elif a == ["wasm"]:
         subprocess.run(["clang", "--target=wasm32", "-O3", "-ffast-math", "-msimd128", "-mbulk-memory", "-ffreestanding", "-fno-builtin", "-nostdlib",
                         "-Wall", "-Wextra", "-Wl,--no-entry", "-Wl,--strip-all", "-Wl,-z,stack-size=131072", str(HERE / "kpunit_fit.c"),

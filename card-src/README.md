@@ -68,7 +68,15 @@ file then ends with the test that was running.
 
 ## The look on the live view (`lvlook.c`, a test, not on the card)
 
-**Not tried on a camera yet.** It puts the whole 3D LUT of the chosen look on the live view, if the camera allows it, and measures the rate.
+It puts the 3D LUT of the chosen look on the live view and measures the rate.
+
+**Result of the first version (one KP, firmware 1.31): it works.** The unit was free after every picture, and the whole look (four passes, 19 ms) was on
+92 of 92 pictures, but at 30 pictures per second in place of 60. One pass (4.6 ms) kept 60, two passes (9.7 ms) did not.
+
+**This second version (not tried on a camera yet)** therefore uses one pass, with numbers worked out for that: `Pnn.LV1`, made by `tools/kpunit.py live KPHB`.
+On average they are about 2.5 levels of 255 off the LUT, the four passes of a still picture 1.2, no LUT 5.7. Without that file, or when it is for
+another LUT than `Pnn.IIP` (print paper changed), it takes the four passes. A new look is loaded while the old one stays on, and it follows the set, the strength,
+the custom set and the 3D LUT switch as well as the preset.
 
 The block comes from one setting: the live view's resize configuration says "keep the unit" (+0x34 = 1), and only the very last message of a live view
 gives it back. But the same firmware function knows "first picture" (takes the unit) and "end" (gives it back without a picture). The app
@@ -81,7 +89,7 @@ For that it changes one pointer in RAM, the method table of the resize task (`*(
 is changed and nothing is flashed; when the app is stopped the pointer goes back, and a switched off camera has forgotten all of it.
 
 The live view's picture is 4:2:0 and the runs known to work are 4:2:2, so each picture is done as two of half the height (even and odd rows of Y): 8 short
-runs per picture for the whole look.
+runs per picture for the four passes, 2 for one.
 
     python3 card-src/build.py lvlook                     # card-src/out/APPS/LVLOOK.KPH
     python3 card-src/check_lvlook.py main.bin Pnn.IIP    # the app with the firmware's code in an emulator (about 1 min)
@@ -95,11 +103,10 @@ runs per picture for the whole look.
        warn=1
        desc=3D LUT on the live view, test, see LVLOOK.TXT
 
-2. Choose a preset whose look has a 3D LUT (`Pnn.IIP` in the set's folder; for another one, copy it to `KPHB/LVLOOK.IIP`). Without one the app uses a made-up
-   look: strong contrast.
-3. Start the app in the launcher, close the launcher, switch still live view on (not movie). For 20 seconds it measures; the colours change
-   and are wrong in between. Then the look stays on. Look at it, take a photo, change the preset, leave live view and come back.
-4. Stop the app in the launcher and read `KPHB/LVLOOK.TXT`. The lines that matter: `pictures per second` of each part and `the look, all runs`.
+2. Run `python3 tools/kpunit.py live /Volumes/CARD/KPHB` (needs a C compiler and numpy).
+3. Choose a preset whose look has a 3D LUT. Start the app in the launcher, close the launcher, switch still live view on (not movie). It
+   measures for about 17 seconds: as it is, then the unit let go and taken again without a look, then the look, which stays on. Change the preset, the set and the strength.
+4. Stop the app in the launcher and read `KPHB/LVLOOK.TXT`: `pictures per second`, and `late` pictures (more than 25 ms after the one before; 45 with four passes).
 
 If the live view freezes, switch the camera off and take the battery out for a moment. The file ends with the part that was running. What the emulator cannot tell:
 whether the unit starts again in time for the camera's next picture (it follows the sensor line by line), and how long our runs take.

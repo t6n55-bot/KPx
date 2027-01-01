@@ -13,7 +13,10 @@
 #define EXPORT(name) __attribute__((visibility("default")))
 #endif
 
-enum { B = 4, K = 33 };
+#ifndef PARTS
+#define PARTS 4
+#endif
+enum { B = PARTS, K = 33 };
 typedef struct { float m1[3][3], b1[3], l1[3][K], m2[3][3], b2[3], l2[3][K], m3[3][3], b3[3]; } branch_t;   /* m[in][out] */
 enum { N = sizeof(branch_t) * B / 4, STEPS = 24000, BATCH = 3072 };
 typedef struct {

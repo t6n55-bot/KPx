@@ -20,10 +20,13 @@
  * the odd rows of Y, each with all rows of CbCr. The CbCr result of the first goes to a scratch plane, as the second still needs the
  * original. The unit works in tiles of 64: 768 columns, the 48 behind the picture's 720 are not shown.
  *
- * It first measures, 3 s each, and then leaves the look on until it is stopped. Results: C:\KPHB\LVLOOK.TXT.
- *   pictures per second as they are; with the unit let go and taken again; with 1, 2, 3 and 4 of the look's 4 branches.
- * With less than four branches the colours are wrong; that is only to see the time.
- * The look: C:\KPHB\LVLOOK.IIP if there is one, else Pnn.IIP of the chosen preset and set, else a made-up one.
+ * It first measures, 5 s each: as it is, the unit given back and taken again but no look, the look. Then it stays on until the
+ * app is stopped. It follows the preset, the set, the strength, the custom set and the 3D LUT switch. A new look is loaded next to the one in
+ * use, and a picture has either the one or the other. Results: C:\KPHB\LVLOOK.TXT.
+ * 60 pictures per second leave time for one pass of the unit (two runs), not for the four of a still picture. So there is a second file, Pnn.LV1
+ * (tools/kpunit.py live): the look worked out for one pass, less exact. Without it, or when it is for another LUT than Pnn.IIP: four passes, 30 per second.
+ * The look: C:\KPHB\LVLOOK.IIP if there is one at the start, else Pnn.IIP as the agent chooses the .LUT. None: the pictures stay as they
+ * are; only for the measuring there is a made-up one.
  */
 #include <stdint.h>
 #include "kphb_api.h"
@@ -62,8 +65,13 @@
 #define BRANCHES      4u
 #define UNIT_LIMIT    500u                /* ms */
 #ifndef STAGE_MS
-#define STAGE_MS      3000u
+#define STAGE_MS      5000u
 #endif
+#ifndef REPORT_MS
+#define REPORT_MS     15000u
+#endif
+#define LATE(passes)  (((passes) == 1u ? 25u : 45u) * TICKS_MS)   /* between two pictures: 17 ms at 60 per second, 33 at 30 */
+#define BANKS         3u                  /* looks: in use, next, and one to load into */
 #define PATH          "C:\\KPHB\\LVLOOK.TXT"
 
 static const struct { uint32_t at, is; } CHECK_HERE[] = {
@@ -81,22 +89,34 @@ typedef struct {                          /* Pnn.IIP, as in agent-fast/unit.h */
     int16_t m[BRANCHES][3][12];
     uint8_t curve[BRANCHES][6][256];
 } unit_file_t;
+typedef struct {                          /* Pnn.LV1: the same with one branch */
+    uint32_t magic;
+    uint16_t version, branches;
+    uint32_t lut_sum, sum;
+    int16_t m[3][12];
+    uint8_t curve[6][256];
+} one_file_t;
 typedef uint32_t obj_t[0x60];
 typedef struct { const uint32_t *vtable; volatile uint32_t done; } listener_t;
+typedef struct {
+    uint16_t curve[BRANCHES][6][256];
+    int16_t m[BRANCHES][3][16];
+    uint32_t branches, rest[15];          /* a multiple of 64 bytes */
+} bank_t;
 typedef struct {                          /* as in agent-fast/unit.h; in the firmware's memory pool */
     obj_t ctx, desc[3], load[2], mat[3], lut, mix, store;
     listener_t listener;
     uint32_t vtable[8];
-    uint16_t curve[BRANCHES][6][256] __attribute__((aligned(64)));
-    int16_t m[BRANCHES][3][16];
+    bank_t bank[BANKS] __attribute__((aligned(64)));
     unit_file_t file;
+    one_file_t one;
 } unit_t;
 typedef struct { uint32_t y, c, w, h, ypitch, cpitch; } pic_t;
-typedef struct { uint32_t n, sum, max; } stat_t;
+typedef struct { uint32_t n, sum, min, max; } stat_t;
 typedef struct { uint32_t y, c, w, h, left, top, pitch, kind, keep, chroma, sync, lines; } shape_t;
 typedef uint32_t (*method_t)(uint32_t, uint32_t, uint32_t);
 
-enum { AS_IT_IS, LET_GO, LOOK };          /* LOOK + n: with n + 1 branches */
+enum { AS_IT_IS, LET_GO, LOOK };
 enum { CAMERA, RELEASE, GRADE, PREPARE, START, WORK, FINISH, PARTS };
 enum { OK, STOP, LEFT, STILL, NONE };
 
@@ -111,6 +131,12 @@ static volatile uint32_t let_go;          /* the live view's unit was given back
 static volatile uint32_t inside;          /* the camera's task is in our code */
 static volatile uint32_t dead;            /* the unit did not answer */
 static volatile uint32_t columns;
+static volatile uint32_t ready, in_use;   /* banks: for the next picture, of the last one */
+static volatile uint32_t has_look[BANKS];
+static volatile uint32_t steady;          /* measuring is over: without a look the picture stays as it is */
+static volatile uint32_t reset;           /* the camera's task clears the counters, between two pictures */
+static volatile uint32_t total;           /* pictures, never cleared */
+static volatile uint32_t late, longest, last_at;
 static volatile uint32_t pictures, graded, not_free, not_fit, still_used;
 static volatile stat_t stat[PARTS];
 static volatile shape_t shape;
@@ -120,6 +146,11 @@ static uint32_t msg_at, cfg_at, listener_at, phase_was;   /* the message at hand
 static char text[1024], *end;
 
 #define CALL(at, ...) ((uint32_t (*)(uint32_t, ...))(at))(__VA_ARGS__)
+
+/* the compiler calls these for "= {0}" */
+__attribute__((used)) void __aeabi_memclr(void *p, uint32_t n) { for (volatile uint8_t *b = p; n--; ) *b++ = 0u; }
+__attribute__((used)) void __aeabi_memclr4(void *p, uint32_t n) { __aeabi_memclr(p, n); }
+__attribute__((used)) void __aeabi_memclr8(void *p, uint32_t n) { __aeabi_memclr(p, n); }
 
 /* --- time --- */
 
@@ -151,8 +182,15 @@ static uint32_t udiv(uint32_t a, uint32_t b) {
 static void add(uint32_t part, uint32_t v) {
     volatile stat_t *s = &stat[part];
     if (v > s->max) s->max = v;
+    if (!s->n || v < s->min) s->min = v;
     s->sum += v;
     s->n++;
+}
+
+static void clear_counters(void) {
+    pictures = graded = not_free = not_fit = still_used = late = longest = 0u;
+    for (uint32_t i = 0; i < PARTS; i++) stat[i].n = stat[i].sum = stat[i].min = stat[i].max = 0u;
+    reset = 0u;
 }
 
 /* --- the image unit, in the camera's resize task (4 KB of stack): agent-fast/unit.h with two different pitches --- */
@@ -196,11 +234,11 @@ static void wire(uint32_t *from, uint32_t out, uint32_t *to, uint32_t in) {
 }
 
 /* dst = sum + branch(src); dst may be sum or src. 0: no answer */
-static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const pic_t *dst) {
+static int unit_run(const bank_t *k, uint32_t branch, const pic_t *src, const pic_t *sum, const pic_t *dst) {
     static const uint32_t SET[6] = {FW_LUT_D, FW_LUT_E, FW_LUT_F, FW_LUT_A, FW_LUT_B, FW_LUT_C};
     unit_t *u = unit;
     const uint32_t t0 = clock27();
-    for (uint32_t i = 0; i < __builtin_offsetof(unit_t, curve) / 4u; i++) ((volatile uint32_t *)u)[i] = 0u;
+    for (uint32_t i = 0; i < __builtin_offsetof(unit_t, bank) / 4u; i++) ((volatile uint32_t *)u)[i] = 0u;
     u->vtable[2] = (uint32_t)on_done;
     u->listener.vtable = u->vtable;
     const uint32_t ctx = (uint32_t)u->ctx;
@@ -212,7 +250,7 @@ static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const p
     loader(1u, sum);
     for (uint32_t i = 0; i < 3u; i++) {
         CALL(FW_MAT_NEW, (uint32_t)u->mat[i]);
-        CALL(FW_MAT_SET, (uint32_t)u->mat[i], u->m[branch][i], 1u);
+        CALL(FW_MAT_SET, (uint32_t)u->mat[i], k->m[branch][i], 1u);
         ((volatile uint8_t *)u->mat[i])[0x39] = 1u;  /* 4th input: the constant 128 */
         ((volatile uint32_t *)u->mat[i])[0x3Cu / 4u] = 128u;
     }
@@ -221,7 +259,7 @@ static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const p
     CALL(FW_ADD_MATN, ctx, ctx + 0x4Cu, u->mat[1], 0x1Bu);
     CALL(FW_LUT_NEW, (uint32_t)u->lut);
     for (uint32_t i = 0; i < 6u; i++)
-        CALL(SET[i], (uint32_t)u->lut, u->curve[branch][i], 8u, 1u, 0u, 0u, 0u, 0u, 255u, 255u, 0u, 0u, 0u);
+        CALL(SET[i], (uint32_t)u->lut, k->curve[branch][i], 8u, 1u, 0u, 0u, 0u, 0u, 255u, 255u, 0u, 0u, 0u);
     CALL(FW_LUT_PORTS, (uint32_t)u->lut, 1u, 1u, 0u, 0u);
     CALL(FW_ADD_LUT, ctx, u->lut);
     CALL(FW_STORE_NEW, (uint32_t)u->store, 2u, 0u, 0u, dst->w - 1u, dst->h - 1u, TILE, TILE, dst->h, TILE);
@@ -242,7 +280,7 @@ static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const p
     wire(u->mat[2], 0u, u->mix, 0u);
     wire(u->load[1], 0u, u->mix, 1u);
     wire(u->mix, 0u, u->store, 0u);
-    write_back((uint32_t)u, __builtin_offsetof(unit_t, curve));
+    write_back((uint32_t)u, __builtin_offsetof(unit_t, bank));
 
     CALL(FW_EVF_CLEAR, (uint32_t)flag, 1u);
     const uint32_t t1 = clock27();
@@ -267,15 +305,15 @@ static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const p
 static uint32_t unit_busy(void) { return CALL(FW_UNIT_BUSY, R(manager + 0x18u)); }
 
 /* The look, in place. y, c: the picture's first row; h: its rows */
-static void look(uint32_t y, uint32_t c, uint32_t h, uint32_t branches) {
+static void look(const bank_t *k, uint32_t y, uint32_t c, uint32_t h) {
     const uint32_t w = columns;
     const pic_t sum = {sum_y, sum_c, w, h >> 1, COLUMNS, COLUMNS};
     for (uint32_t f = 0; f < 2u; f++) {
         const pic_t src = {y + f * PITCH, c, w, h >> 1, 2u * PITCH, PITCH};
         pic_t last = src;
         if (!f) { last.c = spare_c; last.cpitch = COLUMNS; }   /* the second field still needs the picture's CbCr */
-        for (uint32_t b = 0; b < branches; b++) {
-            if (unit_run(b, &src, b ? &sum : &src, b + 1u < branches ? &sum : &last)) continue;
+        for (uint32_t b = 0; b < k->branches; b++) {
+            if (unit_run(k, b, &src, b ? &sum : &src, b + 1u < k->branches ? &sum : &last)) continue;
             dead = 1u;
             return;
         }
@@ -311,6 +349,13 @@ static uint32_t on_picture(uint32_t self, uint32_t event, uint32_t arg) {
     R8(cfg + 0x38u) = (uint8_t)phase_was;
     remember(cfg, R(cfg + 4u));
     pictures++;
+    total++;
+    const uint32_t gap = t0 - last_at;
+    if (last_at && gap < 1000u * TICKS_MS) {               /* longer: the live view was off */
+        late += gap > LATE(unit->bank[in_use].branches);
+        if (gap > longest) longest = gap;
+    }
+    last_at = t0;
     if (todo != AS_IT_IS && !dead) {
         R8(cfg + 0x38u) = 2u;                              /* the camera's own way to let go */
         CALL(FW_RESIZE, R(task - 8u + 0x3Cu), cfg, 0u);
@@ -320,11 +365,12 @@ static uint32_t on_picture(uint32_t self, uint32_t event, uint32_t arg) {
         add(RELEASE, t1 - t0);
         const uint32_t busy = unit_busy() || R8(manager + 0xB0u);
         still_used += busy;
-        if (todo >= LOOK) {
+        in_use = ready;
+        if (todo >= LOOK && (has_look[in_use] || !steady)) {
             if (busy) not_free++;                          /* somebody else took it: this picture stays as it is */
             else if (!fits()) not_fit++;
             else {
-                look(shape.y + shape.top * PITCH, shape.c + (shape.top >> 1) * PITCH, shape.h, todo - LOOK + 1u);
+                look(&unit->bank[in_use], shape.y + shape.top * PITCH, shape.c + (shape.top >> 1) * PITCH, shape.h);
                 graded++;
                 add(GRADE, clock27() - t1);
             }
@@ -343,6 +389,7 @@ static int resizes(uint32_t cfg) {
 static uint32_t on_message(uint32_t self, uint32_t msg) {
     uint32_t r;
     inside = 1u;
+    if (reset) clear_counters();
     const uint32_t what = msg ? R(msg + 0xCu) : 0u, cfg = msg ? R(msg + 8u) : 0u;
     if (what == MSG_PICTURE && R8(cfg + 0x34u) && resizes(cfg)) {
         msg_at = msg;
@@ -427,12 +474,6 @@ static void step_out(void) {
     CALL(FW_EVF_END, (uint32_t)flag);
 }
 
-/* No picture is being graded, and none will be until mode is set again */
-static void pause(void) {
-    if (mode >= LOOK) mode = LET_GO;
-    do api->sleep_ms(20u); while (inside && !dead);
-}
-
 /* --- the look --- */
 
 static int32_t limit(int32_t v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
@@ -464,54 +505,112 @@ static int read_look(const char *path) {
     return 1;
 }
 
-static char look_path[48];
+/* The file for one pass next to it, when it is for the same LUT */
+static int read_one(const char *path) {
+    one_file_t *f = &unit->one;
+    char p[32];
+    uint32_t n = 0u;
+    while (path[n] && n < sizeof(p) - 1u) { p[n] = path[n]; n++; }
+    p[n] = 0;
+    if (n < 4u) return 0;
+    p[n - 3u] = 'L'; p[n - 2u] = 'V'; p[n - 1u] = '1';
+    if (read_file(p, f, sizeof(*f)) != sizeof(*f) || f->magic != 0x5558504Bu || f->version != 1u || f->branches != 1u ||
+        f->lut_sum != unit->file.lut_sum || f->sum != fnv((const uint8_t *)f->m, sizeof(f->m) + sizeof(f->curve))) return 0;
+    for (uint32_t i = 0; i < 36u; i++) if (f->m[0][i] > 16383 || f->m[0][i] < -16383) return 0;
+    return 1;
+}
 
-/* -> 1: changed */
-static void load_look(void) {
-    static const char *const SET[5] = {"film ", "modern ", "luts ", "kf ", "films2 "};
-    static const char *const DIR[5] = {"FILMS\\", "MODERN\\", "LUTS\\", "KF\\", "FILMS2\\"};
-    static char cfg[32];
-    const uint32_t id = R8(FILM_ID), n = read_file("C:\\KPHB\\STYLE.CFG", cfg, sizeof(cfg) - 1u);
-    uint32_t set = 0u, pct = 100u, at = 0u;
-    for (uint32_t s = 0; s < 5u; s++) {
-        uint32_t i = 0u;
-        while (SET[s][i] && cfg[i] == SET[s][i]) i++;
-        if (!SET[s][i]) { set = s; at = i; }
+/* What to show: a file of a look and its strength. path "" = none */
+typedef struct { char path[32]; uint32_t pct; } want_t;
+static want_t shown;
+static uint32_t own_file;                                        /* LVLOOK.IIP */
+static char style[32], custom[64], no_lut;                       /* STYLE.CFG, CUSTOM.CFG; LUT.OFF is there */
+
+static int same(const char *a, const char *b, uint32_t n) {
+    while (n--) if (*a++ != *b++) return 0;
+    return 1;
+}
+
+static char *copy(char *p, const char *s) { while ((*p = *s++)) p++; return p; }
+
+/* The launcher may be writing them: what is new counts when it is read twice in turn */
+static void read_settings(int at_once) {
+    static char s[sizeof(style)], c[sizeof(custom)], n;
+    char s2[sizeof(style)] = {0}, c2[sizeof(custom)] = {0};
+    uint32_t h = 0;
+    read_file("C:\\KPHB\\STYLE.CFG", s2, sizeof(s2) - 1u);
+    read_file("C:\\KPHB\\CUSTOM.CFG", c2, sizeof(c2) - 1u);
+    const char n2 = (char)(api->file_open("C:\\KPHB\\LUT.OFF", KPHB_O_RDONLY, &h) != 0);
+    if (n2) api->file_close(h);
+    if (at_once || (same(s, s2, sizeof(s)) && same(c, c2, sizeof(c)) && n == n2)) {
+        for (uint32_t i = 0; i < sizeof(s); i++) style[i] = s2[i];
+        for (uint32_t i = 0; i < sizeof(c); i++) custom[i] = c2[i];
+        no_lut = n2;
     }
-    if (at && at < n && cfg[at] >= '0' && cfg[at] <= '9') for (pct = 0u; cfg[at] >= '0' && cfg[at] <= '9' && pct < 100u; at++) pct = pct * 10u + (uint32_t)(cfg[at] - '0');
-    if (pct > 100u) pct = 100u;
+    for (uint32_t i = 0; i < sizeof(s); i++) s[i] = s2[i];
+    for (uint32_t i = 0; i < sizeof(c); i++) c[i] = c2[i];
+    n = n2;
+}
 
-    char *p = look_path;
-    const char *parts[2] = {"C:\\KPHB\\", DIR[set]};
-    for (uint32_t k = 0; k < 2u; k++) for (const char *s = parts[k]; *s; ) *p++ = *s++;
-    const uint32_t tens = udiv(id, 10u);
-    *p++ = 'P'; *p++ = (char)('0' + tens); *p++ = (char)('0' + id - tens * 10u);
-    for (const char *s = ".IIP"; (*p++ = *s++); ) {}
-    int good = 0;
-    if (read_look("C:\\KPHB\\LVLOOK.IIP")) {
-        p = look_path;
-        for (const char *s = "C:\\KPHB\\LVLOOK.IIP"; (*p++ = *s++); ) {}
-        good = 1;
-        pct = 100u;
-    } else if (id < 100u) good = read_look(look_path);
-    if (!good) look_path[0] = 0;
+/* As style_boot, custom_load and lut_tick of agent.c */
+static want_t wanted(void) {
+    static const char *const SET[7] = {"stock", "film", "modern", "luts", "kf", "films2", "custom"};
+    static const char *const DIR[6] = {"", "FILMS\\", "MODERN\\", "LUTS\\", "KF\\", "FILMS2\\"};
+    want_t w = {{0}, 100u};
+    uint32_t set = 1u, src = R8(FILM_ID), at = 0u, digits = 0u, v = 0u;
+    if (own_file) { copy(w.path, "C:\\KPHB\\LVLOOK.IIP"); return w; }
+    while (style[at] && style[at] != ' ') at++;
+    for (uint32_t i = 0; i < 7u; i++) {
+        uint32_t n = 0u;
+        while (SET[i][n]) n++;
+        if (n == at && same(style, SET[i], n)) set = i;
+    }
+    if (style[at]) at++;
+    for (; digits < 3u && style[at] >= '0' && style[at] <= '9'; at++, digits++) v = v * 10u + (uint32_t)(style[at] - '0');
+    if (digits) w.pct = v > 100u ? 100u : v;
+    if (set == 6u) {
+        set = 1u;
+        if (src < 12u) {
+            const char *b = custom + 4u * src;
+            const uint32_t s = (uint32_t)(b[0] - '0'), t = (uint32_t)(b[1] - '0'), o = (uint32_t)(b[2] - '0');
+            if (s < 6u && t < 2u && o < 10u && 10u * t + o < 12u) { set = s; src = 10u * t + o; }
+        }
+    }
+    if (no_lut || !set || !w.pct || src > 99u) return w;
+    const uint32_t tens = udiv(src, 10u);
+    char *p = copy(copy(w.path, "C:\\KPHB\\"), DIR[set]);
+    *p++ = 'P'; *p++ = (char)('0' + tens); *p++ = (char)('0' + src - tens * 10u);
+    copy(p, ".IIP");
+    return w;
+}
 
-    for (uint32_t b = 0; b < BRANCHES; b++) {
+/* Into a bank that no picture uses; the next picture has it */
+static void load_look(const want_t *w) {
+    uint32_t n = 0u;
+    while (n == ready || n == in_use) n++;
+    bank_t *k = &unit->bank[n];
+    const int good = w->path[0] && read_look(w->path), one = good && read_one(w->path);
+    k->branches = !good || one ? 1u : BRANCHES;
+    const int32_t pct = (int32_t)w->pct;
+    for (uint32_t b = 0; b < k->branches; b++) {
         for (uint32_t s = 0; s < 3u; s++) for (uint32_t j = 0; j < 16u; j++) {
-            /* made up: branch 0 adds (curve - 128) / 2 to Y, 1 and 2 the same to Cb and Cr, 3 nothing: strong and easy to see */
+            /* made up: adds (curve - 128) / 2 to Y: strong contrast */
             int32_t v = s < 2u ? (j == 0u || j == 5u || j == 10u ? 4096 : 0) : 0;
-            if (s == 2u && b < 3u && (j == 5u * b || j == 4u * b + 3u)) v = j == 5u * b ? 2048 : -2048;
+            if (s == 2u && (j == 0u || j == 3u)) v = j ? -2048 : 2048;
             if (good) {
-                v = j < 12u ? unit->file.m[b][s][j] : 0;
-                if (s == 2u && pct != 100u) v = (v * (int32_t)pct * 41 + 2048) >> 12;      /* / 100, near enough here */
+                v = j >= 12u ? 0 : one ? unit->one.m[s][j] : unit->file.m[b][s][j];
+                if (s == 2u && pct != 100) v = (int32_t)(((int64_t)(v * pct) * 42949673 + (1ll << 31)) >> 32);   /* / 100 */
             }
-            unit->m[b][s][j] = (int16_t)v;
+            k->m[b][s][j] = (int16_t)v;
         }
         for (uint32_t i = 0; i < 6u; i++) for (uint32_t v = 0; v < 256u; v++)
-            unit->curve[b][i][v] = good ? unit->file.curve[b][i][v]
-                                 : (uint16_t)(i < 3u ? v : (uint32_t)limit(2 * (int32_t)v - 128));
+            k->curve[b][i][v] = one ? unit->one.curve[i][v] : good ? unit->file.curve[b][i][v] : (uint16_t)(i < 3u ? v : (uint32_t)limit(2 * (int32_t)v - 128));
     }
-    write_back((uint32_t)unit->curve, __builtin_offsetof(unit_t, file) - __builtin_offsetof(unit_t, curve));
+    write_back((uint32_t)k, sizeof(*k));
+    has_look[n] = (uint32_t)good;
+    shown = *w;
+    __asm__ volatile("dmb ish" : : : "memory");
+    ready = n;
 }
 
 /* --- the report --- */
@@ -544,7 +643,8 @@ static void put_stat(const char *name, uint32_t part) {
     const volatile stat_t *s = &stat[part];
     if (!s->n) return;
     put(name);
-    put_u(udiv(udiv(s->sum, s->n) + 13u, 27u)); put(" / "); put_u(udiv(s->max + 13u, 27u));
+    put_u(udiv(udiv(s->sum, s->n) + 13u, 27u)); put(" / "); put_u(udiv(s->min + 13u, 27u));
+    put(" / "); put_u(udiv(s->max + 13u, 27u));
     put("\r\n");
 }
 
@@ -564,36 +664,60 @@ static void choose_columns(void) {
         if (seen[i] < seen[k] && seen[k] - seen[i] < PITCH * 2u * FIELD_ROWS) columns = 704u;
 }
 
+static void put_time(uint32_t ms) {
+    const uint32_t tenths = udiv(ms, 100u), s = udiv(tenths, 10u);
+    put_u(s); put("."); put_u(tenths - s * 10u); put(" s");
+}
+
+static void put_rate(uint32_t n, uint32_t ms) {
+    const uint32_t r = udiv(n * 10000u + (ms >> 1), ms);
+    put_u(udiv(r, 10u)); put("."); put_u(r - udiv(r, 10u) * 10u);
+}
+
+static void put_late(void) {
+    put(", late "); put_u(late); put(", longest gap "); put_u(udiv(longest, TICKS_MS)); put(" ms");
+}
+
+static void put_look(const want_t *w) {
+    put("look: ");
+    put(!w->path[0] ? "none" : has_look[ready] ? w->path : "no file ");
+    if (w->path[0] && !has_look[ready]) put(w->path);
+    put(" "); put_u(w->pct); put(" %");
+    if (has_look[ready]) { put(", passes "); put_u(unit->bank[ready].branches); }
+}
+
+static uint32_t started;
+
 /* One way to treat the pictures for STAGE_MS */
-static int stage(uint32_t way, const char *name, uint32_t *rate) {
-    put(name);
+static int stage(uint32_t way, const char *name) {
+    put_time(api->ticks_ms() - started); put("  "); put(name);
     step("\r\n");                            /* before it starts: stays on the card if the camera freezes */
     api->sleep_ms(300u);
     mode = way;
     api->sleep_ms(200u);
-    pictures = graded = not_free = not_fit = still_used = 0u;
-    for (uint32_t i = 0; i < PARTS; i++) stat[i].n = stat[i].sum = stat[i].max = 0u;
+    reset = 1u;
+    for (uint32_t i = 0; reset && i < 50u; i++) api->sleep_ms(20u);
+    if (reset) clear_counters();             /* no pictures at all */
     const uint32_t t0 = api->ticks_ms();
-    uint32_t last = 0u, at = t0;
+    uint32_t last = total, at = t0;
     int rc = OK;
     while (rc == OK && api->ticks_ms() - t0 < STAGE_MS) {
         api->sleep_ms(20u);
-        if (pictures != last) { last = pictures; at = api->ticks_ms(); }
+        if (total != last) { last = total; at = api->ticks_ms(); }
         if (api->stop_requested()) rc = STOP;
         else if (!in_liveview()) rc = LEFT;
-        else if (dead || api->ticks_ms() - at > 1500u) rc = way == AS_IT_IS && !last ? NONE : STILL;
+        else if (dead || api->ticks_ms() - at > 1500u) rc = way == AS_IT_IS && !pictures ? NONE : STILL;
     }
-    const uint32_t ms = api->ticks_ms() - t0, n = pictures, r = udiv(n * 10000u + (ms >> 1), ms);
+    const uint32_t ms = api->ticks_ms() - t0, n = pictures;
     if (rc == OK && !n) rc = way == AS_IT_IS ? NONE : STILL;
     if (rc != OK) return rc;
-    *rate = r;
-    put("  pictures per second "); put_u(udiv(r, 10u)); put("."); put_u(r - udiv(r, 10u) * 10u);
+    put("  pictures per second "); put_rate(n, ms); put_late();
     if (way >= LOOK) { put(", with the look "); put_u(graded); put(" of "); put_u(n); }
     put("\r\n");
     if (not_free) { put("  unit in use by others: "); put_u(not_free); put("\r\n"); }
     if (not_fit) { put("  size or place did not fit: "); put_u(not_fit); put("\r\n"); }
     if (way != AS_IT_IS) { put("  unit in use after letting go: "); put_u(still_used); put(" of "); put_u(n); put("\r\n"); }
-    put("  us, mean / most\r\n");
+    put("  us, mean / least / most\r\n");
     put_stat("  the camera's own part  ", CAMERA);
     put_stat("  letting go             ", RELEASE);
     put_stat("  the look, all runs     ", GRADE);
@@ -607,10 +731,9 @@ static int stage(uint32_t way, const char *name, uint32_t *rate) {
 }
 
 static int all_stages(void) {
-    static const char *const NAME[] = {"as it is", "let go and take again", "1 of 4 branches", "2 of 4 branches", "3 of 4 branches", "the whole look"};
-    uint32_t rate[6];
-    for (uint32_t i = 0, again = 0; i < 6u; ) {
-        const int rc = stage(i, NAME[i], &rate[i]);
+    static const char *const NAME[] = {"as it is", "unit let go and taken again, no look", "the look"};
+    for (uint32_t i = 0, again = 0; i < 3u; ) {
+        const int rc = stage(i, NAME[i]);
         if (rc != OK && rc != LEFT) return rc;
         if (rc == OK) {
             if (!i && !fits()) return LEFT;
@@ -621,19 +744,37 @@ static int all_stages(void) {
         if (++again == 5u) return LEFT;
         if (!wait_liveview()) return STOP;
     }
-    step("The look stays on until the app is stopped.\r\n");
-    uint32_t film = R8(FILM_ID), last = pictures, at = api->ticks_ms();
+    steady = 1u;
+    put_time(api->ticks_ms() - started);
+    step("  the look stays on until the app is stopped\r\n");
+    reset = 1u;
+    uint32_t last = total, at = api->ticks_ms(), told = at, settings = at;
+    want_t before = shown;
     while (!api->stop_requested()) {
-        api->sleep_ms(200u);
-        if (pictures != last || !in_liveview()) { last = pictures; at = api->ticks_ms(); }
-        if (dead || api->ticks_ms() - at > 3000u) return STILL;
-        if (R8(FILM_ID) == film) continue;
-        film = R8(FILM_ID);
-        pause();
-        if (dead) return STILL;
-        load_look();
-        put("look: "); put(look_path[0] ? look_path : "none for this preset, made up"); step("\r\n");
-        mode = LOOK + BRANCHES - 1u;
+        api->sleep_ms(100u);
+        const uint32_t now = api->ticks_ms();
+        if (total != last || !in_liveview()) { last = total; at = now; }
+        if (dead || now - at > 3000u) return STILL;
+        if (now - settings >= 1000u) { settings = now; read_settings(0); }
+        const want_t w = wanted();
+        const int is_new = w.pct != shown.pct || !same(w.path, shown.path, sizeof(w.path));
+        const int rests = w.pct == before.pct && same(w.path, before.path, sizeof(w.path));
+        before = w;
+        if (is_new && rests) {                   /* not for each preset that is only passed */
+            load_look(&w);
+            put_time(now - started); put("  "); put_look(&w);
+            put(", loaded in "); put_u(api->ticks_ms() - now); step(" ms\r\n");
+        }
+        if (now - told < REPORT_MS) continue;
+        if (pictures && !reset) {
+            put_time(now - started); put("  pictures "); put_u(pictures); put(", with the look "); put_u(graded); put_late();
+            put(", the look at most "); put_u(udiv(stat[GRADE].max + 13u, 27u)); put(" us");
+            if (not_free) { put(", unit in use by others "); put_u(not_free); }
+            if (not_fit) { put(", did not fit "); put_u(not_fit); }
+            step("\r\n");
+            reset = 1u;
+        }
+        told = now;
     }
     return STOP;
 }
@@ -644,7 +785,7 @@ void app_main(const kphb_api_t *a) {
     end = text;
     if (!KPHB_HAS(api, stop_requested)) return;
     api->file_delete(PATH);                  /* KPHB_O_CREATE keeps what is longer than the new text */
-    put("KPx look on the live view, test 1. Firmware ");
+    put("KPx look on the live view, test 2. Firmware ");
     if (!firmware_ok()) {
         put("is not 1.31, or changed: nothing done\r\n");
         write_text(KPHB_O_CREATE);
@@ -661,8 +802,14 @@ void app_main(const kphb_api_t *a) {
     sum_c = sum_y + plane;
     spare_c = sum_c + plane;
     write_back((uint32_t)mem, sizeof(unit_t) + 3u * plane + 128u);   /* nothing of the owner before may land in there later */
-    load_look();
-    put("look: "); put(look_path[0] ? look_path : "none for this preset, made up"); step("\r\n");
+    uint32_t h = 0;
+    own_file = api->file_open("C:\\KPHB\\LVLOOK.IIP", KPHB_O_RDONLY, &h) != 0;
+    if (own_file) api->file_close(h);
+    read_settings(1);
+    const want_t w = wanted();
+    load_look(&w);
+    started = api->ticks_ms();
+    put_look(&w); step("\r\n");
 
     int rc = STOP;
     if (wait_liveview()) {

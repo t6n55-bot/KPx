@@ -46,10 +46,11 @@ DONE_PICTURE, DONE_END = 0x20F0003, 0x20F0006
 
 
 class Camera(cu.Camera):
-    def __init__(self, kph, fw, stop, height=480, leave=(), timer=True, beside=False, other=(), mute=False, **kw):
+    def __init__(self, kph, fw, stop, height=480, leave=(), timer=True, beside=False, other=(), mute=False, at=(), keep=25, **kw):
         self.us, self.stop, self.leave, self.beside, self.other = 0, stop, list(leave), beside, set(other)
+        self.at, self.keep = sorted(at, key=lambda e: e[0]), keep
         self.owner, self.started, self.next, self.count, self.deep = None, False, 0, 0, 0
-        self.live, self.spare, self.events, self.shots, self.on, self.phase = {}, {}, [], [], True, 0
+        self.live, self.spare, self.events, self.shots, self.on, self.phase, self.times = {}, {}, [], [], True, 0, []
         self.flags, self.busy, self.in_task, self.kept, self.mute = {}, 0, False, False, mute
         super().__init__(kph, fw, **kw)
         u = self.u
@@ -205,14 +206,15 @@ class Camera(cu.Camera):
         self.u.mem_write(DST, pic(720, self.height, PITCH, y, y + PITCH * 480))
         cfg = bytearray(0x64)
         struct.pack_into("<2I", cfg, 0, SRC, DST)
-        cfg[0x34], cfg[0x38], cfg[0x39] = 1, self.phase, 2
+        cfg[0x2C], cfg[0x34], cfg[0x38], cfg[0x39] = 1, 1, self.phase, 4     # as a KP reported them
         self.u.mem_write(CFG, bytes(cfg))
         self.message(0x708002, 77, DONE_PICTURE)
         assert self.words(CFG + 0x38, "B")[0] == self.phase and self.words(MSG + 4, "I")[0] == TO, "not put back"
         assert self.owner in ("view", None, "somebody else") or self.busy is None, self.owner
         self.phase, self.kept = 1, True
         got = np.concatenate([self.plane(y, PITCH, 720, 480), self.plane(y + PITCH * 480, PITCH, 720, 240)])
-        self.shots.append((self.count, self.runs, got if self.count % 25 == 0 or len(self.shots) < 4 else None))
+        self.times.append(self.us)
+        self.shots.append((self.count, self.runs, got if self.count % self.keep == 0 or len(self.shots) < 4 else None))
         self.count += 1
         if self.owner == "somebody else":
             self.set_owner(None)
@@ -234,6 +236,8 @@ class Camera(cu.Camera):
             while self.next <= to:
                 self.us = max(self.us, self.next)
                 self.next = max(self.next + FRAME, self.us)
+                while self.at and self.us >= self.at[0][0]:
+                    self.at.pop(0)[1](self)
                 if self.leave and self.us >= self.leave[0]:
                     self.switch(not self.on)
                     self.leave.pop(0)
@@ -271,6 +275,34 @@ def fw_word(fw, a):
     return struct.unpack_from("<I", fw, a - 0x40000000)[0]
 
 
+def another(iip):
+    """a different look with a good checksum"""
+    b = bytearray(iip)
+    b[16 + 288:16 + 288 + 256] = bytes(255 - v for v in b[16 + 288:16 + 288 + 256])
+    h = 2166136261
+    for v in b[16:]:
+        h = (h ^ v) * 16777619 & 0xFFFFFFFF
+    b[12:16] = w32(h)
+    return bytes(b)
+
+
+def one_pass(iip, lut_sum=None):
+    """its first branch as a Pnn.LV1 file"""
+    body = iip[16:16 + 72] + iip[304:304 + 1536]
+    h = 2166136261
+    for v in body:
+        h = (h ^ v) * 16777619 & 0xFFFFFFFF
+    return struct.pack("<4sHHII", b"KPXU", 1, 1, struct.unpack_from("<I", iip, 8)[0] if lut_sum is None else lut_sum, h) + body
+
+
+def weaker(iip, pct):
+    """at this strength, as the app should do it"""
+    b = bytearray(iip)
+    m = np.frombuffer(b, "<i2", 4 * 36, 16).reshape(4, 3, 12)
+    m[:, 2] = (m[:, 2].astype("i8") * pct * 42949673 + (1 << 31)) >> 32
+    return bytes(b)
+
+
 def graded(p, iip, branches, h=480):
     """the picture p (rows of Y, then of CbCr) with the look: even rows and odd rows of Y each on their own"""
     m = np.frombuffer(iip, "<i2", 4 * 36, 16).reshape(4, 3, 12).astype("i4")
@@ -298,7 +330,7 @@ def main(a):
         src = Path(d) / "lvlook.c"
         src.write_text((DIR / "lvlook.c").read_text().replace("../agent-fast/", f"{DIR.parent}/agent-fast/"))
         card.DIR = Path(d)
-        kph = card.build_app("lvlook", [src], BASE, 0, card.CARD["lvlook"][1], ["-DSTAGE_MS=300u"]).read_bytes()
+        kph = card.build_app("lvlook", [src], BASE, 0, card.CARD["lvlook"][1], ["-DSTAGE_MS=300u", "-DREPORT_MS=1000u"]).read_bytes()
 
     def new(seconds=12, look=True, **kw):
         c = Camera(kph, fw, lambda us: us > seconds * 1e6, **kw)
@@ -328,10 +360,10 @@ def main(a):
         text = c.start()
         print(text)
         whole(text)
-        assert "look: " + FILMS in text and text.count("unit in use after letting go: 0 of") == 5 and "picture 720 x 480 at 0, 0" in text
+        assert "look: " + FILMS in text and text.count("unit in use after letting go: 0 of") == 2 and "picture 720 x 480 at 0, 0" in text
         assert "DOES NOT FIT" not in text and "did not fit" not in text and "by others" not in text
         seen = compare(c, 480)
-        assert seen >= {0, 4} and {(b[1] - a[1]) // 2 for a, b in zip(c.shots, c.shots[1:])} == {0, 1, 2, 3, 4}, seen
+        assert seen >= {0, 4} and {(b[1] - a[1]) // 2 for a, b in zip(c.shots, c.shots[1:])} == {0, 4}, seen
         assert c.shots[-1][1] == c.shots[-3][1], "graded after the end"
         print("   pictures compared:", sum(s[2] is not None for s in c.shots), "stack of the camera's task:", c.deep, "of 4096")
         assert c.deep < 3000
@@ -365,7 +397,48 @@ def main(a):
     def made_up():
         text = new(look=False).start()
         whole(text)
-        assert "made up" in text
+        assert "look: no file " + FILMS in text and "with the look 0, late" in text, text
+
+    def switching():                                           # preset, set, strength, custom set, 3D LUTs off, while the live view runs
+        two, path = another(iip), lambda d, n: f"C:\\KPHB\\{d}\\P{n:02}.IIP"
+        preset = lambda n: lambda c: c.u.mem_write(0x410848F6, bytes([n]))
+        def put(name, data):
+            return lambda c: c.files.update({"C:\\KPHB\\" + name: data})
+        s = 1_000_000
+        plan = [(7 * s, preset(7), two), (9 * s, put("STYLE.CFG", b"modern 100\r\n"), iip), (12 * s, put("STYLE.CFG", b"modern 50\r\n"), weaker(iip, 50)),
+                (15 * s, put("STYLE.CFG", b"stock 100\r\n"), None), (18 * s, put("STYLE.CFG", b"custom 100\r\n"), two),
+                (21 * s, put("LUT.OFF", b""), None), (24 * s, lambda c: c.files.pop("C:\\KPHB\\LUT.OFF"), two), (27 * s, preset(9), None)]
+        c = new(29, at=[e[:2] for e in plan], keep=6)
+        c.files.update({path("FILMS", 7): two, path("MODERN", 7): iip, path("LUTS", 3): two,
+                        "C:\\KPHB\\CUSTOM.CFG": b"100 101 102 103 104 105 106 303 108 009 110 111\r\n"})
+        text = c.start()
+        whole(text)
+        rows, now, old, last, hits = [*range(720)], iip, iip, 0, 0
+        for (n, runs, got), t in zip(c.shots, c.times):
+            k, last = (runs - last) // 2, runs
+            passed = [e for e in plan if e[0] <= t]
+            now, old = (passed[-1][2] if passed else iip), (passed[-2][2] if len(passed) > 1 else iip)
+            settled = not passed or t - passed[-1][0] > 2.6 * s
+            if t < 6.5 * s or t > 28.9 * s:                    # measuring; the end
+                continue
+            assert k in ({4 if now else 0} if settled else {4 if x else 0 for x in (now, old)}), (n, t, k)
+            if got is not None:
+                p = c.pictures[n % len(c.screen)]
+                fine = [(got == (graded(p, x, 4) if x else p))[rows].all() for x in ((now,) if settled else (now, old))]
+                assert any(fine), f"picture {n} at {t} us is neither the old nor the new look"
+                hits += 1
+        assert text.count(", loaded in ") == len(plan), text
+        print("   pictures compared:", hits)
+
+    def one():                                                 # a file for one pass; then a preset whose file is for another LUT
+        c = new(9, at=[(7_000_000, lambda c: c.u.mem_write(0x410848F6, b"\7"))])
+        c.files.update({FILMS[:-3] + "LV1": one_pass(iip), FILMS.replace("P06", "P07"): iip, FILMS.replace("P06.IIP", "P07.LV1"): one_pass(iip, 5)})
+        text = c.start()
+        whole(text)
+        assert "P06.IIP 100 %, passes 1" in text and "P07.IIP 100 %, passes 4" in text, text
+        seen = compare(c, 480)
+        n = [(b[1] - a[1]) // 2 for a, b in zip(c.shots, c.shots[1:])]
+        assert seen >= {0, 1, 4} and sorted(set(n)) == [0, 1, 4] and n.index(4) > n.index(1), (seen, set(n))
 
     def strips():                                              # 16:9 in the middle
         c = new(height=404)
@@ -395,7 +468,7 @@ def main(a):
         c.u.mem_write(LV + 0x9B8, w32(1))
         assert "not what was expected: nothing done" in c.start()
 
-    cases = {f.__name__: f for f in (good, stock_stack, ends, off_at_the_end, others, silent, made_up, strips, side_by_side, no_timer, refusals)}
+    cases = {f.__name__: f for f in (good, stock_stack, ends, off_at_the_end, others, silent, made_up, one, switching, strips, side_by_side, no_timer, refusals)}
     for n in a[2:] or cases:
         cases[n]()
         print("ok", n, flush=True)
