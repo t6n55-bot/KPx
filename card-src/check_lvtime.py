@@ -39,10 +39,12 @@ class Asleep(Exception):
 
 
 class Camera(cu.Camera):
-    def __init__(self, kph, fw, frames, timer=True, press=0, leave=0, stop=lambda us: False, slow=1, **kw):
+    def __init__(self, kph, fw, frames, timer=True, press=0, leave=0, stop=lambda us: False, slow=1, taken=None, hang=False, **kw):
         self.frames, self.us, self.done_at, self.timer_reads, self.long, self.live, self.spare = frames, 0, None, 0, 0, {}, {}
         self.press, self.leave, self.stop, self.slow, self.pressed = press, leave, stop, slow, 0   # press, leave: at which run
+        self.taken_from, self.hang = taken, hang               # us from which the busy bit stays set; the run call never returns
         super().__init__(kph, fw, **kw)
+        self.files[FILE] = b"an older, longer report\r\n" * 200
         u = self.u
         self.live.clear()                                      # what the driver object itself needed stays
         u.mem_write(FREE, w32(0xEAFFFFFE))
@@ -70,11 +72,19 @@ class Camera(cu.Camera):
         uc.mem_write(what[0], what[1]())
 
     def own(self):
-        return OWN[0] <= self.us % VSYNC < OWN[0] + OWN[1]
+        return self.always() or OWN[0] <= self.us % VSYNC < OWN[0] + OWN[1]
+
+    def always(self):
+        return self.taken_from is not None and self.us >= self.taken_from
 
     def outside(self, at, r):
-        if at == 0x404597D4 and self.own():                    # the unit is busy with the camera's picture
-            self.us += OWN[0] + OWN[1] - self.us % VSYNC
+        if at == 0x404597D4:                                   # the unit for itself: waits for a clear busy bit, without a limit
+            assert r[1] == 1, "not for itself"
+            if self.hang:
+                raise Asleep
+            assert not self.always(), "the run call waits for ever"
+            if self.own():
+                self.us += OWN[0] + OWN[1] - self.us % VSYNC
         if at == FREE:
             self.spare.setdefault(self.live.pop(r[0]), []).append(r[0])
             return 0
@@ -124,10 +134,15 @@ class Camera(cu.Camera):
             return 0
         if n == "stop_requested":
             return self.stop(self.us)
+        if n == "file_delete":
+            self.files.pop(self.text(r[0]), None)
+            return 1
+        if n == "file_open" and r[1] == 0:
+            assert self.text(r[0]) not in self.files, "a new file over an old one keeps the old one's end"
         if n == "file_write":
             text = bytes(self.u.mem_read(r[1], r[2])).decode()
             if m := re.search(r"(nothing by us|runs per frame: (\d))\r\n$", text):
-                self.kind, self.calls = int(m[2] or 1), 0
+                self.kind, self.calls = int(m[2] or 1), -1    # the first run is on its own
         return super().api(n, r)
 
     def start(self):
@@ -166,13 +181,18 @@ def main(a):
         text = c.start()
         whole(text, c)
         print(text)
-        assert c.runs == 120 * sum(RUNS), c.runs
+        assert c.runs == 120 * sum(RUNS) + 6, c.runs
+        assert text.startswith("KPx live view timing 2.") and text.count("first run: prepared, free, starting, finished\r\n") == 6
         work = three(text, "run: the unit works")
         for (lo, mean, hi), h in zip(work, (480, 480, 480, 480, 128, 960), strict=True):
             assert near(lo, FIXED + PER_ROW * h, 25) and near(mean, lo, 25) and near(hi, lo, 40), (lo, mean, hi, h)
-        own = three(text, "camera's own use of the unit per frame, us")
+        own = three(text, "busy bit set per frame, us")
         assert len(own) == 2 and all(near(x, OWN[1], 40) for o in own for x in o), own
-        assert text.count("starts, most 1\r\n") == 2 and text.count("VSYNC per s 60.0") + text.count("VSYNC per s 59.9") == 8
+        off = three(text, "busy bit clear per frame, us") + three(text, "longest clear time in a frame, us")
+        # the look at a frame begins up to 1 ms late (wait_vsync sleeps 1 ms at a time)
+        assert len(off) == 4 and all(0 <= VSYNC - OWN[1] - o[1] < 1100 for o in off[:2]) and all(near(o[1], VSYNC - sum(OWN), 60) for o in off[2:]), off
+        assert text.count("ever clear: 60 of 60\r\n") == 2 and "of 200 looks\r\n" in text
+        assert text.count("becomes set, most 1\r\n") == 2 and text.count("VSYNC per s 60.0") + text.count("VSYNC per s 59.9") == 8
         assert text.count("on the screen per s 60.") + text.count("on the screen per s 59.") == 8
         print("   stack:", c.stack, "of", card.CARD["lvtime"][1])
         assert c.stack < card.CARD["lvtime"][1] // 2
@@ -199,6 +219,21 @@ def main(a):
         text = c.start()
         assert text.endswith("take the battery out for a moment.\r\n") and c.runs == 130 and c.finished == 129 and c.blocks, text
 
+    def never_free():                                          # as on a camera on 31 December 2026, perhaps
+        c = new(taken=0)
+        text = c.start()
+        assert "ever clear: 0 of 12" in text and "hardly ever free in live view: it was not started" in text and "200 of 200" in text, text
+        assert text.endswith("\r\ndone\r\n") and not c.runs and not c.blocks
+
+    def no_longer_free():
+        c = new(taken=8_000_000)
+        text = c.start()
+        assert text.endswith("not free for 2 s: not started, tests ended.\r\ndone\r\n") and c.runs == c.finished > 0 and not c.blocks, text
+
+    def hangs():
+        text = new(hang=True).start()
+        assert text.endswith("  first run: prepared, free, starting, "), text
+
     def photo():
         c = new(press=30)
         text = c.start()
@@ -221,7 +256,7 @@ def main(a):
             text = c.start()
             assert say in text and "nothing measured" in text and not c.runs and not c.blocks, text
 
-    cases = {f.__name__: f for f in (good, no_timer, slow, wrong, silent, photo, left, stop, refusals)}
+    cases = {f.__name__: f for f in (good, no_timer, slow, wrong, silent, never_free, no_longer_free, hangs, photo, left, stop, refusals)}
     for n in a[1:] or cases:
         cases[n]()
         print("ok", n, flush=True)

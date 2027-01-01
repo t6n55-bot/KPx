@@ -8,12 +8,20 @@
  * live view may stutter; that is part of the question. Results: C:\KPHB\LVTIME.TXT, a line before and after every test.
  *
  * What is measured:
- *   - the camera's own use of the unit per frame (the unit's busy bit, read all through every other frame);
+ *   - the unit's busy bit before the live view, and all through every other frame of it: how long it is set and clear, the longest
+ *     time it is clear without a break, and in how many frames it is ever clear;
  *   - per frame: all runs together; per run: preparing, waiting for the camera and starting, the unit's work, finishing;
  *   - VSYNCs, and new pictures on the screen (changes of the LCD's picture address), with and without our runs;
  *   - 128, 480 and 960 rows, to tell the fixed time per run from the time per row;
  *   - after every test, whether the unit's last picture is right (eight rows worked out again by the CPU).
  * Test picture and result are 4:2:2; the live view's own frames are 4:2:0, which has less to read and write.
+ *
+ * The firmware's run call wants the unit for itself (FW_RUN with a plain context): it takes both of the unit's tokens and then
+ * waits for the busy bit to clear, without a limit. On a camera the first version of this app never came back from there. So:
+ *   - the unit is started only when its bit was clear in at least half of the frames looked at;
+ *   - before every run the app waits for a clear bit itself, for 2 s at most, and gives up with a line in the report;
+ *   - the first run of a test is on its own and writes each step to the card before it is taken.
+ * The camera can still take the unit between the look and the call. If the call does not return, the report ends with "starting".
  *
  * If the unit does not answer within 4 s it is never used again: the memory stays, and the app stays in memory without doing
  * anything, so that it cannot be started a second time before the battery was out.
@@ -38,6 +46,7 @@
 #define FRAMES       120u
 #endif
 #define UNIT_LIMIT   4000u                /* ms */
+#define FREE_LIMIT   2000u                /* ms: the longest wait for a clear busy bit */
 #define CHECK_ROWS   8u
 #define PATH         "C:\\KPHB\\LVTIME.TXT"
 
@@ -58,13 +67,15 @@ typedef struct { uint8_t *y, *c; uint32_t w, h, pitch; } pic_t;
 typedef struct { uint32_t min, max, sum, n; } stat_t;
 
 enum { FRAME, PREPARE, START, WORK, FINISH, PARTS };
-enum { OK, STOP, LEFT, NO_ANSWER };       /* what became of a test */
+enum { OK, STOP, LEFT, NO_ANSWER, NOT_FREE };   /* what became of a test */
 
 static const kphb_api_t *api;
 static unit_t *unit;
 static uint32_t unit_driver, lv, have_timer;
 static uint8_t *src_mem, *out_mem;
-static stat_t stat[PARTS], busy, phases, unseen;
+static stat_t stat[PARTS], busy, clear, longest, phases, unseen;
+static uint32_t clear_frames;             /* of the frames looked at: the bit was clear at least once */
+static int trace;                         /* write each step of a run to the card */
 static uint32_t shown, shown_at;          /* new pictures on the screen, and the address of the last one */
 static char text[1024], *end;
 
@@ -128,6 +139,17 @@ static uint32_t unit_busy(void) {
     return ((uint32_t (*)(uint32_t))FW_UNIT_BUSY)(R(R(unit_driver + 0x7Cu) + 0x18u));
 }
 
+/* Waits for a clear busy bit -> OK. Looks without a break for 3 ms at a time, then lets other tasks work */
+static int wait_free(void) {
+    for (uint32_t t0 = api->ticks_ms(), part = t0; unit_busy(); look()) {
+        const uint32_t t = api->ticks_ms();
+        if (api->stop_requested()) return STOP;
+        if (t - t0 > FREE_LIMIT) return NOT_FREE;
+        if (t - part >= 3u) { api->sleep_ms(1u); part = api->ticks_ms(); }
+    }
+    return OK;
+}
+
 /* Live view for 3 s without a photo -> 1; 0 = the user stops the app */
 static int wait_liveview(void) {
     for (uint32_t good = 0; good < 30u; ) {
@@ -189,7 +211,9 @@ static void wire(uint32_t *from, uint32_t out, uint32_t *to, uint32_t in) {
     CALL(FW_CONNECT, (uint32_t)unit->ctx, from, out, to, in, 0u);
 }
 
-/* dst = sum + branch(src); 0: no answer */
+static void step(const char *what);
+
+/* dst = sum + branch(src) -> OK, or why not */
 static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const pic_t *dst) {
     static const uint32_t SET[6] = {FW_LUT_D, FW_LUT_E, FW_LUT_F, FW_LUT_A, FW_LUT_B, FW_LUT_C};
     unit_t *u = unit;
@@ -238,12 +262,19 @@ static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const p
     wire(u->mix, 0u, u->store, 0u);
     write_back((uint32_t)u, __builtin_offsetof(unit_t, curve));
 
+    if (trace) step("prepared, ");
     const uint32_t t1 = clock27();
-    CALL(FW_RUN, unit_driver, &u->listener, ctx, 0u);      /* waits while the camera uses the unit */
+    int rc = wait_free();
+    if (rc == OK && trace) {
+        step("free, starting, ");                          /* takes a while: look again */
+        rc = wait_free();
+    }
+    if (rc != OK) return rc;                               /* the unit never saw this context */
+    CALL(FW_RUN, unit_driver, &u->listener, ctx, 0u);      /* waits, without a limit, while the camera uses the unit */
     const uint32_t t2 = clock27(), ms = api->ticks_ms();
     while (!u->listener.done) {                            /* no sleep at first: that would add up to 1 ms */
         const uint32_t waited = api->ticks_ms() - ms;
-        if (waited > UNIT_LIMIT) return 0;                 /* the memory stays: the unit may still write */
+        if (waited > UNIT_LIMIT) return NO_ANSWER;         /* the memory stays: the unit may still write */
         if (waited > 20u) api->sleep_ms(1u);
         look();
     }
@@ -260,7 +291,8 @@ static int unit_run(uint32_t branch, const pic_t *src, const pic_t *sum, const p
     add(&stat[WORK], t3 - t2);
     add(&stat[FINISH], clock27() - t3);
     look();
-    return 1;
+    if (trace) step("finished\r\n");
+    return OK;
 }
 
 static uint32_t firmware_ok(void) {
@@ -360,6 +392,8 @@ static int write_text(int mode) {
     return 1;
 }
 
+static void step(const char *what) { put(what); write_text(KPHB_O_APPEND); }
+
 /* events per second with one decimal */
 static void put_rate(const char *name, uint32_t n, uint32_t ms) {
     const uint32_t r = udiv(n * 10000u + (ms >> 1), ms), q = r / 10u;
@@ -376,26 +410,49 @@ static const test_t TESTS[] = {
 /* Reads the busy bit through one whole frame */
 static void watch_frame(void) {
     const uint32_t v = vsyncs(), ms = api->ticks_ms();
-    uint32_t was = 0u, on = 0u, off_view = 0u, n = 0u, t = clock27();
+    uint32_t was = 0u, on = 0u, off = 0u, gap = 0u, best = 0u, seen_clear = 0u, off_view = 0u, n = 0u, t = clock27();
     while (vsyncs() == v && api->ticks_ms() - ms < 100u) {
         const uint32_t is = unit_busy(), at = clock27(), d = at - t;
         t = at;
-        if (d > 200u * 27u) off_view += d;                 /* another task had the processor */
+        if (d > 200u * 27u) { off_view += d; gap = 0u; }   /* another task had the processor */
         else if (is && was) on += d;
+        else if (!is && !was) { off += d; gap += d; if (gap > best) best = gap; }
+        if (is) gap = 0u; else seen_clear = 1u;
         n += is && !was;
         was = is;
         look();
     }
     add(&busy, on);
+    add(&clear, off);
+    add(&longest, best);
     add(&phases, n);
     add(&unseen, off_view);
+    clear_frames += seen_clear;
+}
+
+/* The busy bit when the app starts, 200 looks in about 200 ms: does it clear at all without live view? */
+static void look_before(void) {
+    uint32_t set = 0u;
+    const int on = in_liveview();
+    for (uint32_t i = 0; i < 200u; i++) { set += unit_busy(); api->sleep_ms(1u); }
+    put(on ? "at the start, live view on: busy bit set in " : "at the start, no live view: busy bit set in ");
+    put_u(set); put(" of 200 looks\r\n");
 }
 
 static int run_test(const test_t *t) {
     const pic_t src = {src_mem, src_mem + PITCH * MAX_ROWS, t->w, t->h, PITCH};
     const pic_t out = {out_mem, out_mem + PITCH * MAX_ROWS, t->w, t->h, PITCH};
     for (uint32_t i = 0; i < PARTS; i++) stat[i] = (stat_t){0, 0, 0, 0};
-    busy = phases = unseen = (stat_t){0, 0, 0, 0};
+    busy = clear = longest = phases = unseen = (stat_t){0, 0, 0, 0};
+    clear_frames = 0u;
+    if (t->runs) {                                         /* one run on its own, step by step in the report */
+        put("  first run: ");
+        trace = 1;
+        const int rc = unit_run(0u, &src, &src, &out);
+        trace = 0;
+        if (rc != OK) return rc;
+        for (uint32_t i = 0; i < PARTS; i++) stat[i] = (stat_t){0, 0, 0, 0};
+    }
     uint32_t last = vsyncs(), late = 0u;
     if (!wait_vsync(&last)) return LEFT;
     shown = 0u;
@@ -404,7 +461,10 @@ static int run_test(const test_t *t) {
         if (api->stop_requested()) return STOP;
         if (!undisturbed()) return LEFT;
         const uint32_t t0 = clock27();
-        for (uint32_t b = 0; b < t->runs; b++) if (!unit_run(b, &src, b ? &out : &src, &out)) return NO_ANSWER;
+        for (uint32_t b = 0; b < t->runs; b++) {
+            const int rc = unit_run(b, &src, b ? &out : &src, &out);
+            if (rc != OK) return rc;
+        }
         if (t->runs) add(&stat[FRAME], clock27() - t0);
         else if (f & 1u) watch_frame();
         late += t->runs && vsyncs() != last;
@@ -428,8 +488,12 @@ static int run_test(const test_t *t) {
         if (wrong) put_u(wrong);
         put("\r\n");
     } else {
-        put_stat("  camera's own use of the unit per frame, us   ", &busy);
-        put("  times per frame it starts, most "); put_u(phases.max);
+        put_stat("  busy bit set per frame, us                   ", &busy);
+        put_stat("  busy bit clear per frame, us                 ", &clear);
+        put_stat("  longest clear time in a frame, us            ", &longest);
+        put("  frames in which it was ever clear: "); put_u(clear_frames); put(" of "); put_u(busy.n);
+        put("\r\n");
+        put("  times per frame it becomes set, most "); put_u(phases.max);
         put("\r\n");
         put_stat("  not seen (other tasks) per frame, us         ", &unseen);
     }
@@ -437,8 +501,10 @@ static int run_test(const test_t *t) {
 }
 
 static int all_tests(void) {
+    int may_start = 0;
     for (uint32_t i = 0; i < sizeof(TESTS) / sizeof(TESTS[0]); i++) {
         const test_t *t = &TESTS[i];
+        if (t->runs && !may_start) continue;
         for (uint32_t again = 0; ; again++) {
             if (!wait_liveview()) return STOP;
             if (!RAM(lv)) { put("no live view service\r\n"); return LEFT; }
@@ -449,11 +515,15 @@ static int all_tests(void) {
             write_text(KPHB_O_APPEND);                       /* before it starts: stays on the card if the camera freezes */
             api->sleep_ms(500u);
             const int rc = run_test(t);
-            if (rc == STOP || rc == NO_ANSWER) return rc;
+            if (rc == STOP || rc == NO_ANSWER || rc == NOT_FREE) return rc;
             if (rc == OK) break;
             end = text;
-            put("  interrupted\r\n");
+            step("  interrupted\r\n");
             if (again == 4u) return LEFT;
+        }
+        if (!i) {
+            may_start = clear_frames && clear_frames * 2u >= busy.n;
+            if (!may_start) put("\r\nThe unit is hardly ever free in live view: it was not started.\r\n");
         }
         write_text(KPHB_O_APPEND);
     }
@@ -465,7 +535,8 @@ void app_main(const kphb_api_t *a) {
     api = a;
     end = text;
     if (!KPHB_HAS(api, stop_requested)) return;
-    put("KPx live view timing. Firmware ");
+    api->file_delete(PATH);                  /* KPHB_O_CREATE keeps what is longer than the new text */
+    put("KPx live view timing 2. Firmware ");
     if (!firmware_ok()) {
         put("is not 1.31, or changed: nothing measured\r\n");
         write_text(KPHB_O_CREATE);
@@ -477,6 +548,7 @@ void app_main(const kphb_api_t *a) {
     uint8_t *mem = (uint8_t *)api->alloc(sizeof(unit_t) + 2u * size + 128u);
     if (!mem) put(". No memory: nothing measured");
     put("\r\n");
+    if (mem) look_before();
     if (!write_text(KPHB_O_CREATE) || !mem) { if (mem) api->free(mem); return; }
     unit = (unit_t *)(((uint32_t)mem + 63u) & ~63u);
     src_mem = (uint8_t *)(((uint32_t)unit + sizeof(unit_t) + 63u) & ~63u);
@@ -487,6 +559,7 @@ void app_main(const kphb_api_t *a) {
 
     const int rc = all_tests();
     if (rc == NO_ANSWER) put("THE UNIT DID NOT ANSWER. Switch the camera off and take the battery out for a moment.\r\n");
+    else if (rc == NOT_FREE) put("\r\nThe unit was not free for 2 s: not started, tests ended.\r\ndone\r\n");
     else if (rc == STOP) put("\r\nstopped\r\n");
     else if (rc == LEFT) put("\r\ngiven up\r\n");
     else put("\r\ndone\r\n");
