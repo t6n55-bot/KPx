@@ -21,6 +21,16 @@ With Homebrew clang 23.1.7 every program comes out byte for byte as on the card;
 | the other `.c` files | the apps in `APPS/` |
 | `kphb_api.h`, `kpx_theme.h`, `font8x16.h` | shared by all |
 
+## No camera firmware in this repository
+
+Ricoh's firmware is not ours to publish, not even in pieces. `tools/no_firmware.py` looks for it in the whole history, also inside zip files.
+Switch its check before every push on, once per clone:
+
+    git config core.hooksPath .githooks
+
+GitHub runs the same check after each push, as a second net. Small pieces are found only with the real firmware at hand:
+`python3 tools/no_firmware.py --firmware main.bin`.
+
 The launcher (`MENU.KPH`) is in `../launcher/src/`.
 
 Created and maintained with the help of agentic ai coding tools.
